@@ -14,6 +14,7 @@ Use the Node.js version in `.node-version` and the pnpm version in `package.json
 4. For lesson or course changes, read `docs/lessons.md` before editing. Treat public lesson content as a reviewed manual import from a private authoring source. Keep private source paths, notes, records, and historical exports out of public files.
 5. Run the verification commands that match the changed files. Report any failure and its output.
 6. Do not commit, push, or open a pull request unless the user explicitly requests that action.
+7. `.github/CODEOWNERS` names the repository owner as the code owner for every file.
 
 ## Existing architecture
 
