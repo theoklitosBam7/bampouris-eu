@@ -157,11 +157,9 @@ const lessonTopics = [
             <Card class="info-card" hover="none" padding="lg">
               <h3>Prerequisites</h3>
               <ul class="check-list">
-                {
-                  data.prerequisites.map((prerequisite) => (
-                    <li>{prerequisite}</li>
-                  ))
-                }
+                {data.prerequisites.map((prerequisite) => <li>
+                  {prerequisite}
+                </li>)}
               </ul>
             </Card>
           </div>
@@ -180,16 +178,12 @@ const lessonTopics = [
           </div>
 
           <ul class="objective-list">
-            {
-              data.objectives.map((objective, index) => (
-                <li>
-                  <span aria-hidden="true" class="objective-number">
-                    {index + 1}
-                  </span>
-                  <span>{objective}</span>
-                </li>
-              ))
-            }
+            {data.objectives.map((objective, index) => <li>
+              <span aria-hidden="true" class="objective-number">
+                {index + 1}
+              </span>
+              <span>{objective}</span>
+            </li>)}
           </ul>
         </div>
       </section>
@@ -243,74 +237,63 @@ const lessonTopics = [
           <LessonFilters indexId="courseLessonIndex" topics={lessonTopics} />
 
           <ol class="lesson-list" id="courseLessonIndex">
-            {
-              orderedLessons.map((lesson) => {
-                const publishedLesson = publishedLessonsBySlug.get(lesson.slug);
+            {orderedLessons.map((lesson) => {
+              const publishedLesson = publishedLessonsBySlug.get(lesson.slug);
 
-                return (
-                  <li
-                    class={`lesson-card ${lesson.status === "published" ? "is-published" : "is-planned"}`}
-                    data-difficulty={lesson.difficulty}
-                    data-lesson-item
-                    data-topics={lesson.topics.join(",")}
-                  >
-                    <div aria-hidden="true" class="lesson-number">
-                      {String(lesson.lessonNumber).padStart(4, "0")}
-                    </div>
-                    <div class="lesson-content">
-                      <div class="lesson-heading">
-                        <h3>{lesson.title}</h3>
-                        <Tag
-                          size="sm"
-                          variant={
-                            lesson.status === "published" ? "accent" : "outline"
-                          }
-                        >
-                          {lesson.status === "published"
-                            ? "Published"
-                            : "Planned"}
-                        </Tag>
-                      </div>
-                      <p>{lesson.description}</p>
-                      <div class="lesson-details">
-                        <span>{formatDuration(lesson.durationMinutes)}</span>
-                        <span>{lesson.difficulty}</span>
-                        {lesson.topics.map((topic) => (
-                          <span>{topic}</span>
-                        ))}
-                      </div>
-                      {publishedLesson ? (
-                        <a
-                          class="lesson-link"
-                          href={getLessonPath(
-                            data.slug,
-                            publishedLesson.data.slug,
-                          )}
-                        >
-                          Open lesson
-                          <svg
-                            aria-hidden="true"
-                            fill="none"
-                            height="16"
-                            stroke="currentColor"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            viewBox="0 0 24 24"
-                            width="16"
-                          >
-                            <path d="M5 12h14" />
-                            <path d="m12 5 7 7-7 7" />
-                          </svg>
-                        </a>
-                      ) : (
-                        <span class="lesson-unavailable">Not published</span>
-                      )}
-                    </div>
-                  </li>
-                );
-              })
-            }
+              return <li
+                class={`lesson-card ${lesson.status === "published" ? "is-published" : "is-planned"}`}
+                data-difficulty={lesson.difficulty}
+                data-lesson-item
+                data-topics={lesson.topics.join(",")}
+              >
+                <div aria-hidden="true" class="lesson-number">
+                  {String(lesson.lessonNumber).padStart(4, "0")}
+                </div>
+                <div class="lesson-content">
+                  <div class="lesson-heading">
+                    <h3>{lesson.title}</h3>
+                    <Tag
+                      size="sm"
+                      variant={
+                        lesson.status === "published" ? "accent" : "outline"
+                      }
+                    >
+                      {lesson.status === "published" ? "Published" : "Planned"}
+                    </Tag>
+                  </div>
+                  <p>{lesson.description}</p>
+                  <div class="lesson-details">
+                    <span>{formatDuration(lesson.durationMinutes)}</span>
+                    <span>{lesson.difficulty}</span>
+                    {lesson.topics.map((topic) => <span>{topic}</span>)}
+                  </div>
+                  {publishedLesson ? (
+                    <a
+                      class="lesson-link"
+                      href={getLessonPath(data.slug, publishedLesson.data.slug)}
+                    >
+                      Open lesson
+                      <svg
+                        aria-hidden="true"
+                        fill="none"
+                        height="16"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        viewBox="0 0 24 24"
+                        width="16"
+                      >
+                        <path d="M5 12h14" />
+                        <path d="m12 5 7 7-7 7" />
+                      </svg>
+                    </a>
+                  ) : (
+                    <span class="lesson-unavailable">Not published</span>
+                  )}
+                </div>
+              </li>;
+            })}
           </ol>
         </div>
       </section>
@@ -319,22 +302,16 @@ const lessonTopics = [
         <div class="container-wide">
           <Card class="details-card" hover="none" padding="lg">
             <div aria-label="Course references" class="course-reference-links">
-              {
-                referenceCapabilities.glossary && (
-                  <a href={getCourseReferencePath(data.slug, "glossary")}>
-                    Course glossary
-                  </a>
-                )
-              }
-              {
-                referenceCapabilities["further-reading"] && (
-                  <a
-                    href={getCourseReferencePath(data.slug, "further-reading")}
-                  >
-                    Further reading
-                  </a>
-                )
-              }
+              {referenceCapabilities.glossary && <a
+                href={getCourseReferencePath(data.slug, "glossary")}
+              >
+                Course glossary
+              </a>}
+              {referenceCapabilities["further-reading"] && <a
+                href={getCourseReferencePath(data.slug, "further-reading")}
+              >
+                Further reading
+              </a>}
             </div>
             <h2 id="sources-title">Course citations</h2>
             <SourceList

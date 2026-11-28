@@ -14,11 +14,9 @@ const difficulties = ["Beginner", "Intermediate", "Advanced"];
       <label for={`${indexId}-difficulty`}>Difficulty</label>
       <select data-lesson-filter="difficulty" id={`${indexId}-difficulty`}>
         <option value="">All difficulties</option>
-        {
-          difficulties.map((difficulty) => (
-            <option value={difficulty}>{difficulty}</option>
-          ))
-        }
+        {difficulties.map((difficulty) => <option value={difficulty}>
+          {difficulty}
+        </option>)}
       </select>
     </div>
 
@@ -33,8 +31,11 @@ const difficulties = ["Beginner", "Intermediate", "Advanced"];
     <button data-lesson-filter-reset type="button">Clear filters</button>
   </div>
 
-  <p aria-live="polite" class="lesson-filter-count" data-lesson-filter-count>
-  </p>
+  <p
+    aria-live="polite"
+    class="lesson-filter-count"
+    data-lesson-filter-count
+  ></p>
 </div>
 
 <script>

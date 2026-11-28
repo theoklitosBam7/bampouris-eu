@@ -56,20 +56,17 @@ const allTags = [
             </p>
 
             <!-- Filter Tags -->
-            {
-              allTags.length > 0 && (
-                <div class="filter-tags">
-                  <button class="filter-btn is-active" data-filter="all">
-                    All
-                  </button>
-                  {allTags.map((tag) => (
-                    <button class="filter-btn" data-filter={tag}>
-                      {tag}
-                    </button>
-                  ))}
-                </div>
-              )
-            }
+            {allTags.length > 0 && <div class="filter-tags">
+              <button class="filter-btn is-active" data-filter="all">
+                All
+              </button>
+              {allTags.map((tag) => <button
+                class="filter-btn"
+                data-filter={tag}
+              >
+                {tag}
+              </button>)}
+            </div>}
           </div>
         </div>
       </section>
@@ -78,106 +75,99 @@ const allTags = [
       <section class="blog-posts">
         <div class="container-wide">
           <div class="posts-masonry" id="postsGrid">
-            {
-              posts.map((post, index) => (
-                <article
-                  class={`post-item ${index === 0 ? "post-item-featured" : ""}`}
-                  data-tags={post.data.tags?.join(",") || ""}
-                >
-                  <a class="post-link" href={`/blog/${post.id}/`}>
-                    {post.data.heroImage && (
-                      <div class="post-image">
-                        <Image
-                          alt={`Cover image for ${post.data.title}`}
-                          decoding="async"
-                          loading={index === 0 ? "eager" : "lazy"}
-                          sizes="(min-width: 1024px) 50vw, (min-width: 768px) 50vw, 100vw"
-                          src={post.data.heroImage}
-                          widths={
-                            index === 0 ? [640, 960, 1200] : [400, 640, 800]
-                          }
+            {posts.map((post, index) => <article
+              class={`post-item ${index === 0 ? "post-item-featured" : ""}`}
+              data-tags={post.data.tags?.join(",") || ""}
+            >
+              <a class="post-link" href={`/blog/${post.id}/`}>
+                {post.data.heroImage && <div class="post-image">
+                  <Image
+                    alt={`Cover image for ${post.data.title}`}
+                    decoding="async"
+                    loading={index === 0 ? "eager" : "lazy"}
+                    sizes="(min-width: 1024px) 50vw, (min-width: 768px) 50vw, 100vw"
+                    src={post.data.heroImage}
+                    widths={index === 0 ? [640, 960, 1200] : [400, 640, 800]}
+                  />
+                  <div class="post-image-overlay" />
+                </div>}
+
+                <div class="post-content">
+                  <div class="post-meta">
+                    {post.data.tags && post.data.tags[0] && <Tag
+                      size="sm"
+                      variant="accent"
+                    >
+                      {post.data.tags[0]}
+                    </Tag>}
+                    <span class="post-date">
+                      <svg
+                        fill="none"
+                        height="14"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        viewBox="0 0 24 24"
+                        width="14"
+                      >
+                        <rect
+                          height="18"
+                          rx="2"
+                          ry="2"
+                          width="18"
+                          x="3"
+                          y="4"
                         />
-                        <div class="post-image-overlay" />
-                      </div>
-                    )}
+                        <line x1="16" x2="16" y1="2" y2="6" />
+                        <line x1="8" x2="8" y1="2" y2="6" />
+                        <line x1="3" x2="21" y1="10" y2="10" />
+                      </svg>
+                      <FormattedDate date={post.data.pubDate} />
+                    </span>
+                  </div>
 
-                    <div class="post-content">
-                      <div class="post-meta">
-                        {post.data.tags && post.data.tags[0] && (
-                          <Tag size="sm" variant="accent">
-                            {post.data.tags[0]}
-                          </Tag>
-                        )}
-                        <span class="post-date">
-                          <svg
-                            fill="none"
-                            height="14"
-                            stroke="currentColor"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            viewBox="0 0 24 24"
-                            width="14"
-                          >
-                            <rect
-                              height="18"
-                              rx="2"
-                              ry="2"
-                              width="18"
-                              x="3"
-                              y="4"
-                            />
-                            <line x1="16" x2="16" y1="2" y2="6" />
-                            <line x1="8" x2="8" y1="2" y2="6" />
-                            <line x1="3" x2="21" y1="10" y2="10" />
-                          </svg>
-                          <FormattedDate date={post.data.pubDate} />
-                        </span>
-                      </div>
+                  <h2 class="post-title">{post.data.title}</h2>
 
-                      <h2 class="post-title">{post.data.title}</h2>
+                  <p class="post-excerpt">{post.data.description}</p>
 
-                      <p class="post-excerpt">{post.data.description}</p>
-
-                      <div class="post-footer">
-                        <span class="read-more">
-                          Read Article
-                          <svg
-                            fill="none"
-                            height="16"
-                            stroke="currentColor"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            viewBox="0 0 24 24"
-                            width="16"
-                          >
-                            <path d="M5 12h14" />
-                            <path d="m12 5 7 7-7 7" />
-                          </svg>
-                        </span>
-                        <span class="reading-time">
-                          <svg
-                            fill="none"
-                            height="14"
-                            stroke="currentColor"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            viewBox="0 0 24 24"
-                            width="14"
-                          >
-                            <circle cx="12" cy="12" r="10" />
-                            <polyline points="12 6 12 12 16 14" />
-                          </svg>
-                          5 min read
-                        </span>
-                      </div>
-                    </div>
-                  </a>
-                </article>
-              ))
-            }
+                  <div class="post-footer">
+                    <span class="read-more">
+                      Read Article
+                      <svg
+                        fill="none"
+                        height="16"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        viewBox="0 0 24 24"
+                        width="16"
+                      >
+                        <path d="M5 12h14" />
+                        <path d="m12 5 7 7-7 7" />
+                      </svg>
+                    </span>
+                    <span class="reading-time">
+                      <svg
+                        fill="none"
+                        height="14"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        viewBox="0 0 24 24"
+                        width="14"
+                      >
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                      </svg>
+                      5 min read
+                    </span>
+                  </div>
+                </div>
+              </a>
+            </article>)}
           </div>
         </div>
       </section>

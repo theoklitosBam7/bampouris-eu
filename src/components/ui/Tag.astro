@@ -20,17 +20,15 @@ const allClasses =
   `${baseClasses} ${variantClass} ${sizeClass} ${className}`.trim();
 ---
 
-{
-  href ? (
-    <a class={allClasses} href={href}>
-      <slot />
-    </a>
-  ) : (
-    <span class={allClasses}>
-      <slot />
-    </span>
-  )
-}
+{href ? (
+  <a class={allClasses} href={href}>
+    <slot />
+  </a>
+) : (
+  <span class={allClasses}>
+    <slot />
+  </span>
+)}
 
 <style>
   /* Base Tag Styles */

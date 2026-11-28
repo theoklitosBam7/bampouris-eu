@@ -20,104 +20,100 @@ const result = await fetchFeaturedProjects();
     </div>
 
     <!-- Projects Grid -->
-    {
-      result.isError ? (
-        <div class="error-state reveal-on-scroll">
-          <div class="error-icon">
-            <svg
-              fill="none"
-              height="48"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="1.5"
-              viewBox="0 0 24 24"
-              width="48"
-            >
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" x2="12" y1="8" y2="12" />
-              <line x1="12" x2="12.01" y1="16" y2="16" />
-            </svg>
-          </div>
-          <h3 class="error-title">Unable to Load Projects</h3>
-          <p class="error-message">{result.errorMessage}</p>
+    {result.isError ? (
+      <div class="error-state reveal-on-scroll">
+        <div class="error-icon">
+          <svg
+            fill="none"
+            height="48"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.5"
+            viewBox="0 0 24 24"
+            width="48"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" x2="12" y1="8" y2="12" />
+            <line x1="12" x2="12.01" y1="16" y2="16" />
+          </svg>
+        </div>
+        <h3 class="error-title">Unable to Load Projects</h3>
+        <p class="error-message">{result.errorMessage}</p>
+        <Button
+          external
+          href="https://github.com/theoklitosBam7?tab=repositories"
+          variant="primary"
+        >
+          View on GitHub
+        </Button>
+      </div>
+    ) : (
+      <>
+        <div class="projects-grid">
+          {result.projects.map((project, index) => <Card
+            class={`project-card project-card-${index === 0 ? "featured" : "regular"}`}
+            hover="lift"
+            href={project.githubUrl}
+          >
+            <div class="project-content">
+              <div class="project-header">
+                <Tag size="sm" variant="outline">
+                  {project.language || "Various"}
+                </Tag>
+                {project.stars > 0 && <span class="project-stars">
+                  <svg
+                    fill="currentColor"
+                    height="14"
+                    stroke="none"
+                    viewBox="0 0 24 24"
+                    width="14"
+                  >
+                    <polygon
+                      points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+                    />
+                  </svg>
+                  {project.stars}
+                </span>}
+              </div>
+
+              <h3 class="project-title">{project.title}</h3>
+              <p class="project-description">{project.description}</p>
+
+              <div class="project-footer">
+                <span class="project-link">
+                  View Project
+                  <svg
+                    fill="none"
+                    height="16"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                    width="16"
+                  >
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                </span>
+              </div>
+            </div>
+          </Card>)}
+        </div>
+
+        <div class="section-cta reveal-on-scroll">
           <Button
             external
             href="https://github.com/theoklitosBam7?tab=repositories"
-            variant="primary"
+            size="lg"
+            variant="secondary"
           >
-            View on GitHub
+            View All Projects
           </Button>
         </div>
-      ) : (
-        <>
-          <div class="projects-grid">
-            {result.projects.map((project, index) => (
-              <Card
-                class={`project-card project-card-${index === 0 ? "featured" : "regular"}`}
-                hover="lift"
-                href={project.githubUrl}
-              >
-                <div class="project-content">
-                  <div class="project-header">
-                    <Tag size="sm" variant="outline">
-                      {project.language || "Various"}
-                    </Tag>
-                    {project.stars > 0 && (
-                      <span class="project-stars">
-                        <svg
-                          fill="currentColor"
-                          height="14"
-                          stroke="none"
-                          viewBox="0 0 24 24"
-                          width="14"
-                        >
-                          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                        </svg>
-                        {project.stars}
-                      </span>
-                    )}
-                  </div>
-
-                  <h3 class="project-title">{project.title}</h3>
-                  <p class="project-description">{project.description}</p>
-
-                  <div class="project-footer">
-                    <span class="project-link">
-                      View Project
-                      <svg
-                        fill="none"
-                        height="16"
-                        stroke="currentColor"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        viewBox="0 0 24 24"
-                        width="16"
-                      >
-                        <path d="M5 12h14" />
-                        <path d="m12 5 7 7-7 7" />
-                      </svg>
-                    </span>
-                  </div>
-                </div>
-              </Card>
-            ))}
-          </div>
-
-          <div class="section-cta reveal-on-scroll">
-            <Button
-              external
-              href="https://github.com/theoklitosBam7?tab=repositories"
-              size="lg"
-              variant="secondary"
-            >
-              View All Projects
-            </Button>
-          </div>
-        </>
-      )
-    }
+      </>
+    )}
   </div>
 </section>
 

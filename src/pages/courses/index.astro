@@ -78,67 +78,64 @@ const lessonTopics = [
           </div>
 
           <div class="course-grid">
-            {
-              sortedCourses.map((course) => (
-                <Card
-                  class="course-card"
-                  hover="lift"
-                  href={getCoursePath(course.data.slug)}
-                  padding="lg"
+            {sortedCourses.map((course) => <Card
+              class="course-card"
+              hover="lift"
+              href={getCoursePath(course.data.slug)}
+              padding="lg"
+            >
+              <div class="course-card-header">
+                <Tag size="sm" variant="accent">
+                  {formatStatus(course.data.status)}
+                </Tag>
+                <span class="course-card-count">
+                  {course.data.plannedLessons.length} lessons
+                </span>
+              </div>
+
+              <h3 class="course-card-title">{course.data.title}</h3>
+              <p class="course-card-description">
+                {course.data.description}
+              </p>
+
+              <dl class="course-card-meta">
+                <div>
+                  <dt>Difficulty</dt>
+                  <dd>{course.data.difficulty}</dd>
+                </div>
+                <div>
+                  <dt>Duration</dt>
+                  <dd>{formatDuration(course.data.durationMinutes)}</dd>
+                </div>
+              </dl>
+
+              <div class="course-card-topics">
+                {course.data.topics.map((topic) => <Tag
+                  size="sm"
+                  variant="outline"
                 >
-                  <div class="course-card-header">
-                    <Tag size="sm" variant="accent">
-                      {formatStatus(course.data.status)}
-                    </Tag>
-                    <span class="course-card-count">
-                      {course.data.plannedLessons.length} lessons
-                    </span>
-                  </div>
+                  {topic}
+                </Tag>)}
+              </div>
 
-                  <h3 class="course-card-title">{course.data.title}</h3>
-                  <p class="course-card-description">
-                    {course.data.description}
-                  </p>
-
-                  <dl class="course-card-meta">
-                    <div>
-                      <dt>Difficulty</dt>
-                      <dd>{course.data.difficulty}</dd>
-                    </div>
-                    <div>
-                      <dt>Duration</dt>
-                      <dd>{formatDuration(course.data.durationMinutes)}</dd>
-                    </div>
-                  </dl>
-
-                  <div class="course-card-topics">
-                    {course.data.topics.map((topic) => (
-                      <Tag size="sm" variant="outline">
-                        {topic}
-                      </Tag>
-                    ))}
-                  </div>
-
-                  <span class="course-card-link">
-                    View course
-                    <svg
-                      aria-hidden="true"
-                      fill="none"
-                      height="16"
-                      stroke="currentColor"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      viewBox="0 0 24 24"
-                      width="16"
-                    >
-                      <path d="M5 12h14" />
-                      <path d="m12 5 7 7-7 7" />
-                    </svg>
-                  </span>
-                </Card>
-              ))
-            }
+              <span class="course-card-link">
+                View course
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="16"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="16"
+                >
+                  <path d="M5 12h14" />
+                  <path d="m12 5 7 7-7 7" />
+                </svg>
+              </span>
+            </Card>)}
           </div>
         </div>
       </section>
@@ -166,49 +163,48 @@ const lessonTopics = [
           />
 
           <div class="published-lesson-grid" id="publishedLessonsIndex">
-            {
-              publishedLessons.map((lesson) => {
-                const course = courseBySlug.get(lesson.data.course);
+            {publishedLessons.map((lesson) => {
+              const course = courseBySlug.get(lesson.data.course);
 
-                return course ? (
-                  <article
-                    data-difficulty={lesson.data.difficulty}
-                    data-lesson-item
-                    data-topics={lesson.data.topics.join(",")}
+              return course ? (
+                <article
+                  data-difficulty={lesson.data.difficulty}
+                  data-lesson-item
+                  data-topics={lesson.data.topics.join(",")}
+                >
+                  <Card
+                    class="published-lesson-card"
+                    hover="lift"
+                    href={getLessonPath(course.data.slug, lesson.data.slug)}
+                    padding="lg"
                   >
-                    <Card
-                      class="published-lesson-card"
-                      hover="lift"
-                      href={getLessonPath(course.data.slug, lesson.data.slug)}
-                      padding="lg"
-                    >
-                      <div class="published-lesson-kicker">
-                        <span>{course.data.title}</span>
-                        <Tag size="sm" variant="accent">
-                          {formatStatus(lesson.data.status)}
-                        </Tag>
-                      </div>
-                      <h3>{lesson.data.title}</h3>
-                      <p>{lesson.data.description}</p>
-                      <div class="published-lesson-meta">
-                        <span>Lesson {lesson.data.lessonNumber}</span>
-                        <span>{lesson.data.difficulty}</span>
-                        <span>
-                          {formatDuration(lesson.data.durationMinutes)}
-                        </span>
-                      </div>
-                      <div class="published-lesson-topics">
-                        {lesson.data.topics.map((topic) => (
-                          <Tag size="sm" variant="outline">
-                            {topic}
-                          </Tag>
-                        ))}
-                      </div>
-                    </Card>
-                  </article>
-                ) : null;
-              })
-            }
+                    <div class="published-lesson-kicker">
+                      <span>{course.data.title}</span>
+                      <Tag size="sm" variant="accent">
+                        {formatStatus(lesson.data.status)}
+                      </Tag>
+                    </div>
+                    <h3>{lesson.data.title}</h3>
+                    <p>{lesson.data.description}</p>
+                    <div class="published-lesson-meta">
+                      <span>Lesson {lesson.data.lessonNumber}</span>
+                      <span>{lesson.data.difficulty}</span>
+                      <span>
+                        {formatDuration(lesson.data.durationMinutes)}
+                      </span>
+                    </div>
+                    <div class="published-lesson-topics">
+                      {lesson.data.topics.map((topic) => <Tag
+                        size="sm"
+                        variant="outline"
+                      >
+                        {topic}
+                      </Tag>)}
+                    </div>
+                  </Card>
+                </article>
+              ) : null;
+            })}
           </div>
         </div>
       </section>

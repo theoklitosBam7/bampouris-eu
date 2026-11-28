@@ -20,17 +20,15 @@ const allClasses =
   `${baseClasses} ${hoverClass} ${paddingClass} ${className}`.trim();
 ---
 
-{
-  href ? (
-    <a class={allClasses} href={href}>
-      <slot />
-    </a>
-  ) : (
-    <div class={allClasses}>
-      <slot />
-    </div>
-  )
-}
+{href ? (
+  <a class={allClasses} href={href}>
+    <slot />
+  </a>
+) : (
+  <div class={allClasses}>
+    <slot />
+  </div>
+)}
 
 <style>
   /* Base Card Styles */

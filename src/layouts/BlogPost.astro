@@ -59,33 +59,23 @@ const currentUrl = Astro.url.toString();
       <!-- Article Header -->
       <header class="article-header">
         <div class="container-narrow">
-          {
-            heroImage && (
-              <div class="article-hero-image">
-                <Image
-                  alt={title}
-                  decoding="async"
-                  height={630}
-                  loading="eager"
-                  src={heroImage}
-                  width={1200}
-                />
-              </div>
-            )
-          }
+          {heroImage && <div class="article-hero-image">
+            <Image
+              alt={title}
+              decoding="async"
+              height={630}
+              loading="eager"
+              src={heroImage}
+              width={1200}
+            />
+          </div>}
 
           <div class="article-meta">
-            {
-              tags && tags.length > 0 && (
-                <div class="article-tags">
-                  {tags.map((tag: string) => (
-                    <Tag size="sm" variant="accent">
-                      {tag}
-                    </Tag>
-                  ))}
-                </div>
-              )
-            }
+            {tags && tags.length > 0 && <div class="article-tags">
+              {tags.map((tag: string) => <Tag size="sm" variant="accent">
+                {tag}
+              </Tag>)}
+            </div>}
 
             <h1 class="article-title">{title}</h1>
 
@@ -118,7 +108,13 @@ const currentUrl = Astro.url.toString();
                     viewBox="0 0 24 24"
                     width="16"
                   >
-                    <rect height="18" rx="2" ry="2" width="18" x="3" y="4"
+                    <rect
+                      height="18"
+                      rx="2"
+                      ry="2"
+                      width="18"
+                      x="3"
+                      y="4"
                     ></rect>
                     <line x1="16" x2="16" y1="2" y2="6"></line>
                     <line x1="8" x2="8" y1="2" y2="6"></line>
@@ -126,13 +122,9 @@ const currentUrl = Astro.url.toString();
                   </svg>
                   <FormattedDate date={pubDate} />
                 </span>
-                {
-                  updatedDate && (
-                    <span class="date-updated">
-                      Updated <FormattedDate date={updatedDate} />
-                    </span>
-                  )
-                }
+                {updatedDate && <span class="date-updated">
+                  Updated <FormattedDate date={updatedDate} />
+                </span>}
                 <span class="reading-time">
                   <svg
                     fill="none"

@@ -133,17 +133,15 @@ const relatedBlogItems = relatedBlogPosts.map((post) => ({
 
             <div class="lesson-list-card">
               <h2>Prerequisites</h2>
-              {
-                data.prerequisites.length > 0 ? (
-                  <ul>
-                    {data.prerequisites.map((prerequisite) => (
-                      <li>{prerequisite}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p>No prerequisites.</p>
-                )
-              }
+              {data.prerequisites.length > 0 ? (
+                <ul>
+                  {data.prerequisites.map((prerequisite) => <li>
+                    {prerequisite}
+                  </li>)}
+                </ul>
+              ) : (
+                <p>No prerequisites.</p>
+              )}
             </div>
           </div>
         </div>
@@ -204,25 +202,16 @@ const relatedBlogItems = relatedBlogPosts.map((post) => ({
       >
         <div class="container-narrow">
           <div class="lesson-reference-links">
-            {
-              referenceCapabilities.glossary && (
-                <a href={getCourseReferencePath(course.data.slug, "glossary")}>
-                  Open the course glossary
-                </a>
-              )
-            }
-            {
-              referenceCapabilities["further-reading"] && (
-                <a
-                  href={getCourseReferencePath(
-                    course.data.slug,
-                    "further-reading",
-                  )}
-                >
-                  Browse further reading
-                </a>
-              )
-            }
+            {referenceCapabilities.glossary && <a
+              href={getCourseReferencePath(course.data.slug, "glossary")}
+            >
+              Open the course glossary
+            </a>}
+            {referenceCapabilities["further-reading"] && <a
+              href={getCourseReferencePath(course.data.slug, "further-reading")}
+            >
+              Browse further reading
+            </a>}
           </div>
 
           <div class="lesson-sources">
@@ -254,36 +243,30 @@ const relatedBlogItems = relatedBlogPosts.map((post) => ({
 
       <nav aria-label="Lesson navigation" class="lesson-navigation">
         <div class="container-wide lesson-navigation-inner">
-          {
-            previous ? (
-              <a
-                class="lesson-navigation-link"
-                href={getLessonPath(course.data.slug, previous.data.slug)}
-              >
-                <span>Previous lesson</span>
-                <strong>{previous.data.title}</strong>
-              </a>
-            ) : (
-              <a
-                class="lesson-navigation-link lesson-navigation-course"
-                href={getCoursePath(course.data.slug)}
-              >
-                <span>Course overview</span>
-                <strong>{course.data.title}</strong>
-              </a>
-            )
-          }
-          {
-            next && (
-              <a
-                class="lesson-navigation-link lesson-navigation-next"
-                href={getLessonPath(course.data.slug, next.data.slug)}
-              >
-                <span>Next lesson</span>
-                <strong>{next.data.title}</strong>
-              </a>
-            )
-          }
+          {previous ? (
+            <a
+              class="lesson-navigation-link"
+              href={getLessonPath(course.data.slug, previous.data.slug)}
+            >
+              <span>Previous lesson</span>
+              <strong>{previous.data.title}</strong>
+            </a>
+          ) : (
+            <a
+              class="lesson-navigation-link lesson-navigation-course"
+              href={getCoursePath(course.data.slug)}
+            >
+              <span>Course overview</span>
+              <strong>{course.data.title}</strong>
+            </a>
+          )}
+          {next && <a
+            class="lesson-navigation-link lesson-navigation-next"
+            href={getLessonPath(course.data.slug, next.data.slug)}
+          >
+            <span>Next lesson</span>
+            <strong>{next.data.title}</strong>
+          </a>}
         </div>
       </nav>
     </main>

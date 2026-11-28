@@ -26,71 +26,65 @@ const posts = (await getCollection("blog"))
 
     <!-- Posts Grid -->
     <div class="posts-grid">
-      {
-        posts.map((post, index) => (
-          <Card
-            class={`post-card ${index === 0 ? "post-card-featured" : ""}`}
-            hover="lift"
-            href={`/blog/${post.id}/`}
-          >
-            {post.data.heroImage && (
-              <div class="post-image">
-                <Image
-                  alt={`Cover image for ${post.data.title}`}
-                  decoding="async"
-                  loading="lazy"
-                  sizes="(min-width: 1024px) 50vw, (min-width: 768px) 50vw, 100vw"
-                  src={post.data.heroImage}
-                  widths={[400, 640, 800, 1200]}
-                />
-                <div class="post-image-overlay">
-                  <span class="read-more">Read Article</span>
-                </div>
-              </div>
-            )}
-            <div class="post-content">
-              <div class="post-meta">
-                <Tag size="sm" variant="ghost">
-                  <svg
-                    fill="none"
-                    height="14"
-                    stroke="currentColor"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    viewBox="0 0 24 24"
-                    width="14"
-                  >
-                    <rect height="18" rx="2" ry="2" width="18" x="3" y="4" />
-                    <line x1="16" x2="16" y1="2" y2="6" />
-                    <line x1="8" x2="8" y1="2" y2="6" />
-                    <line x1="3" x2="21" y1="10" y2="10" />
-                  </svg>
-                  <FormattedDate date={post.data.pubDate} />
-                </Tag>
-                <span class="reading-time">
-                  <svg
-                    fill="none"
-                    height="14"
-                    stroke="currentColor"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    viewBox="0 0 24 24"
-                    width="14"
-                  >
-                    <circle cx="12" cy="12" r="10" />
-                    <polyline points="12 6 12 12 16 14" />
-                  </svg>
-                  5 min read
-                </span>
-              </div>
-              <h3 class="post-title">{post.data.title}</h3>
-              <p class="post-excerpt">{post.data.description}</p>
-            </div>
-          </Card>
-        ))
-      }
+      {posts.map((post, index) => <Card
+        class={`post-card ${index === 0 ? "post-card-featured" : ""}`}
+        hover="lift"
+        href={`/blog/${post.id}/`}
+      >
+        {post.data.heroImage && <div class="post-image">
+          <Image
+            alt={`Cover image for ${post.data.title}`}
+            decoding="async"
+            loading="lazy"
+            sizes="(min-width: 1024px) 50vw, (min-width: 768px) 50vw, 100vw"
+            src={post.data.heroImage}
+            widths={[400, 640, 800, 1200]}
+          />
+          <div class="post-image-overlay">
+            <span class="read-more">Read Article</span>
+          </div>
+        </div>}
+        <div class="post-content">
+          <div class="post-meta">
+            <Tag size="sm" variant="ghost">
+              <svg
+                fill="none"
+                height="14"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="14"
+              >
+                <rect height="18" rx="2" ry="2" width="18" x="3" y="4" />
+                <line x1="16" x2="16" y1="2" y2="6" />
+                <line x1="8" x2="8" y1="2" y2="6" />
+                <line x1="3" x2="21" y1="10" y2="10" />
+              </svg>
+              <FormattedDate date={post.data.pubDate} />
+            </Tag>
+            <span class="reading-time">
+              <svg
+                fill="none"
+                height="14"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="14"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              5 min read
+            </span>
+          </div>
+          <h3 class="post-title">{post.data.title}</h3>
+          <p class="post-excerpt">{post.data.description}</p>
+        </div>
+      </Card>)}
     </div>
 
     <!-- CTA -->
