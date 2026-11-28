@@ -100,8 +100,9 @@ Tailwind CSS, MDX, and Astro content collections.
 
 ## Getting started
 
-Use Node.js `24.19.0` and pnpm `11.24.0`. The repository pins both versions
-for local work and Netlify builds.
+Use the Node.js version in `.node-version` and the pnpm version in the
+`packageManager` field of `package.json`. The repository pins both versions for
+local work and Netlify builds.
 
 1. Install dependencies:
 
@@ -133,8 +134,8 @@ for local work and Netlify builds.
 
 Netlify uses the settings in `netlify.toml`:
 
-- Node.js `24.19.0`, which satisfies the project minimum of `>=22.12.0`.
-- pnpm `11.24.0`, pinned by the `packageManager` field in `package.json`.
+- Node.js version from `netlify.toml`, which satisfies the `engines` minimum in `package.json`.
+- pnpm version from `netlify.toml`, which matches the `packageManager` field in `package.json`.
 - Build command `pnpm build`.
 - Publish directory `dist`.
 

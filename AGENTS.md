@@ -4,7 +4,7 @@
 
 This repository contains the static [bampouris.eu](https://www.bampouris.eu) portfolio, blog, and learning library. It uses Astro 7, TypeScript, Tailwind CSS 4 through the Vite plugin, MDX, and the Astro content API.
 
-Use Node.js `24.19.0` and pnpm `11.24.0`. Treat `.node-version`, `package.json`, `netlify.toml`, the Astro configuration, and the TypeScript configuration as the authoritative references for versions, commands, and tooling.
+Use the Node.js version in `.node-version` and the pnpm version in `package.json`. Treat those files, `netlify.toml`, the Astro configuration, and the TypeScript configuration as the authoritative references for versions, commands, and tooling.
 
 ## Working workflow
 

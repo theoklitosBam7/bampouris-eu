@@ -3,5 +3,5 @@
   publish = "dist"
 
 [build.environment]
-  NODE_VERSION = "24.19.0"
-  PNPM_VERSION = "11.24.0"
+  NODE_VERSION = "26.13.1"
+  PNPM_VERSION = "12.23.0"

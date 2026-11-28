@@ -115,6 +115,6 @@ that review and the preview check are complete.
 
 ## Deployment settings
 
-Netlify settings are defined in `netlify.toml`. The build uses Node.js
-`24.19.0`, pnpm `11.24.0`, `pnpm build`, and the `dist` publish directory. See
+Netlify settings are defined in `netlify.toml`. The build uses the Node.js and
+pnpm versions in that file, `pnpm build`, and the `dist` publish directory. See
 the deployment section in the root `README.md` for the current settings.
