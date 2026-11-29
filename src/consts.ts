@@ -5,3 +5,20 @@ export const SITE_TITLE = "Theoklitos's Blog";
 export const SITE_DESCRIPTION = "Welcome to my website!";
 export const LESSON_FEEDBACK_URL =
   "https://github.com/theoklitosBam7/bampouris-eu/issues";
+
+// Projects shown on the homepage: display name and GitHub repository name
+export const PROJECTS = {
+  agentSkills: { name: "Agent Skills", repo: "skills" },
+  codexMeter: { name: "CodexMeter", repo: "CodexMeter" },
+  decisionModelMcpServer: {
+    name: "Decision Model MCP Server",
+    repo: "decision-model-mcp-server",
+  },
+  markdownStudio: { name: "Markdown Studio", repo: "markdown-studio" },
+  mcpGitCommitGenerator: {
+    name: "MCP Git Commit Generator",
+    repo: "mcp-git-commit-generator",
+  },
+  piAgentPackage: { name: "pi Agent Package", repo: "tb-pi-package" },
+  pstackPortable: { name: "pstack-portable", repo: "pstack-portable" },
+};
