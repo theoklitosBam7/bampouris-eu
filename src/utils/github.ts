@@ -1,3 +1,5 @@
+import { PROJECTS } from "@/consts";
+
 export interface GitHubUser {
   avatar_url: string;
   bio: null | string;
@@ -225,28 +227,47 @@ export async function fetchFeaturedProjects() {
   try {
     const repos = await fetchGitHubRepos();
 
-    // Filter for featured repositories (customize this list)
-    const featuredRepoNames = [
-      "markdown-studio",
-      "css-modules-types-generator",
-      "express-greeklish",
-      "mcp-git-commit-generator",
+    // Agent tooling projects to feature, with a curated description
+    const featuredProjects = [
+      {
+        description:
+          "An MCP server that reads your staged Git changes and writes a Conventional Commit message. It works with any MCP client over stdio or HTTP and is published on PyPI.",
+        project: PROJECTS.mcpGitCommitGenerator,
+      },
+      {
+        description:
+          "Extensions for the pi coding agent: subagents with isolated context, structured questions to the user, web search, and per-session cost reports.",
+        project: PROJECTS.piAgentPackage,
+      },
+      {
+        description:
+          "A provider-neutral MCP server for decision models. It classifies and scores agent state, and checks proposed tool calls against an advisory allow, review, or block policy. It supports Ollama and Jev.",
+        project: PROJECTS.decisionModelMcpServer,
+      },
     ];
 
-    const featuredRepos = featuredRepoNames
-      .map((name) => repos.find((repo) => repo.name === name))
-      .filter(Boolean) as GitHubRepo[];
+    const projects = featuredProjects.flatMap((featured) => {
+      const repo = repos.find(
+        (candidate) => candidate.name === featured.project.repo,
+      );
+
+      if (!repo) {
+        return [];
+      }
+
+      return [
+        {
+          description: featured.description,
+          githubUrl: repo.html_url,
+          language: repo.language || "Unknown",
+          stars: repo.stargazers_count,
+          title: featured.project.name,
+        },
+      ];
+    });
 
     return {
-      projects: featuredRepos.map((repo) => ({
-        description:
-          repo.description ||
-          `A ${repo.language || "code"} project by Theoklitos Bampouris`,
-        githubUrl: repo.html_url,
-        language: repo.language || "Unknown",
-        stars: repo.stargazers_count,
-        title: formatRepoName(repo.name),
-      })),
+      projects,
       isError: false,
     };
   } catch (error) {
@@ -259,11 +280,4 @@ export async function fetchFeaturedProjects() {
         "Unable to load projects from GitHub. Please visit my GitHub profile directly.",
     };
   }
-}
-
-function formatRepoName(name: string): string {
-  return name
-    .split("-")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
 }
