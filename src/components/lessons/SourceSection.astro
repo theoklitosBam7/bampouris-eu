@@ -1,0 +1,13 @@
+---
+type Props = {
+  title: string;
+};
+
+const { title } = Astro.props;
+const headingId = `${title.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-")}-title`;
+---
+
+<section aria-labelledby={headingId} class="source-section">
+  <h2 id={headingId}>{title}</h2>
+  <slot />
+</section>

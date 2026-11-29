@@ -1,0 +1,234 @@
+---
+course: dependency-injection
+kind: glossary
+eyebrow: Reference · course glossary
+title: Dependency Injection glossary
+description: The working vocabulary for the Dependency Injection in TypeScript course, with short definitions and interview-ready distinctions.
+---
+
+Use this page when a term feels familiar but its boundaries are not clear. The three terms people often mix up are separated first: dependency injection is about wiring, inversion of control is about direction, and dependency inversion is about shape.
+
+| Term                 | Kind of thing         | One line                                                                                              |
+| -------------------- | --------------------- | ----------------------------------------------------------------------------------------------------- |
+| Dependency Injection | Technique (wiring)    | Objects receive their dependencies from outside instead of creating them.                             |
+| Inversion of Control | Principle (direction) | A caller or framework controls when your code runs. The rule is "Do not call us; we will call you."   |
+| Dependency Inversion | Principle (shape)     | High-level and low-level modules depend on abstractions rather than on each other's concrete details. |
+
+<ReferenceNote>
+
+[DIP in the Wild](https://martinfowler.com/articles/dipInTheWild.html) describes DI as **wiring**, IoC as **direction**, and DIP as **shape**.
+
+</ReferenceNote>
+
+<TermList>
+
+  <Term
+    id="abstraction"
+    name="Abstraction"
+    hint="what, not which"
+    interview="An abstraction names the capability I need; the wiring decides who provides it."
+  >
+
+A description of what is needed without choosing a particular provider. In TypeScript, this is often an `interface` or a function type.
+
+  </Term>
+
+  <Term
+    id="composition-root"
+    name="Composition root"
+    hint="wire in main, not in the middle"
+    interview="Dependencies are composed at the edge of the app, so the rest of the code does not need to construct them."
+  >
+
+The single place, as close as possible to the application entry point, where concrete dependencies are selected and objects are assembled. The application logic and libraries do not choose the concrete classes; the entry point does. See [Seemann and van Deursen's chapter 1](https://livebook.manning.com/book/dependency-injection-principles-practices-patterns/chapter-1/) for the composition-root practice.
+
+  </Term>
+
+  <Term
+    id="constructor-injection"
+    name="Constructor injection"
+    hint="needs to go in the parentheses"
+    interview="If it is on the constructor, the type system enforces it. You cannot forget to provide it."
+  >
+
+Passing dependencies as constructor parameters. The dependency list is visible in the signature, and a half-built object is harder to create.
+
+  </Term>
+
+  <Term
+    id="coupling"
+    name="Coupling"
+    hint="change travels"
+    interview="Coupling is the distance a change travels. Loose coupling lets the change stop at the wiring."
+  >
+
+How much one module must know about another, and how far a change in one forces changes in the other. Tight coupling names concrete details; loose coupling agrees on a small abstraction.
+
+  </Term>
+
+  <Term
+    id="dependency"
+    name="Dependency"
+    hint="a need you do not own"
+    interview="A dependency is anything the module needs but should not decide for itself."
+  >
+
+Something a module needs to do its job but does not control: another object or service, a function, `fetch`, the system clock, or `localStorage`. If it can change, fail, or need replacing without the module's logic changing, it is a dependency rather than an owned detail.
+
+  </Term>
+
+  <Term
+    id="dip"
+    name="Dependency Inversion Principle (DIP)"
+    hint="abstractions, not concretions"
+    interview="DIP flips the arrow. Details depend on the abstraction my code defines."
+  >
+
+High-level and low-level modules both depend on abstractions. The details point toward the abstraction owned by the policy instead of forcing the policy to point at concrete details.
+
+  </Term>
+
+  <Term
+    id="di"
+    name="Dependency Injection (DI)"
+    hint="give, do not take"
+    interview="DI means dependencies are supplied from outside, so behaviour can change without editing the class."
+  >
+
+A wiring technique in which objects receive dependencies from outside, through a constructor, setter, or parameter, instead of constructing or fetching them. It needs no framework. Martin Fowler named the pattern in his 2004 article on dependency injection.
+
+  </Term>
+
+  <Term
+    id="fake"
+    name="Fake"
+    hint="a working stand-in"
+    interview="I inject a fake so the test exercises my code, not the network."
+  >
+
+A lightweight working implementation used in tests. A fake transport can return canned values without making a network request. It lets the test exercise the service logic rather than the infrastructure. Unlike a mock, a fake usually focuses on providing working behaviour instead of asserting how the dependency was used. See [Kent C. Dodds's discussion of fakes](https://kentcdodds.com/blog/stop-mocking-fetch).
+
+  </Term>
+
+  <Term
+    id="hollywood-principle"
+    name="Hollywood Principle"
+    hint="do not call us..."
+    interview="A framework calls my code; my code does not drive the framework."
+  >
+
+"Do not call us; we will call you." It is the slogan for inversion of control: your code registers or supplies behaviour, while another caller decides when to run it.
+
+  </Term>
+
+  <Term
+    id="injection"
+    name="Injection"
+    hint="the delivery itself"
+    interview="Injection is delivery. Where you deliver it is a design choice; constructor is the default."
+  >
+
+The act of handing a dependency to the code that needs it. Constructor, setter, property, and parameter injection are different delivery choices. Passing a dependency through component props is parameter injection; constructor injection is the default in this course.
+
+  </Term>
+
+  <Term
+    id="interface"
+    name="Interface"
+    hint="a structural contract"
+    interview="A TypeScript interface is a compile-time contract, not a runtime lookup token."
+  >
+
+A TypeScript construct that describes a value's shape. TypeScript is structurally typed, so an object with the right shape can satisfy an interface. An interface disappears at runtime.
+
+  </Term>
+
+  <Term
+    id="ioc"
+    name="Inversion of Control (IoC)"
+    hint="who drives?"
+    interview="IoC asks who is driving. If it is not my code, control is inverted."
+  >
+
+A broad principle in which control over program flow or object creation moves from your code to an external framework or caller. Frameworks are its everyday example. Dependency injection is one technique within IoC.
+
+  </Term>
+
+  <Term
+    id="ioc-container"
+    name="IoC container / DI container"
+    hint="a factory with a map"
+    interview="A container automates the composition root; it does not change what DI is."
+  >
+
+A library that maps tokens to providers and constructs an object graph. Examples include Angular's injector, tsyringe, and InversifyJS. A container can automate a composition root, but it is never required for dependency injection. Containers are outside the main line of this course.
+
+  </Term>
+
+  <Term
+    id="service"
+    name="Service"
+    hint="does one job well"
+    interview="A service is a unit of behaviour other code depends on."
+  >
+
+A reusable object dedicated to one responsibility, such as data access, logging, or notifications. A service is often the module that receives a dependency. In Angular, a service can be registered for injection. See [the Angular documentation](https://angular.dev/guide/di).
+
+  </Term>
+
+  <Term
+    id="service-locator"
+    name="Service Locator"
+    hint="the anti-pattern next door"
+    interview="A locator pulls. DI pushes. Pushing keeps dependencies visible in the constructor."
+  >
+
+An object that code asks for dependencies at runtime, such as `locator.get(PaymentApi)`, instead of receiving them. It hides dependencies from signatures, forces code to depend on the locator, and defers failures to runtime. See [Fowler's discussion of DI and Service Locator](https://martinfowler.com/articles/injection.html) for the comparison.
+
+  </Term>
+
+  <Term
+    id="test-double"
+    name="Test double"
+    hint="stunt double for a dependency"
+    interview="Test doubles let tests swap injected dependencies without touching production code."
+  >
+
+An umbrella term for something standing in for a dependency during a test: a fake provides working behaviour, a stub returns canned answers, a spy records calls, and a mock asserts interactions. The distinctions describe the role the stand-in plays, not a different injection technique. See [Vitest's mocking guide](https://vitest.dev/guide/mocking).
+
+  </Term>
+
+  <Term
+    id="token"
+    name="Token"
+    hint="the key in the map"
+    interview="A token is the lookup key. In TypeScript it must exist at runtime, so a plain interface is not enough for a container."
+  >
+
+The key a container uses to look up a dependency. In Angular, this may be a type or a dedicated `InjectionToken`. A token must exist at runtime, which is why a plain TypeScript interface is not enough for a container lookup.
+
+  </Term>
+
+  <Term
+    id="wiring"
+    name="Wiring"
+    hint="choosing the real ones"
+    interview="Wiring is where policy meets plumbing. It is the one place concrete classes are named."
+  >
+
+Selecting concrete dependencies and connecting them to the objects that need them. Wiring belongs at the [composition root](#composition-root), not in the middle of application logic.
+
+  </Term>
+
+</TermList>
+
+<SourceSection title="Glossary citations">
+
+- [Martin Fowler: Inversion of Control Containers and the Dependency Injection pattern](https://martinfowler.com/articles/injection.html). It covers DI, injection forms, and Service Locator.
+- [Martin Fowler: InversionOfControl](https://martinfowler.com/bliki/InversionOfControl.html). It explains IoC and the Hollywood Principle.
+- [Robert C. Martin: The Principles of OOD](http://www.butunclebob.com/ArticleS.UncleBob.PrinciplesOfOod). It defines DIP.
+- [Brett L. Schuchert: DIP in the Wild](https://martinfowler.com/articles/dipInTheWild.html). It explains the wiring, direction, and shape framing.
+- [Mark Seemann and Steven van Deursen: Dependency Injection Principles, Practices, and Patterns, chapter 1](https://livebook.manning.com/book/dependency-injection-principles-practices-patterns/chapter-1/). It covers composition roots and Pure DI.
+- [Kent C. Dodds: Stop mocking fetch](https://kentcdodds.com/blog/stop-mocking-fetch). It explains the use of hand-written fakes in browser tests.
+
+</SourceSection>

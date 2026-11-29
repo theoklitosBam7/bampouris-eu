@@ -1,0 +1,46 @@
+---
+course: dependency-injection
+kind: further-reading
+eyebrow: Reference · further reading
+title: Further reading for Dependency Injection
+description: A short, curated reading list for dependency injection, inversion of control, dependency inversion, TypeScript, frontend architecture, and test doubles.
+---
+
+Start with the theory material, then choose the TypeScript, frontend, or testing material that matches your question. The list is intentionally short and focused on the framework-free frontend scope of this course.
+
+<ReferenceNote>
+
+The first lesson's recommended path is the [SSENSE Tech TypeScript refactor](https://medium.com/ssense-tech/dependency-injection-vs-dependency-inversion-vs-inversion-of-control-lets-set-the-record-straight-5dc818dc32d1) followed by Fowler's explanations of DI and IoC. Return to the [course glossary](../glossary/) when the terms begin to overlap.
+
+</ReferenceNote>
+
+## Theory
+
+- [Inversion of Control Containers and the Dependency Injection pattern, Martin Fowler](https://martinfowler.com/articles/injection.html). This article named DI. It covers constructor and setter injection, DI versus Service Locator, and separating configuration from use.
+- [InversionOfControl, Martin Fowler](https://martinfowler.com/bliki/InversionOfControl.html). This short article explains the "Hollywood Principle" and IoC.
+- [DIP in the Wild, Brett L. Schuchert](https://martinfowler.com/articles/dipInTheWild.html). It separates DI, IoC, and DIP as wiring, direction, and shape.
+- [The Principles of OOD, Robert C. Martin](http://www.butunclebob.com/ArticleS.UncleBob.PrinciplesOfOod). This is the source of the "depend on abstractions, not concretions" wording.
+- [Dependency Injection Principles, Practices, and Patterns, chapter 1, Seemann and van Deursen](https://livebook.manning.com/book/dependency-injection-principles-practices-patterns/chapter-1/). It covers composition-root practice and Pure DI in a free sample, and introduces DI myths and the Service Locator warning.
+
+## TypeScript
+
+- [TypeScript Patterns for Manual Dependency Injection, Arista](https://github.com/arista/typescriptDependencyInjection/blob/master/ManualDependencyInjection.md). It covers framework-free constructor injection, contracts, hand-written wiring, and test substitution.
+- [Dependency Injection vs Dependency Inversion vs Inversion of Control, SSENSE Tech](https://medium.com/ssense-tech/dependency-injection-vs-dependency-inversion-vs-inversion-of-control-lets-set-the-record-straight-5dc818dc32d1). It walks through a TypeScript refactor from coupling to injection and DIP.
+
+## Frontend frameworks
+
+- [Dependency injection in Angular, Angular documentation](https://angular.dev/guide/di). This shows services, injection contexts, and test doubles in a framework.
+- [Defining dependency providers, Angular documentation](https://angular.dev/guide/di/defining-dependency-providers). It lists provider levels and `useClass`, `useValue`, and `useFactory`.
+- [Hierarchical injectors, Angular documentation](https://angular.dev/guide/di/hierarchical-dependency-injection). It explains scoped provider resolution in Angular, including ElementInjector, EnvironmentInjector, and NullInjector.
+- [Passing data deeply with Context, React documentation](https://react.dev/learn/passing-data-deeply-with-context). It describes Context as a delivery channel, the create/use/provide pattern, and when simpler props are enough.
+
+## Testing
+
+- [Mocking, Vitest documentation](https://vitest.dev/guide/mocking). It covers `vi.fn`, module mocks, spies, fakes, and mocks when a hand-written fake is not enough.
+- [Stop mocking fetch, Kent C. Dodds](https://kentcdodds.com/blog/stop-mocking-fetch). It explains why a small fake can keep a browser test focused on application logic.
+
+<SourceSection title="How to use this list">
+
+Read the lesson first, then use the glossary to check vocabulary. The resources are further study, not prerequisites for opening the next lesson. This public page contains curated learner-facing links only; it does not publish private authoring notes or learning records.
+
+</SourceSection>

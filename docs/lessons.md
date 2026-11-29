@@ -56,6 +56,17 @@ without imports. They live in `src/components/lessons/`.
   network-dependent example. Markdown inside the component is the
   description.
 
+Course references use the same approach. Write
+`src/content/course-references/<course-slug>/glossary.mdx` and
+`further-reading.mdx` in Markdown, with these components:
+
+- `<TermList>` wraps the glossary terms.
+- `<Term id="..." name="..." hint="..." interview="...">` renders one term.
+  Markdown inside it is the definition. Keep `id` stable, because lessons link
+  to `../glossary/#<id>`.
+- `<ReferenceNote>` renders a highlighted note.
+- `<SourceSection title="...">` renders a closing section, such as citations.
+
 Write comparison tables as Markdown tables. In MDX prose, `{` and `<` start
 expressions and tags, so put them in inline code or escape them.
 
@@ -85,8 +96,8 @@ The document path must be relative. It must not contain an absolute path, `..`,
    in different courses, but not twice in one course.
 5. Add optional course references under
    `src/content/course-references/<course-slug>/`:
-   - `glossary.md` creates `/courses/<course-slug>/glossary/`.
-   - `further-reading.md` creates `/courses/<course-slug>/resources/`.
+   - `glossary.mdx` creates `/courses/<course-slug>/glossary/`.
+   - `further-reading.mdx` creates `/courses/<course-slug>/resources/`.
 6. Set `kind: glossary` or `kind: further-reading` and use the same course slug
    in each reference. If a reference entry is absent, the site does not render
    a link to it.

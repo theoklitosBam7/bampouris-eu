@@ -1,6 +1,10 @@
 ---
 import { type CollectionEntry, getCollection, render } from "astro:content";
 
+import ReferenceNote from "@/components/lessons/ReferenceNote.astro";
+import SourceSection from "@/components/lessons/SourceSection.astro";
+import Term from "@/components/lessons/Term.astro";
+import TermList from "@/components/lessons/TermList.astro";
 import LessonReferencePage from "@/layouts/LessonReferencePage.astro";
 import {
   getCourseReferencePaths,
@@ -40,5 +44,5 @@ const { Content } = await render(reference);
   eyebrow={reference.data.eyebrow}
   title={reference.data.title}
 >
-  <Content />
+  <Content components={{ ReferenceNote, SourceSection, Term, TermList }} />
 </LessonReferencePage>

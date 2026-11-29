@@ -203,27 +203,25 @@ const { course, description, eyebrow, title } = Astro.props;
     margin-bottom: 0;
   }
 
-  .reference-body :global(.compare-table-wrapper) {
+  /* Block display lets a wide Markdown table scroll on narrow screens. */
+  .reference-body :global(table) {
+    display: block;
+    max-width: 100%;
     margin: var(--space-8) 0;
     overflow-x: auto;
-  }
-
-  .reference-body :global(.compare-table) {
-    width: 100%;
-    min-width: 640px;
     border-collapse: collapse;
     font-size: var(--text-base);
   }
 
-  .reference-body :global(.compare-table th),
-  .reference-body :global(.compare-table td) {
+  .reference-body :global(th),
+  .reference-body :global(td) {
     padding: var(--space-3) var(--space-4);
     border: 1px solid var(--color-bg-secondary);
     text-align: left;
     vertical-align: top;
   }
 
-  .reference-body :global(.compare-table th) {
+  .reference-body :global(th) {
     color: var(--color-text-primary);
     background: var(--color-bg-secondary);
     font-family: var(--font-mono);
@@ -294,12 +292,8 @@ const { course, description, eyebrow, title } = Astro.props;
       display: none;
     }
 
-    .reference-body :global(.compare-table-wrapper) {
+    .reference-body :global(table) {
       overflow: visible;
-    }
-
-    .reference-body :global(.compare-table) {
-      min-width: 0;
     }
 
     .reference-body :global(.term-card),

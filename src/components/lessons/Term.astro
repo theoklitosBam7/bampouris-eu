@@ -1,0 +1,18 @@
+---
+type Props = {
+  hint: string;
+  id: string;
+  interview: string;
+  name: string;
+};
+
+const { hint, id, interview, name } = Astro.props;
+---
+
+<div class="term-card" id={id}>
+  <dt>{name} <span class="term-hint">{hint}</span></dt>
+  <dd>
+    <slot />
+    <p class="interview-line">“{interview}”</p>
+  </dd>
+</div>
