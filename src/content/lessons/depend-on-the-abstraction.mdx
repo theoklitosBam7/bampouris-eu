@@ -43,6 +43,8 @@ The first lesson ended with `PriceService` receiving a function of type `(id: st
 
 Many real codebases use a different version. The dependency is injected, but it is **concrete**:
 
+_Explanatory network-dependent example. This lesson shows the code but does not run it._
+
 ```ts title="trap.ts"
 class HttpPriceClient {
   async price(id: string): Promise<number> {
@@ -57,7 +59,7 @@ class PriceService {
 }
 ```
 
-The wiring is correct, because the dependency still arrives from outside. But the coupling moved with it. `PriceService` still knows that there is exactly one price source, that the source is HTTP-shaped, and that its class is `HttpPriceClient`. If you add a cached source, a batching client, or a WebSocket feed, the **consumer** must change its own signature. Injection moved the dependency. It did not loosen the [coupling](../glossary/#coupling).
+The wiring is correct, because the dependency still arrives from outside. But the coupling moved with it. `PriceService` still knows that there is exactly one price source, that the source is HTTP-shaped, and that its class is `HttpPriceClient`. If you add a cached source, a batching client, or a WebSocket feed, it must look like `HttpPriceClient`. TypeScript compares shapes, so a class with the same `price` method fits today. But the **provider** now owns the contract: when `HttpPriceClient` gets a new method or a private field, every other source must copy it or stop fitting, and the consumer's signature still names an HTTP class. Injection moved the dependency. It did not loosen the [coupling](../glossary/#coupling).
 
 > **The interview trap.** "We use dependency injection, so our code is decoupled." This is not automatically true. Injection is a **technique** (wiring). Inversion is a **principle** (shape). You can inject concrete classes everywhere and stay tightly coupled.
 
@@ -195,7 +197,8 @@ Try to answer these questions before you open the model answers:
         "With structural typing, any object with a price(id) method fits PriceApi. A declared implements clause is documentation, not a requirement.",
     },
     {
-      question: "The real API run failed. What does that failure prove?",
+      question:
+        "The simulated real API run failed. What does that failure show?",
       options: [
         "A test that needs infrastructure tests the world",
         "The discount rule is wrong and needs a fix",
