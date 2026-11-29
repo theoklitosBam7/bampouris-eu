@@ -35,19 +35,6 @@ topics:
 aiAssistanceDisclosure: This lesson was manually adapted and reviewed for the public Astro site with AI assistance.
 ---
 
-## Objectives
-
-By the end of this lesson, you should be able to:
-
-- Spot a dependency in a frontend service.
-- Explain why a service that reaches for `fetch` is tightly coupled to the network.
-- Move the transport choice from the service to its caller with constructor injection.
-- Replace a real transport with a small fake when you test the service.
-
-## Prerequisites
-
-You need basic TypeScript knowledge. You should be comfortable with classes, functions, promises, and the browser `fetch` API.
-
 ## 1. Spot the dependency
 
 Frontend code uses many things that a module did not create and cannot control: `fetch`, `localStorage`, the system clock, and API clients. Consider this small price loader:
@@ -280,9 +267,3 @@ Try to answer these questions before opening the model answers:
 - [InversionOfControl, Martin Fowler](https://martinfowler.com/bliki/InversionOfControl.html). It explains the question of who calls whom.
 - [DIP in the Wild, Brett L. Schuchert](https://martinfowler.com/articles/dipInTheWild.html). It separates wiring, direction, and shape.
 - Review the [course glossary](../glossary/) and the [further reading](../resources/) before the next lesson.
-
-## Citations
-
-- Fowler, [Inversion of Control Containers and the Dependency Injection pattern](https://martinfowler.com/articles/injection.html). This article explains DI and constructor injection.
-- Schuchert, [DIP in the Wild](https://martinfowler.com/articles/dipInTheWild.html). This article explains coupling and dependency wiring.
-- SSENSE Tech, [DI vs Dependency Inversion vs IoC](https://medium.com/ssense-tech/dependency-injection-vs-dependency-inversion-vs-inversion-of-control-lets-set-the-record-straight-5dc818dc32d1). This article compares DI, dependency inversion, and IoC in TypeScript.

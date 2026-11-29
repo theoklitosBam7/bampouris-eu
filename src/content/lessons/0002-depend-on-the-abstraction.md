@@ -37,19 +37,6 @@ topics:
 aiAssistanceDisclosure: This lesson was manually adapted and reviewed for the public Astro site with AI assistance.
 ---
 
-## Objectives
-
-By the end of this lesson, you should be able to:
-
-- Explain why a service that receives a concrete class can stay tightly coupled.
-- Say how dependency injection and dependency inversion are different.
-- Write a small interface in the consumer's terms and let providers conform to it.
-- Test a business rule with a fake, without network access.
-
-## Prerequisites
-
-Complete the first lesson, [What Is a Dependency?](../0001-what-is-a-dependency/), or make sure that you can write constructor injection. You should be able to read TypeScript interfaces and async methods.
-
 ## 1. Name what you already did
 
 The first lesson ended with `PriceService` receiving a function of type `(id: string) => Promise<number>`. Look at that type again. It describes **what is needed**: an id goes in and a price comes out. It says nothing about HTTP, URLs, or JSON. You already depended on an [abstraction](../glossary/#abstraction), but the lesson did not use that word.
@@ -293,10 +280,3 @@ Try to answer these questions before you open the model answers:
 - [The Principles of OOD, Robert C. Martin](http://www.butunclebob.com/ArticleS.UncleBob.PrinciplesOfOod). This is DIP from the engineer who named it.
 - [Stop mocking fetch, Kent C. Dodds](https://kentcdodds.com/blog/stop-mocking-fetch). It explains why a hand-written fake is better than patching globals.
 - Review the [course glossary](../glossary/) and the [further reading](../resources/) before the next lesson, Inversion of Control.
-
-## Citations
-
-- Martin, [The Principles of OOD](http://www.butunclebob.com/ArticleS.UncleBob.PrinciplesOfOod). This page defines DIP: "depend on abstractions, not on concretions."
-- Schuchert, [DIP in the Wild](https://martinfowler.com/articles/dipInTheWild.html). This article explains the wiring and shape framing.
-- Dodds, [Stop mocking fetch](https://kentcdodds.com/blog/stop-mocking-fetch). This article explains fakes compared with patched globals.
-- Vitest, [Mocking](https://vitest.dev/guide/mocking). This guide covers test doubles when a hand-written fake is not sufficient.

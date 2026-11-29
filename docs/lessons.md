@@ -75,6 +75,10 @@ The document path must be relative. It must not contain an absolute path, `..`,
 
 - `learnerSources` contains public citations and further reading. It is not an
   authoring provenance field.
+- The lesson layout renders `objectives`, `prerequisites`, and
+  `learnerSources`. Do not repeat them in the lesson body as `## Objectives`,
+  `## Prerequisites`, or `## Citations` sections. Use `## Further reading` in
+  the body only for annotated next steps.
 - `authoringSource` records the canonical course, a source-relative document,
   and the import date. It is metadata only and is not rendered for learners.
 - Use `Beginner`, `Intermediate`, or `Advanced` for difficulty.
