@@ -236,54 +236,6 @@
 }
 
 /* ============================================
-   MARQUEE ANIMATIONS
-   ============================================ */
-
-.marquee {
-  display: flex;
-  overflow: hidden;
-  user-select: none;
-  gap: var(--space-8);
-}
-
-.marquee-content {
-  flex-shrink: 0;
-  display: flex;
-  justify-content: space-around;
-  gap: var(--space-8);
-  min-width: 100%;
-  animation: marquee 25s linear infinite;
-}
-
-.marquee:hover .marquee-content {
-  animation-play-state: paused;
-}
-
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(calc(-100% - var(--space-8)));
-  }
-}
-
-/* Reverse direction */
-.marquee-reverse .marquee-content {
-  animation-direction: reverse;
-}
-
-/* Faster marquee */
-.marquee-fast .marquee-content {
-  animation-duration: 15s;
-}
-
-/* Slower marquee */
-.marquee-slow .marquee-content {
-  animation-duration: 40s;
-}
-
-/* ============================================
    LOADING STATES
    ============================================ */
 

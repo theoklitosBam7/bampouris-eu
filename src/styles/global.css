@@ -547,15 +547,6 @@ pre code {
   }
 }
 
-@keyframes marquee {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
 /* Animation Classes */
 .animate-fade-in {
   animation: fadeIn 0.6s ease-out forwards;
