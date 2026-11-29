@@ -19,27 +19,30 @@ import Button from "@/components/ui/Button.astro";
       <!-- Label -->
       <div class="hero-label reveal-delay-1">
         <span class="label-line"></span>
-        <span class="label-text">Software Engineer</span>
+        <span class="label-text">Software Engineer · AI Developer Tools</span>
       </div>
 
       <!-- Headline -->
       <h1 class="hero-headline reveal-delay-2">
-        Crafting
-        <span class="text-gradient">digital experiences</span>
-        that matter
+        Building tools that make
+        <span class="text-gradient">AI coding agents</span>
+        worth trusting
       </h1>
 
       <!-- Subheadline -->
       <p class="hero-subheadline reveal-delay-3">
-        Passionate about front-end web development with expertise in analysis,
-        design, and implementation of cutting-edge web applications. Based in
-        Greece.
+        I build MCP servers, agent skills, and developer tools that give AI
+        coding agents clear workflows, review steps, and limits. I started in
+        front-end development with Angular, React, and TypeScript, and I still
+        care about the interfaces people use every day. Based in Greece.
       </p>
 
       <!-- Status Badge -->
       <div class="hero-status reveal-delay-3">
         <span class="status-dot"></span>
-        <span class="status-text">Available for freelance projects</span>
+        <span class="status-text"
+          >Open to freelance work on AI developer tooling</span
+        >
       </div>
 
       <!-- CTA Buttons -->
@@ -102,20 +105,6 @@ import Button from "@/components/ui/Button.astro";
           Follow on X
         </Button>
       </div>
-
-      <!-- Stats -->
-      <div class="hero-stats reveal-delay-5">
-        <div class="stat">
-          <span class="stat-value">6+</span>
-          <span class="stat-label">Years Experience</span>
-        </div>
-        <div class="stat-divider"></div>
-        <div class="stat-divider"></div>
-        <div class="stat">
-          <span class="stat-value">∞</span>
-          <span class="stat-label">Cups of Coffee</span>
-        </div>
-      </div>
     </div>
 
     <!-- Visual Column -->
@@ -142,16 +131,16 @@ import Button from "@/components/ui/Button.astro";
 
         <!-- Floating Badge -->
         <div class="floating-badge badge-1">
-          <span class="badge-icon">⚡</span>
-          <span class="badge-text">Fast</span>
+          <span class="badge-icon">🔌</span>
+          <span class="badge-text">MCP servers</span>
         </div>
         <div class="floating-badge badge-2">
-          <span class="badge-icon">🎨</span>
-          <span class="badge-text">Creative</span>
+          <span class="badge-icon">🤖</span>
+          <span class="badge-text">Agent skills</span>
         </div>
         <div class="floating-badge badge-3">
-          <span class="badge-icon">🚀</span>
-          <span class="badge-text">Modern</span>
+          <span class="badge-icon">🎨</span>
+          <span class="badge-text">Front-end</span>
         </div>
       </div>
     </div>
@@ -384,58 +373,6 @@ import Button from "@/components/ui/Button.astro";
     flex-wrap: wrap;
     gap: var(--space-4);
     margin-top: var(--space-2);
-  }
-
-  /* Stats */
-  .hero-stats {
-    display: flex;
-    align-items: center;
-    gap: var(--space-6);
-    margin-top: auto;
-    padding-top: var(--space-6);
-    border-top: 1px solid var(--color-bg-secondary);
-  }
-
-  .stat {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-  }
-
-  .stat-value {
-    font-family: var(--font-display);
-    font-size: var(--text-3xl);
-    font-weight: 700;
-    color: var(--color-text-primary);
-    line-height: 1;
-  }
-
-  .stat-label {
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    color: var(--color-text-tertiary);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-
-  .stat-divider {
-    width: 1px;
-    height: 40px;
-    background-color: var(--color-bg-secondary);
-  }
-
-  @media (max-width: 640px) {
-    .hero-stats {
-      gap: var(--space-4);
-    }
-
-    .stat-divider {
-      display: none;
-    }
-
-    .stat {
-      text-align: center;
-    }
   }
 
   /* Visual Column */
@@ -677,8 +614,7 @@ import Button from "@/components/ui/Button.astro";
   .reveal-delay-1,
   .reveal-delay-2,
   .reveal-delay-3,
-  .reveal-delay-4,
-  .reveal-delay-5 {
+  .reveal-delay-4 {
     opacity: 0;
     transform: translateY(24px);
     animation: reveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -695,9 +631,6 @@ import Button from "@/components/ui/Button.astro";
   }
   .reveal-delay-4 {
     animation-delay: 0.4s;
-  }
-  .reveal-delay-5 {
-    animation-delay: 0.5s;
   }
 
   @keyframes reveal {
@@ -720,8 +653,7 @@ import Button from "@/components/ui/Button.astro";
     .reveal-delay-1,
     .reveal-delay-2,
     .reveal-delay-3,
-    .reveal-delay-4,
-    .reveal-delay-5 {
+    .reveal-delay-4 {
       animation: none;
       opacity: 1;
       transform: none;
