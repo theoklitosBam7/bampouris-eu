@@ -39,7 +39,7 @@ aiAssistanceDisclosure: This lesson was manually adapted and reviewed for the pu
 
 Frontend code uses many things that a module did not create and cannot control: `fetch`, `localStorage`, the system clock, and API clients. Consider this small price loader:
 
-```ts title="before.ts"
+```ts title="before.ts" {3}
 class PriceService {
   async loadPrice(productId: string): Promise<number> {
     const response = await fetch(`/api/price/${productId}`);
@@ -68,7 +68,7 @@ A class can use a dependency without owning the decision about which implementat
 
 Dependency injection needs no framework or container. The class declares what it needs, and the caller supplies it:
 
-```ts title="after.ts"
+```ts title="after.ts" {3}
 class PriceService {
   // Needs a function: id -> price. That is all.
   constructor(private readonly fetchPrice: (id: string) => Promise<number>) {}
@@ -104,7 +104,7 @@ The service below is unchanged between the two examples. Only the constructor ar
 
 This transport can fail when the page has no `/api/price/:id` endpoint. It is shown to explain the coupling; it is **not an offline demo and does not run in this lesson**:
 
-```ts title="real-transport.ts"
+```ts title="real-transport.ts" {11}
 const realTransport = (id: string): Promise<number> =>
   fetch(`/api/price/${id}`)
     .then((response) => {
@@ -122,7 +122,7 @@ const networkService = new PriceService(realTransport);
 
 This fake returns deterministic values and never calls the network:
 
-```ts title="fake-transport.ts"
+```ts title="fake-transport.ts" {4}
 const fakeTransport = async (id: string): Promise<number> =>
   ({ "p-042": 1290, "p-007": 499 })[id] ?? 0;
 

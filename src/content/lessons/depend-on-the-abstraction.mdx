@@ -45,7 +45,7 @@ Many real codebases use a different version. The dependency is injected, but it 
 
 _Explanatory network-dependent example. This lesson shows the code but does not run it._
 
-```ts title="trap.ts"
+```ts title="trap.ts" {9-10}
 class HttpPriceClient {
   async price(id: string): Promise<number> {
     const response = await fetch(`/api/price/${id}`);
@@ -67,7 +67,7 @@ The wiring is correct, because the dependency still arrives from outside. But th
 
 The [Dependency Inversion Principle](../glossary/#dip), from Robert C. Martin, says: _depend on abstractions, not on concretions_. In practice, describe the need in the **consumer's** terms, and let both sides point at that description.
 
-```ts title="after.ts"
+```ts title="after.ts" {2-4,7}
 // What PriceService needs, in its own terms, not in HTTP terms.
 interface PriceApi {
   price(id: string): Promise<number>;
@@ -95,7 +95,7 @@ TypeScript helps here too. Any object with a `price(id)` method satisfies `Price
 
 This is where the principle pays off. The checkout service below has a real business rule: 10% off for ten items or more, rounded to cents. It depends only on the abstraction:
 
-```ts title="checkout.ts"
+```ts title="checkout.ts" {10-11}
 interface PriceApi {
   price(id: string): Promise<number>;
 }
@@ -113,7 +113,7 @@ class CheckoutService {
 
 In a real project with [Vitest](https://vitest.dev/guide/mocking), the test needs no network. Because of structural typing, the fake also needs no `implements`:
 
-```ts title="checkout.test.ts"
+```ts title="checkout.test.ts" {1-3}
 const fakeApi = {
   price: async (id: string) => ({ "p-042": 1290, "p-007": 499 })[id]!,
 };
