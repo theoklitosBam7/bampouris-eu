@@ -82,7 +82,9 @@ const relatedBlogItems = relatedBlogPosts.map((post) => ({
           </a>
 
           <div class="lesson-kicker">
-            <span>Lesson {String(data.lessonNumber).padStart(4, "0")}</span>
+            <span>
+              Lesson {data.lessonNumber} of {course.data.plannedLessons.length}
+            </span>
             <span aria-hidden="true">·</span>
             <span>{formatDuration(data.durationMinutes)}</span>
           </div>

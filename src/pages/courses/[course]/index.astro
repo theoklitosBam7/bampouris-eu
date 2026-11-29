@@ -213,7 +213,7 @@ const lessonTopics = [
                 data-topics={lesson.topics.join(",")}
               >
                 <div aria-hidden="true" class="lesson-number">
-                  {String(lesson.lessonNumber).padStart(4, "0")}
+                  {lesson.lessonNumber}
                 </div>
                 <div class="lesson-content">
                   <div class="lesson-heading">
@@ -616,7 +616,7 @@ const lessonTopics = [
     border-radius: var(--radius-lg);
     background: var(--color-bg-secondary);
     font-family: var(--font-mono);
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
     color: var(--color-text-tertiary);
   }
 
