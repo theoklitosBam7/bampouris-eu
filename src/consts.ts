@@ -1,8 +1,9 @@
 // Place any global data in this file.
 // You can import this data from anywhere in your site by using the `import` keyword.
 
-export const SITE_TITLE = "Theoklitos's Blog";
-export const SITE_DESCRIPTION = "Welcome to my website!";
+export const SITE_TITLE = "Theoklitos Bampouris";
+export const SITE_DESCRIPTION =
+  "Software engineer building MCP servers, agent skills, and developer tools that make AI coding agents worth trusting. Writing and courses on TypeScript and front-end engineering.";
 export const LESSON_FEEDBACK_URL =
   "https://github.com/theoklitosBam7/bampouris-eu/issues";
 

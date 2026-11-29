@@ -33,8 +33,8 @@ const relatedLearningItems = relatedLessons.map((lesson) => ({
   title: lesson.data.title,
 }));
 const socialImage = heroImage
-  ? (await getImage({ src: heroImage })).src
-  : new URL("/blog-placeholder-1.jpg", Astro.url).toString();
+  ? (await getImage({ format: "jpg", src: heroImage })).src
+  : undefined;
 
 // Calculate reading time (rough estimate)
 const wordsPerMinute = 200;
@@ -46,7 +46,12 @@ const currentUrl = Astro.url.toString();
 
 <html lang="en">
   <head>
-    <BaseHead description={description} image={socialImage} title={title} />
+    <BaseHead
+      description={description}
+      image={socialImage}
+      title={title}
+      type="article"
+    />
   </head>
 
   <body class="grain-overlay">

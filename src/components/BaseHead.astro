@@ -3,16 +3,24 @@
 // all pages through the use of the <BaseHead /> component.
 import "@/styles/global.css";
 import "@/styles/animations.css";
+import { SITE_TITLE } from "@/consts";
 
 interface Props {
   description: string;
   image?: string;
   title: string;
+  type?: "article" | "website";
 }
+
+const DEFAULT_IMAGE = "/og-default.png";
+const DEFAULT_IMAGE_ALT = `${SITE_TITLE}: Building tools that make AI coding agents worth trusting`;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
-const { description, image = "/blog-placeholder-1.jpg", title } = Astro.props;
+const { description, image, title, type = "website" } = Astro.props;
+
+const imageURL = new URL(image ?? DEFAULT_IMAGE, Astro.site);
+const imageAlt = image ? title : DEFAULT_IMAGE_ALT;
 ---
 
 <!-- Global Metadata -->
@@ -28,22 +36,29 @@ const { description, image = "/blog-placeholder-1.jpg", title } = Astro.props;
 
 <!-- Primary Meta Tags -->
 <title>{title}</title>
-<meta content={title} name="title" />
 <meta content={description} name="description" />
+<meta content={SITE_TITLE} name="author" />
 
-<!-- Open Graph / Facebook -->
-<meta content="website" property="og:type" />
-<meta content={Astro.url} property="og:url" />
+<!-- Open Graph -->
+<meta content={type} property="og:type" />
+<meta content={SITE_TITLE} property="og:site_name" />
+<meta content="en_US" property="og:locale" />
+<meta content={canonicalURL} property="og:url" />
 <meta content={title} property="og:title" />
 <meta content={description} property="og:description" />
-<meta content={new URL(image, Astro.url)} property="og:image" />
+<meta content={imageURL} property="og:image" />
+<meta content={imageAlt} property="og:image:alt" />
+{!image && <meta content="1200" property="og:image:width" />}
+{!image && <meta content="630" property="og:image:height" />}
 
-<!-- Twitter -->
-<meta content="summary_large_image" property="twitter:card" />
-<meta content={Astro.url} property="twitter:url" />
-<meta content={title} property="twitter:title" />
-<meta content={description} property="twitter:description" />
-<meta content={new URL(image, Astro.url)} property="twitter:image" />
+<!-- X (Twitter) -->
+<meta content="summary_large_image" name="twitter:card" />
+<meta content="@theoklitosBam7" name="twitter:site" />
+<meta content="@theoklitosBam7" name="twitter:creator" />
+<meta content={title} name="twitter:title" />
+<meta content={description} name="twitter:description" />
+<meta content={imageURL} name="twitter:image" />
+<meta content={imageAlt} name="twitter:image:alt" />
 
 <!-- Theme Color -->
 <meta content="#ffffff" name="theme-color" />
