@@ -107,7 +107,7 @@ The service changed in one place. Before, it fetched its dependency. After, it r
 
 **Give, do not take.** That is the essential idea of dependency injection. [Fowler describes the pattern and its history](https://martinfowler.com/articles/injection.html).
 
-No interface was introduced, and none was needed. Interfaces and abstractions are a separate design move covered by the next planned lesson.
+No interface was introduced, and none was needed. Interfaces and abstractions are a separate design move covered by the next lesson, [Depend on the Abstraction](../0002-depend-on-the-abstraction/).
 
 ## 3. See the difference
 

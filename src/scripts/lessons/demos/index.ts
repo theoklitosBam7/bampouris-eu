@@ -1,8 +1,10 @@
+import { initializeCheckoutTestsDemo } from "@/scripts/lessons/demos/checkout-tests";
 import { initializeDependencyInjectionDemo } from "@/scripts/lessons/demos/dependency-injection";
 
 type DemoInitializer = (lessonRoot: HTMLElement) => void;
 
 const demoInitializers: Record<string, DemoInitializer> = {
+  "checkout-tests": initializeCheckoutTestsDemo,
   "dependency-injection": initializeDependencyInjectionDemo,
 };
 const initializedLessonRoots = new WeakSet<HTMLElement>();
