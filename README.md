@@ -9,10 +9,10 @@ Tailwind CSS, MDX, and Astro content collections.
 ### Design and UX
 
 - Gradient hero with badges and a scroll indicator
-- Skills marquee for the technology list
-- Card-based layout for skills and expertise
+- "What I build" cards with tool tags and project links
 - Scroll reveals, hover states, and small interface transitions
-- Automatic dark mode based on the user's system setting
+- Light and dark themes: follows the system setting, with a header switch that
+  saves the choice in `localStorage`
 - Responsive layouts for mobile and desktop
 
 ### Technical features
@@ -36,7 +36,10 @@ Tailwind CSS, MDX, and Astro content collections.
 ```text
 ├── public/
 │   ├── blog-placeholder-*.jpg      # Blog post thumbnails
-│   ├── favicon.svg                 # Site favicon
+│   ├── favicon.svg                 # Brand mark, used as favicon and logo
+│   ├── favicon.ico                 # Favicon for older browsers
+│   ├── apple-touch-icon.png        # iOS home screen icon
+│   ├── og-default.png              # Default social share image
 │   └── avatar-anime-1.jpg          # Profile image
 ├── docs/
 │   └── lessons.md                   # Learning library maintenance guide
@@ -47,13 +50,14 @@ Tailwind CSS, MDX, and Astro content collections.
 │   │   │   ├── Hero.astro             # Hero section
 │   │   │   ├── FeaturedProjects.astro # Portfolio showcase
 │   │   │   ├── LatestPosts.astro      # Blog listing
-│   │   │   └── SkillsMarquee.astro    # Technology list
+│   │   │   └── WhatIBuild.astro       # Areas of work with project links
 │   │   ├── lessons/
 │   │   │   ├── LessonFilters.astro    # Difficulty and topic filters
 │   │   │   └── SourceList.astro       # Learner-facing source links
 │   │   ├── ui/
 │   │   │   ├── Button.astro           # Reusable button
 │   │   │   ├── Card.astro             # Card container
+│   │   │   ├── SectionHeader.astro    # Homepage section heading
 │   │   │   └── Tag.astro              # Badge component
 │   │   ├── BaseHead.astro             # Head metadata
 │   │   ├── Footer.astro               # Site footer
@@ -179,13 +183,15 @@ does not add lessons to the blog or its RSS feed. See
 
 ### Featured projects
 
-Projects are stored in `src/components/home/FeaturedProjects.astro`. Edit its
-`projects` array to change the portfolio.
+Project names and repositories are stored in the `PROJECTS` list in
+`src/consts.ts`. The featured projects and their descriptions are set in
+`fetchFeaturedProjects` in `src/utils/github.ts`; stars and languages come from
+the GitHub API at build time.
 
-### Skills and technologies
+### What I build
 
-The technology list is stored in `src/components/home/SkillsMarquee.astro`.
-Edit its `technologies` array to change the list.
+The areas of work, their tool tags, and their project links are stored in the
+`areas` array in `src/components/home/WhatIBuild.astro`.
 
 ## Scripts
 
