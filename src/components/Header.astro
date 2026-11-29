@@ -41,7 +41,7 @@ const isActive = (href: string) =>
   <div class="header-container">
     <!-- Logo -->
     <a aria-label="Go to homepage" class="logo" href="/">
-      <span class="logo-mark">TB</span>
+      <img alt="" class="logo-mark" height="40" src="/favicon.svg" width="40" />
       <span class="logo-text">{SITE_TITLE}</span>
     </a>
 
@@ -255,21 +255,9 @@ const isActive = (href: string) =>
   }
 
   .logo-mark {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: block;
     width: 40px;
     height: 40px;
-    background: linear-gradient(
-      135deg,
-      var(--color-accent),
-      var(--color-accent-warm)
-    );
-    color: white;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: var(--text-sm);
-    border-radius: var(--radius-lg);
   }
 
   .logo-text {

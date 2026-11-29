@@ -62,7 +62,13 @@ const socialLinks = [
       <!-- Brand -->
       <div class="footer-brand">
         <a class="footer-logo" href="/">
-          <span class="footer-logo-mark">TB</span>
+          <img
+            alt=""
+            class="footer-logo-mark"
+            height="36"
+            src="/favicon.svg"
+            width="36"
+          />
           <span class="footer-logo-text">Theoklitos Bampouris</span>
         </a>
         <p class="footer-tagline">
@@ -230,21 +236,9 @@ const socialLinks = [
   }
 
   .footer-logo-mark {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: block;
     width: 36px;
     height: 36px;
-    background: linear-gradient(
-      135deg,
-      var(--color-accent),
-      var(--color-accent-warm)
-    );
-    color: white;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: var(--text-xs);
-    border-radius: var(--radius-md);
   }
 
   .footer-logo-text {
