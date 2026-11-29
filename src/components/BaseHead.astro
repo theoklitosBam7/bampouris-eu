@@ -44,13 +44,74 @@ const { description, image = "/blog-placeholder-1.jpg", title } = Astro.props;
 <meta content={new URL(image, Astro.url)} property="twitter:image" />
 
 <!-- Theme Color -->
-<meta
-  content="#ffffff"
-  media="(prefers-color-scheme: light)"
-  name="theme-color"
-/>
-<meta
-  content="#0a0a0a"
-  media="(prefers-color-scheme: dark)"
-  name="theme-color"
-/>
+<meta content="#ffffff" name="theme-color" />
+
+<!-- Theme: the only owner of theme logic. Header.astro renders the toggle button. -->
+<script is:inline>
+  (() => {
+    const STORAGE_KEY = "theme";
+    // Keep in sync with --color-bg-primary in global.css
+    const THEME_COLORS = { dark: "#0a0a0a", light: "#ffffff" };
+    const root = document.documentElement;
+    const systemDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+    function getSavedTheme() {
+      try {
+        const savedTheme = localStorage.getItem(STORAGE_KEY);
+        return savedTheme === "dark" || savedTheme === "light"
+          ? savedTheme
+          : null;
+      } catch {
+        // Storage can be blocked; fall back to the system setting
+        return null;
+      }
+    }
+
+    function getSystemTheme() {
+      return systemDarkQuery.matches ? "dark" : "light";
+    }
+
+    function applyTheme(theme) {
+      root.dataset.theme = theme;
+      document
+        .querySelector('meta[name="theme-color"]')
+        ?.setAttribute("content", THEME_COLORS[theme]);
+      document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
+        button.setAttribute(
+          "aria-label",
+          theme === "dark" ? "Switch to light theme" : "Switch to dark theme",
+        );
+      });
+    }
+
+    // Apply before first paint
+    applyTheme(getSavedTheme() ?? getSystemTheme());
+
+    // The toggle button is parsed after this script; label it once it exists
+    document.addEventListener("DOMContentLoaded", () => {
+      applyTheme(root.dataset.theme);
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest("[data-theme-toggle]")) {
+        return;
+      }
+
+      const nextTheme = root.dataset.theme === "dark" ? "light" : "dark";
+      applyTheme(nextTheme);
+
+      try {
+        localStorage.setItem(STORAGE_KEY, nextTheme);
+      } catch {
+        // Storage can be blocked; the choice then lasts for this page only
+      }
+    });
+
+    // Follow the system setting until the visitor makes a choice
+    systemDarkQuery.addEventListener("change", () => {
+      if (!getSavedTheme()) {
+        applyTheme(getSystemTheme());
+      }
+    });
+  })();
+</script>

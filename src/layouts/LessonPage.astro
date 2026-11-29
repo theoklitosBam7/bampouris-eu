@@ -382,11 +382,9 @@ const relatedBlogItems = relatedBlogPosts.map((post) => ({
     background: var(--color-bg-primary);
   }
 
-  @media (prefers-color-scheme: dark) {
-    .lesson-facts,
-    .lesson-list-card {
-      border-color: rgba(255, 255, 255, 0.05);
-    }
+  :global(:where([data-theme="dark"])) .lesson-facts,
+  :global(:where([data-theme="dark"])) .lesson-list-card {
+    border-color: rgba(255, 255, 255, 0.05);
   }
 
   .lesson-facts {
@@ -723,12 +721,10 @@ const relatedBlogItems = relatedBlogPosts.map((post) => ({
     background: var(--color-bg-secondary);
   }
 
-  @media (prefers-color-scheme: dark) {
-    .lesson-body :global(.lesson-quiz),
-    .lesson-body :global(.lesson-demo),
-    .lesson-completion-card {
-      border-color: rgba(255, 255, 255, 0.08);
-    }
+  :global(:where([data-theme="dark"])) .lesson-body :global(.lesson-quiz),
+  :global(:where([data-theme="dark"])) .lesson-body :global(.lesson-demo),
+  :global(:where([data-theme="dark"])) .lesson-completion-card {
+    border-color: rgba(255, 255, 255, 0.08);
   }
 
   .lesson-body :global(.lesson-quiz-title),

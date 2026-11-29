@@ -185,11 +185,9 @@ const socialLinks = [
     margin-top: auto;
   }
 
-  @media (prefers-color-scheme: dark) {
-    .footer {
-      background-color: var(--color-bg-tertiary);
-      border-top-color: rgba(255, 255, 255, 0.05);
-    }
+  :global(:where([data-theme="dark"])) .footer {
+    background-color: var(--color-bg-tertiary);
+    border-top-color: rgba(255, 255, 255, 0.05);
   }
 
   .footer-container {
@@ -360,10 +358,8 @@ const socialLinks = [
     }
   }
 
-  @media (prefers-color-scheme: dark) {
-    .footer-bottom {
-      border-top-color: rgba(255, 255, 255, 0.05);
-    }
+  :global(:where([data-theme="dark"])) .footer-bottom {
+    border-top-color: rgba(255, 255, 255, 0.05);
   }
 
   .footer-copyright {

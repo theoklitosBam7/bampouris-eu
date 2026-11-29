@@ -307,10 +307,8 @@ const lessonTopics = [
     border: 1px solid rgba(0, 0, 0, 0.05);
   }
 
-  @media (prefers-color-scheme: dark) {
-    .course-card {
-      border-color: rgba(255, 255, 255, 0.05);
-    }
+  :global(:where([data-theme="dark"])) .course-card {
+    border-color: rgba(255, 255, 255, 0.05);
   }
 
   @media (min-width: 768px) {
@@ -450,10 +448,8 @@ const lessonTopics = [
     border: 1px solid rgba(0, 0, 0, 0.05);
   }
 
-  @media (prefers-color-scheme: dark) {
-    .published-lesson-card {
-      border-color: rgba(255, 255, 255, 0.05);
-    }
+  :global(:where([data-theme="dark"])) .published-lesson-card {
+    border-color: rgba(255, 255, 255, 0.05);
   }
 
   .published-lesson-kicker,

@@ -170,17 +170,15 @@ const difficulties = ["Beginner", "Intermediate", "Advanced"];
     display: none !important;
   }
 
-  @media (prefers-color-scheme: dark) {
-    .lesson-filters {
-      border-color: rgba(255, 255, 255, 0.08);
-      background: var(--color-bg-secondary);
-    }
+  :global(:where([data-theme="dark"])) .lesson-filters {
+    border-color: rgba(255, 255, 255, 0.08);
+    background: var(--color-bg-secondary);
+  }
 
-    .lesson-filter-field select,
-    .lesson-filters button {
-      border-color: var(--color-bg-tertiary);
-      background: var(--color-bg-secondary);
-    }
+  :global(:where([data-theme="dark"])) .lesson-filter-field select,
+  :global(:where([data-theme="dark"])) .lesson-filters button {
+    border-color: var(--color-bg-tertiary);
+    background: var(--color-bg-secondary);
   }
 
   @media print {

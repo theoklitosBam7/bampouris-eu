@@ -151,15 +151,13 @@ const result = await fetchFeaturedProjects();
     flex-direction: column;
   }
 
-  @media (prefers-color-scheme: dark) {
-    .projects-grid :global(.project-card) {
-      background: linear-gradient(
-        135deg,
-        var(--color-bg-tertiary) 0%,
-        rgba(30, 30, 30, 0.8) 100%
-      );
-      border-color: rgba(255, 255, 255, 0.05);
-    }
+  :global(:where([data-theme="dark"])) .projects-grid :global(.project-card) {
+    background: linear-gradient(
+      135deg,
+      var(--color-bg-tertiary) 0%,
+      rgba(30, 30, 30, 0.8) 100%
+    );
+    border-color: rgba(255, 255, 255, 0.05);
   }
 
   .project-content {

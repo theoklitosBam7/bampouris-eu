@@ -114,14 +114,12 @@ const allClasses =
   }
 
   /* Dark Mode Adjustments */
-  @media (prefers-color-scheme: dark) {
-    .tag-default {
-      background-color: var(--color-bg-tertiary);
-    }
+  :global(:where([data-theme="dark"])) .tag-default {
+    background-color: var(--color-bg-tertiary);
+  }
 
-    .tag-outline {
-      border-color: var(--color-bg-tertiary);
-    }
+  :global(:where([data-theme="dark"])) .tag-outline {
+    border-color: var(--color-bg-tertiary);
   }
 
   /* Tag with Icon */

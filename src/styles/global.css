@@ -69,6 +69,8 @@
    ============================================ */
 
 :root {
+  color-scheme: light;
+
   /* Color Palette - Primary */
   --color-primary: #1a1a1a;
   --color-accent: #2563eb;
@@ -176,9 +178,34 @@
   --z-tooltip: 700;
 }
 
-/* Dark Mode Support */
+/* Dark Mode Support: BaseHead's inline script sets data-theme */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-bg-primary: #0a0a0a;
+  --color-bg-secondary: #171717;
+  --color-bg-tertiary: #0a0a0a;
+
+  --color-text-primary: #fafafa;
+  --color-text-secondary: #a3a3a3;
+  --color-text-tertiary: #737373;
+  --color-text-inverse: #1a1a1a;
+
+  --black: 250, 250, 250;
+  --gray: 163, 163, 163;
+  --gray-light: 38, 38, 38;
+  --gray-dark: 229, 229, 229;
+  --gray-gradient: rgba(var(--gray-light), 30%), #0a0a0a;
+  --box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.5),
+    0 16px 32px rgba(0, 0, 0, 0.6);
+}
+
+/* Without JavaScript, data-theme is never set: follow the system setting */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+
     --color-bg-primary: #0a0a0a;
     --color-bg-secondary: #171717;
     --color-bg-tertiary: #0a0a0a;

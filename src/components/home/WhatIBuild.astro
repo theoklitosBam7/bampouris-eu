@@ -148,10 +148,8 @@ const areas = [
     box-shadow: var(--box-shadow);
   }
 
-  @media (prefers-color-scheme: dark) {
-    .area-card {
-      background: var(--color-bg-tertiary);
-    }
+  :global(:where([data-theme="dark"])) .area-card {
+    background: var(--color-bg-tertiary);
   }
 
   .area-icon {

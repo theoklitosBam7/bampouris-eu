@@ -140,10 +140,8 @@ const posts = (await getCollection("blog"))
     overflow: hidden;
   }
 
-  @media (prefers-color-scheme: dark) {
-    :global(.post-card) {
-      border-color: rgba(255, 255, 255, 0.05);
-    }
+  :global(:where([data-theme="dark"])) :global(.post-card) {
+    border-color: rgba(255, 255, 255, 0.05);
   }
 
   .post-image {

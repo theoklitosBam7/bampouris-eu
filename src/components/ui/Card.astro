@@ -139,17 +139,15 @@ const allClasses =
   }
 
   /* Dark Mode Adjustments */
-  @media (prefers-color-scheme: dark) {
-    .card {
-      background-color: var(--color-bg-secondary);
-    }
+  :global(:where([data-theme="dark"])) .card {
+    background-color: var(--color-bg-secondary);
+  }
 
-    .card-footer {
-      border-top-color: rgba(255, 255, 255, 0.1);
-    }
+  :global(:where([data-theme="dark"])) .card-footer {
+    border-top-color: rgba(255, 255, 255, 0.1);
+  }
 
-    .card-tag {
-      background-color: var(--color-bg-tertiary);
-    }
+  :global(:where([data-theme="dark"])) .card-tag {
+    background-color: var(--color-bg-tertiary);
   }
 </style>

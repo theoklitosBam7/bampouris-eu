@@ -399,10 +399,8 @@ const allTags = [
     transition: box-shadow var(--transition-base);
   }
 
-  @media (prefers-color-scheme: dark) {
-    .post-link {
-      border-color: rgba(255, 255, 255, 0.05);
-    }
+  :global(:where([data-theme="dark"])) .post-link {
+    border-color: rgba(255, 255, 255, 0.05);
   }
 
   .post-link:hover {
@@ -560,15 +558,13 @@ const allTags = [
     border: 1px solid rgba(0, 0, 0, 0.05);
   }
 
-  @media (prefers-color-scheme: dark) {
-    .cta-card {
-      background: linear-gradient(
-        135deg,
-        var(--color-bg-tertiary) 0%,
-        rgba(37, 99, 235, 0.1) 100%
-      );
-      border-color: rgba(255, 255, 255, 0.05);
-    }
+  :global(:where([data-theme="dark"])) .cta-card {
+    background: linear-gradient(
+      135deg,
+      var(--color-bg-tertiary) 0%,
+      rgba(37, 99, 235, 0.1) 100%
+    );
+    border-color: rgba(255, 255, 255, 0.05);
   }
 
   .cta-content {

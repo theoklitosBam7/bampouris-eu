@@ -61,8 +61,53 @@ const isActive = (href: string) =>
       </ul>
     </nav>
 
-    <!-- Right Section: Social + Mobile Menu -->
+    <!-- Right Section: Theme + Social + Mobile Menu -->
     <div class="header-actions">
+      <!-- Theme Toggle -->
+      <button
+        aria-label="Switch color theme"
+        class="theme-toggle"
+        data-theme-toggle
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          class="theme-icon theme-icon-moon"
+          fill="none"
+          height="20"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="20"
+        >
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+        <svg
+          aria-hidden="true"
+          class="theme-icon theme-icon-sun"
+          fill="none"
+          height="20"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="20"
+        >
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2" />
+          <path d="M12 20v2" />
+          <path d="m4.93 4.93 1.41 1.41" />
+          <path d="m17.66 17.66 1.41 1.41" />
+          <path d="M2 12h2" />
+          <path d="M20 12h2" />
+          <path d="m6.34 17.66-1.41 1.41" />
+          <path d="m19.07 4.93-1.41 1.41" />
+        </svg>
+      </button>
+
       <!-- Social Links -->
       <div class="social-links">
         {socialLinks.map((link) => <a
@@ -182,10 +227,8 @@ const isActive = (href: string) =>
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   }
 
-  @media (prefers-color-scheme: dark) {
-    .header.is-scrolled {
-      background-color: rgba(10, 10, 10, 0.85);
-    }
+  :global(:where([data-theme="dark"])) .header.is-scrolled {
+    background-color: rgba(10, 10, 10, 0.85);
   }
 
   .header-container {
@@ -322,6 +365,46 @@ const isActive = (href: string) =>
   .social-link:hover {
     color: var(--color-accent);
     background-color: var(--color-bg-secondary);
+  }
+
+  /* Theme Toggle */
+  .theme-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    color: var(--color-text-secondary);
+    background: none;
+    border: none;
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    transition:
+      color var(--transition-fast),
+      background-color var(--transition-fast);
+  }
+
+  .theme-toggle:hover {
+    color: var(--color-accent);
+    background-color: var(--color-bg-secondary);
+  }
+
+  /* Without JavaScript the toggle cannot work, so hide it */
+  :global(:root:not([data-theme])) .theme-toggle {
+    display: none;
+  }
+
+  .theme-icon-sun {
+    display: none;
+  }
+
+  :global(:where([data-theme="dark"])) .theme-icon-moon {
+    display: none;
+  }
+
+  :global(:where([data-theme="dark"])) .theme-icon-sun {
+    display: block;
   }
 
   /* Mobile Menu Toggle */

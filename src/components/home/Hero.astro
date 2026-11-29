@@ -217,20 +217,10 @@ import Button from "@/components/ui/Button.astro";
     background-size: 60px 60px;
   }
 
-  @media (prefers-color-scheme: dark) {
-    .grid-pattern {
-      background-image:
-        linear-gradient(
-          to right,
-          rgba(255, 255, 255, 0.03) 1px,
-          transparent 1px
-        ),
-        linear-gradient(
-          to bottom,
-          rgba(255, 255, 255, 0.03) 1px,
-          transparent 1px
-        );
-    }
+  :global(:where([data-theme="dark"])) .grid-pattern {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
   }
 
   /* Container */
@@ -506,10 +496,8 @@ import Button from "@/components/ui/Button.astro";
     animation: float-badge 6s ease-in-out infinite;
   }
 
-  @media (prefers-color-scheme: dark) {
-    .floating-badge {
-      background: rgba(30, 30, 30, 0.9);
-    }
+  :global(:where([data-theme="dark"])) .floating-badge {
+    background: rgba(30, 30, 30, 0.9);
   }
 
   .badge-1 {
