@@ -106,7 +106,7 @@ A wiring technique in which objects receive dependencies from outside, through a
     interview="I inject a fake so the test exercises my code, not the network."
   >
 
-A lightweight working implementation used in tests. A fake transport can return canned values without making a network request. It lets the test exercise the service logic rather than the infrastructure. Unlike a mock, a fake usually focuses on providing working behaviour instead of asserting how the dependency was used. See [Kent C. Dodds's discussion of fakes](https://kentcdodds.com/blog/stop-mocking-fetch).
+A lightweight working implementation used in tests. A fake transport can return canned values without making a network request. It lets the test exercise the service logic rather than the infrastructure. Unlike a mock, a fake usually focuses on providing working behaviour instead of asserting how the dependency was used. For a counterpoint, see [Kent C. Dodds's case for a mock server instead of mocking `fetch`](https://kentcdodds.com/blog/stop-mocking-fetch).
 
   </Term>
 
@@ -229,6 +229,6 @@ Selecting concrete dependencies and connecting them to the objects that need the
 - [Robert C. Martin: The Principles of OOD](http://www.butunclebob.com/ArticleS.UncleBob.PrinciplesOfOod). It defines DIP.
 - [Brett L. Schuchert: DIP in the Wild](https://martinfowler.com/articles/dipInTheWild.html). It explains the wiring, direction, and shape framing.
 - [Mark Seemann and Steven van Deursen: Dependency Injection Principles, Practices, and Patterns, chapter 1](https://livebook.manning.com/book/dependency-injection-principles-practices-patterns/chapter-1/). It covers composition roots and Pure DI.
-- [Kent C. Dodds: Stop mocking fetch](https://kentcdodds.com/blog/stop-mocking-fetch). It explains the use of hand-written fakes in browser tests.
+- [Kent C. Dodds: Stop mocking fetch](https://kentcdodds.com/blog/stop-mocking-fetch). It argues for testing through a mock server instead of mocking `fetch` or your own API client.
 
 </SourceSection>

@@ -37,7 +37,7 @@ The first lesson's recommended path is the [SSENSE Tech TypeScript refactor](htt
 ## Testing
 
 - [Mocking, Vitest documentation](https://vitest.dev/guide/mocking). It covers `vi.fn`, module mocks, spies, fakes, and mocks when a hand-written fake is not enough.
-- [Stop mocking fetch, Kent C. Dodds](https://kentcdodds.com/blog/stop-mocking-fetch). It explains why a small fake can keep a browser test focused on application logic.
+- [Stop mocking fetch, Kent C. Dodds](https://kentcdodds.com/blog/stop-mocking-fetch). Dodds argues against mocking `fetch` or your own API client, and recommends a mock server that intercepts requests so the test also runs the real client. Read it as a counterpoint: a fake behind an abstraction keeps a unit test fast and focused, while a network-level mock tests more of the real code.
 
 <SourceSection title="How to use this list">
 

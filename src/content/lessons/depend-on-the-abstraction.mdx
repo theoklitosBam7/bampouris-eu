@@ -241,5 +241,5 @@ DI is wiring: dependencies arrive from outside. DIP is shape: dependencies point
 
 - [DIP in the Wild, Brett L. Schuchert](https://martinfowler.com/articles/dipInTheWild.html). This article gives the wiring, direction, and shape framing that this course uses. It also shows where DIP is useful in practice: time, logging, and repositories.
 - [The Principles of OOD, Robert C. Martin](http://www.butunclebob.com/ArticleS.UncleBob.PrinciplesOfOod). This is DIP from the engineer who named it.
-- [Stop mocking fetch, Kent C. Dodds](https://kentcdodds.com/blog/stop-mocking-fetch). It explains why a hand-written fake is better than patching globals.
+- [Stop mocking fetch, Kent C. Dodds](https://kentcdodds.com/blog/stop-mocking-fetch). Dodds argues against mocking `fetch` or your own API client, and recommends a mock server that intercepts requests so the test also runs the real client. Read it as a counterpoint: a fake behind an abstraction keeps a unit test fast and focused, while a network-level mock tests more of the real code.
 - Review the [course glossary](../glossary/) and the [further reading](../resources/) before the next lesson, Inversion of Control.
