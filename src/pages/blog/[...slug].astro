@@ -6,6 +6,7 @@ import {
   resolveBlogRelatedLessons,
   validateLessonCatalog,
 } from "@/utils/lessons";
+import { getReadingTime } from "@/utils/reading-time";
 
 type Lesson = CollectionEntry<"lessons">;
 type Props = {
@@ -35,6 +36,10 @@ const { post, relatedLessons } = Astro.props;
 const { Content } = await render(post);
 ---
 
-<BlogPost {...post.data} relatedLessons={relatedLessons}>
+<BlogPost
+  {...post.data}
+  readingTime={getReadingTime(post.body)}
+  relatedLessons={relatedLessons}
+>
   <Content />
 </BlogPost>

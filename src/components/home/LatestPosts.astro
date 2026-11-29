@@ -7,6 +7,7 @@ import Button from "@/components/ui/Button.astro";
 import Card from "@/components/ui/Card.astro";
 import SectionHeader from "@/components/ui/SectionHeader.astro";
 import Tag from "@/components/ui/Tag.astro";
+import { getReadingTime } from "@/utils/reading-time";
 
 const posts = (await getCollection("blog"))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
@@ -74,7 +75,7 @@ const posts = (await getCollection("blog"))
                 <circle cx="12" cy="12" r="10" />
                 <polyline points="12 6 12 12 16 14" />
               </svg>
-              5 min read
+              {getReadingTime(post.body)} min read
             </span>
           </div>
           <h3 class="post-title">{post.data.title}</h3>

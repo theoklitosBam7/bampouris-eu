@@ -13,6 +13,7 @@ import { getLessonPath } from "@/utils/lessons";
 
 type Lesson = CollectionEntry<"lessons">;
 type Props = {
+  readingTime: number;
   relatedLessons?: Lesson[];
   tags?: string[];
 } & Omit<CollectionEntry<"blog">["data"], "relatedLessons" | "tags">;
@@ -21,6 +22,7 @@ const {
   description,
   heroImage,
   pubDate,
+  readingTime,
   relatedLessons = [],
   tags,
   title,
@@ -35,11 +37,6 @@ const relatedLearningItems = relatedLessons.map((lesson) => ({
 const socialImage = heroImage
   ? (await getImage({ format: "jpg", src: heroImage })).src
   : undefined;
-
-// Calculate reading time (rough estimate)
-const wordsPerMinute = 200;
-const wordCount = description?.split(/\s+/).length || 0;
-const readingTime = Math.max(1, Math.ceil(wordCount / wordsPerMinute)) + 4; // Base 4 min + content
 
 const currentUrl = Astro.url.toString();
 ---
