@@ -15,7 +15,7 @@ prerequisites:
   - You can read and write basic TypeScript classes, functions, and promises.
   - You understand the role of browser APIs such as fetch.
 publicationDate: 2026-08-20
-updatedDate: 2026-08-20
+updatedDate: 2026-11-29
 learnerSources:
   - label: "Martin Fowler: Inversion of Control Containers and the Dependency Injection pattern"
     href: https://martinfowler.com/articles/injection.html

@@ -10,7 +10,6 @@ import Card from "@/components/ui/Card.astro";
 import Tag from "@/components/ui/Tag.astro";
 import {
   formatDuration,
-  formatStatus,
   getCoursePath,
   getCourseProgress,
   getLessonPath,
@@ -187,9 +186,6 @@ const lessonTopics = [
                   >
                     <div class="published-lesson-kicker">
                       <span>{course.data.title}</span>
-                      <Tag size="sm" variant="accent">
-                        {formatStatus(lesson.data.status)}
-                      </Tag>
                     </div>
                     <h3>{lesson.data.title}</h3>
                     <p>{lesson.data.description}</p>

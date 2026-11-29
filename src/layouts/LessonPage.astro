@@ -12,7 +12,6 @@ import { LESSON_FEEDBACK_URL } from "@/consts";
 import {
   type CourseReferenceCapabilities,
   formatDuration,
-  formatStatus,
   getCoursePath,
   getCourseReferencePath,
   getLessonPath,
@@ -83,7 +82,6 @@ const relatedBlogItems = relatedBlogPosts.map((post) => ({
           </a>
 
           <div class="lesson-kicker">
-            <Tag size="sm" variant="accent">{formatStatus(data.status)}</Tag>
             <span>Lesson {String(data.lessonNumber).padStart(4, "0")}</span>
             <span aria-hidden="true">·</span>
             <span>{formatDuration(data.durationMinutes)}</span>
@@ -102,10 +100,6 @@ const relatedBlogItems = relatedBlogPosts.map((post) => ({
         <div class="container-wide">
           <div class="lesson-details-grid">
             <div class="lesson-facts">
-              <div>
-                <span>Status</span>
-                <strong>{formatStatus(data.status)}</strong>
-              </div>
               <div>
                 <span>Published</span>
                 <strong>

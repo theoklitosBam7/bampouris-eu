@@ -26,9 +26,6 @@ export const formatDuration = (minutes: number) =>
     ? `${Math.floor(minutes / 60)}h${minutes % 60 ? ` ${minutes % 60}m` : ""}`
     : `${minutes} minutes`;
 
-export const formatStatus = (status: string) =>
-  status.charAt(0).toUpperCase() + status.slice(1);
-
 export const getCoursePath = (courseSlug: string) => `/courses/${courseSlug}/`;
 
 export const getLessonIdentity = (lesson: Lesson): LessonIdentity => ({
