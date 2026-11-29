@@ -351,6 +351,27 @@ pre code {
   color: inherit;
 }
 
+/* A code fence with a title, from the code-title transformer in astro.config.ts. */
+.code-block {
+  margin: var(--space-6) 0;
+}
+
+.code-block-title {
+  padding: var(--space-2) var(--space-6);
+  border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+/* The element selectors outrank the scoped pre margins in the layouts. */
+figure.code-block > pre.astro-code {
+  margin: 0;
+  border-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
 /* Selection */
 ::selection {
   background-color: var(--color-accent);
