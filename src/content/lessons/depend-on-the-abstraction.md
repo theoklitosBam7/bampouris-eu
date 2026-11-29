@@ -5,7 +5,7 @@ description: Replace concrete details with a small contract so a service can acc
 difficulty: Beginner
 durationMinutes: 20
 lessonNumber: 2
-slug: 0002-depend-on-the-abstraction
+slug: depend-on-the-abstraction
 objectives:
   - Explain why injecting a concrete class can leave a service tightly coupled.
   - Separate dependency injection (wiring) from dependency inversion (shape).

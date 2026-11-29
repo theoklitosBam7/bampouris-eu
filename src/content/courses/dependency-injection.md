@@ -32,7 +32,7 @@ authoringSource:
 aiAssistanceDisclosure: This course metadata was reviewed and adapted for the public Astro site with AI assistance.
 plannedLessons:
   - lessonNumber: 1
-    slug: 0001-what-is-a-dependency
+    slug: what-is-a-dependency
     title: What Is a Dependency?
     description: Identify a dependency and move the transport choice into the caller.
     durationMinutes: 15
@@ -43,7 +43,7 @@ plannedLessons:
       - coupling
       - constructor injection
   - lessonNumber: 2
-    slug: 0002-depend-on-the-abstraction
+    slug: depend-on-the-abstraction
     title: Depend on the Abstraction
     description: Replace concrete details with a small contract so a service can accept different implementations.
     durationMinutes: 20

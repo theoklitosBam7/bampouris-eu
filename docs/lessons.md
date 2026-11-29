@@ -14,7 +14,10 @@ the source manually, review the public copy, and record its origin in
    learning records, ZIP exports, and historical material out of `src/`.
 2. Add the public lesson to `src/content/lessons/`. Use a lower-case slug with
    letters, numbers, and single hyphens. Do not use the reserved segments
-   `glossary`, `index`, or `resources`.
+   `glossary`, `index`, or `resources`. Leave the lesson number out of the
+   slug and the file name: `lessonNumber` sets the order, and a URL that
+   holds the number is wrong when the order changes. If you rename a public
+   lesson, add a 301 redirect from its old URL in `netlify.toml`.
 3. Add a matching entry to the course's `plannedLessons` array in
    `src/content/courses/<course-slug>.md`.
 4. Keep these values the same in the lesson and its course summary: `course`,
