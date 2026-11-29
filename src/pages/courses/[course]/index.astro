@@ -202,6 +202,10 @@ const progress = getCourseProgress(course);
 
               return <li
                 class={`lesson-card ${lesson.status === "published" ? "is-published" : "is-planned"}`}
+                data-completion-course={publishedLesson ? data.slug : undefined}
+                data-completion-lesson={
+                  publishedLesson ? lesson.slug : undefined
+                }
               >
                 <div aria-hidden="true" class="lesson-number">
                   {lesson.lessonNumber}
@@ -225,26 +229,51 @@ const progress = getCourseProgress(course);
                     {lesson.topics.map((topic) => <span>{topic}</span>)}
                   </div>
                   {publishedLesson ? (
-                    <a
-                      class="lesson-link"
-                      href={getLessonPath(data.slug, publishedLesson.data.slug)}
-                    >
-                      Open lesson
-                      <svg
-                        aria-hidden="true"
-                        fill="none"
-                        height="16"
-                        stroke="currentColor"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        viewBox="0 0 24 24"
-                        width="16"
+                    <div class="lesson-actions">
+                      <a
+                        class="lesson-link"
+                        href={getLessonPath(
+                          data.slug,
+                          publishedLesson.data.slug,
+                        )}
                       >
-                        <path d="M5 12h14" />
-                        <path d="m12 5 7 7-7 7" />
-                      </svg>
-                    </a>
+                        Open lesson
+                        <svg
+                          aria-hidden="true"
+                          fill="none"
+                          height="16"
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          viewBox="0 0 24 24"
+                          width="16"
+                        >
+                          <path d="M5 12h14" />
+                          <path d="m12 5 7 7-7 7" />
+                        </svg>
+                      </a>
+                      <span
+                        class="lesson-completed"
+                        data-lesson-completed
+                        hidden
+                      >
+                        <svg
+                          aria-hidden="true"
+                          fill="none"
+                          height="14"
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2.5"
+                          viewBox="0 0 24 24"
+                          width="14"
+                        >
+                          <path d="M20 6 9 17l-5-5" />
+                        </svg>
+                        Completed in this browser
+                      </span>
+                    </div>
                   ) : (
                     <span class="lesson-unavailable">Not published</span>
                   )}
@@ -286,6 +315,12 @@ const progress = getCourseProgress(course);
     </main>
 
     <Footer />
+    <script>
+      import { showCompletedLessons } from "@/scripts/lessons/completion";
+
+      // pageshow also runs when the browser restores this page from its back/forward cache.
+      window.addEventListener("pageshow", showCompletedLessons);
+    </script>
   </body>
 </html>
 
@@ -677,6 +712,30 @@ const progress = getCourseProgress(course);
 
   .lesson-unavailable {
     color: var(--color-text-tertiary);
+  }
+
+  .lesson-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+  }
+
+  .lesson-completed {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--color-text-secondary);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  .lesson-completed[hidden] {
+    display: none;
+  }
+
+  .lesson-completed svg {
+    color: var(--color-accent);
   }
 
   .details-section {

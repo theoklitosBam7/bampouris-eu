@@ -1,3 +1,5 @@
+import { getLessonCompletionKey } from "@/scripts/lessons/completion";
+
 type QuizQuestion = {
   answer: number;
   explain: string;
@@ -258,7 +260,10 @@ const initializeCompletion = (page: HTMLElement) => {
     return;
   }
 
-  const storageKey = `lesson-completion:${page.dataset.course ?? "unknown"}:${page.dataset.lesson ?? "unknown"}`;
+  const storageKey = getLessonCompletionKey(
+    page.dataset.course ?? "unknown",
+    page.dataset.lesson ?? "unknown",
+  );
   let isComplete = false;
   let persistenceAvailable = true;
 
