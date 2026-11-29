@@ -45,7 +45,7 @@ export const getCourseReferencePath = (
 ) =>
   `${getCoursePath(courseSlug)}${kind === "glossary" ? "glossary" : "resources"}/`;
 
-export const getOrderedLessonSummaries = (course: Course) =>
+const getOrderedLessonSummaries = (course: Course) =>
   [...course.data.plannedLessons].sort(
     (a, b) => a.lessonNumber - b.lessonNumber,
   );
@@ -96,28 +96,53 @@ export const resolvePublishedLesson = (
   return matches[0];
 };
 
+// Planned entries carry their own summary; published entries take it from the lesson file.
+export const getCourseSequence = (course: Course, lessons: Lesson[]) =>
+  getOrderedLessonSummaries(course).map((entry) => {
+    if (entry.status === "planned") {
+      return { ...entry, lesson: undefined };
+    }
+
+    const lesson = resolvePublishedLesson(
+      { course: course.data.slug, slug: entry.slug },
+      lessons,
+      `Course "${course.data.slug}"`,
+    );
+
+    assertLessonNumberMatches(
+      course.data.slug,
+      entry.slug,
+      entry.lessonNumber,
+      lesson.data.lessonNumber,
+    );
+
+    const { description, difficulty, durationMinutes, title, topics } =
+      lesson.data;
+
+    return {
+      ...entry,
+      description,
+      difficulty,
+      durationMinutes,
+      lesson,
+      title,
+      topics,
+    };
+  });
+
+export const getCourseDurationMinutes = (course: Course, lessons: Lesson[]) =>
+  getCourseSequence(course, lessons).reduce(
+    (total, entry) => total + entry.durationMinutes,
+    0,
+  );
+
 export const getPublishedLessonsForCourse = (
   course: Course,
   lessons: Lesson[],
 ) =>
-  getOrderedLessonSummaries(course)
-    .filter((summary) => summary.status === "published")
-    .map((summary) => {
-      const lesson = resolvePublishedLesson(
-        { course: course.data.slug, slug: summary.slug },
-        lessons,
-        `Course "${course.data.slug}"`,
-      );
-
-      assertLessonNumberMatches(
-        course.data.slug,
-        summary.slug,
-        summary.lessonNumber,
-        lesson.data.lessonNumber,
-      );
-
-      return lesson;
-    });
+  getCourseSequence(course, lessons).flatMap((entry) =>
+    entry.lesson ? [entry.lesson] : [],
+  );
 
 export const resolveBlogRelatedLessons = (post: BlogPost, lessons: Lesson[]) =>
   (post.data.relatedLessons ?? []).map((identity, relationIndex) =>
@@ -270,22 +295,8 @@ export const validateLessonCatalog = ({
       (lessonNumber) => lessonNumber,
     );
 
-    getOrderedLessonSummaries(course)
-      .filter((summary) => summary.status === "published")
-      .forEach((summary) => {
-        const lesson = resolvePublishedLesson(
-          { course: course.data.slug, slug: summary.slug },
-          lessons,
-          `Course "${course.data.slug}"`,
-        );
-
-        assertLessonNumberMatches(
-          course.data.slug,
-          summary.slug,
-          summary.lessonNumber,
-          lesson.data.lessonNumber,
-        );
-      });
+    // Resolving the sequence fails when a published entry has no matching lesson file.
+    getCourseSequence(course, lessons);
 
     courseLessons
       .filter((lesson) => lesson.data.status === "published")

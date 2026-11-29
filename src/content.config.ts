@@ -45,16 +45,29 @@ const sourceTraceabilitySchema = z.object({
   importedAt: z.coerce.date(),
 });
 
-const lessonSummarySchema = z.object({
+// A planned lesson has no lesson file yet, so its course entry carries the summary.
+const plannedLessonEntrySchema = z.object({
   description: z.string(),
   difficulty: difficultySchema,
   durationMinutes: z.number().int().positive(),
   lessonNumber: z.number().int().positive(),
   slug: routeSegmentSchema,
-  status: lessonStatusSchema,
+  status: z.literal("planned"),
   title: z.string(),
   topics: z.array(z.string()).min(1),
 });
+
+// A published lesson's summary comes from its lesson file. Strict, so a copied field fails the build.
+const publishedLessonEntrySchema = z.strictObject({
+  lessonNumber: z.number().int().positive(),
+  slug: routeSegmentSchema,
+  status: z.literal("published"),
+});
+
+const lessonEntrySchema = z.discriminatedUnion("status", [
+  plannedLessonEntrySchema,
+  publishedLessonEntrySchema,
+]);
 
 const lessonMetadataSchema = z.object({
   aiAssistanceDisclosure: z.string(),
@@ -79,9 +92,8 @@ const courseSchema = z.object({
   aiAssistanceDisclosure: z.string(),
   description: z.string(),
   difficulty: difficultySchema,
-  durationMinutes: z.number().int().positive(),
   objectives: z.array(z.string()).min(1),
-  plannedLessons: z.array(lessonSummarySchema).min(1),
+  plannedLessons: z.array(lessonEntrySchema).min(1),
   prerequisites: z.array(z.string()),
   publicationDate: z.coerce.date(),
   slug: routeSegmentSchema,

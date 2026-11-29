@@ -11,12 +11,12 @@ import Card from "@/components/ui/Card.astro";
 import Tag from "@/components/ui/Tag.astro";
 import {
   formatDuration,
+  getCourseDurationMinutes,
   getCourseProgress,
   getCourseReferenceCapabilities,
   getCourseReferencePath,
+  getCourseSequence,
   getLessonPath,
-  getOrderedLessonSummaries,
-  getPublishedLessonsForCourse,
   validateLessonCatalog,
 } from "@/utils/lessons";
 
@@ -45,17 +45,11 @@ const [lessons, courseReferences] = await Promise.all([
   getCollection("lessons"),
   getCollection("courseReferences"),
 ]);
-const publishedLessonsBySlug = new Map(
-  getPublishedLessonsForCourse(course, lessons).map((lesson) => [
-    lesson.data.slug,
-    lesson,
-  ]),
-);
 const referenceCapabilities = getCourseReferenceCapabilities(
   data.slug,
   courseReferences,
 );
-const orderedLessons = getOrderedLessonSummaries(course);
+const sequence = getCourseSequence(course, lessons);
 const progress = getCourseProgress(course);
 ---
 
@@ -140,7 +134,9 @@ const progress = getCourseProgress(course);
                 </div>
                 <div>
                   <dt>Duration</dt>
-                  <dd>{formatDuration(data.durationMinutes)}</dd>
+                  <dd>
+                    {formatDuration(getCourseDurationMinutes(course, lessons))}
+                  </dd>
                 </div>
               </dl>
             </Card>
@@ -197,8 +193,8 @@ const progress = getCourseProgress(course);
           </div>
 
           <ol class="lesson-list">
-            {orderedLessons.map((lesson) => {
-              const publishedLesson = publishedLessonsBySlug.get(lesson.slug);
+            {sequence.map((lesson) => {
+              const publishedLesson = lesson.lesson;
 
               return <li
                 class={`lesson-card ${lesson.status === "published" ? "is-published" : "is-planned"}`}

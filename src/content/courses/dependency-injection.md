@@ -3,7 +3,6 @@ slug: dependency-injection
 title: Dependency Injection in TypeScript (Frontend)
 description: Learn dependency injection, inversion of control, and dependency inversion through short, framework-free TypeScript lessons.
 difficulty: Intermediate
-durationMinutes: 120
 topics:
   - dependency injection
   - inversion of control
@@ -33,26 +32,10 @@ aiAssistanceDisclosure: This course metadata was reviewed and adapted for the pu
 plannedLessons:
   - lessonNumber: 1
     slug: what-is-a-dependency
-    title: What Is a Dependency?
-    description: Identify a dependency and move the transport choice into the caller.
-    durationMinutes: 15
-    difficulty: Beginner
     status: published
-    topics:
-      - dependencies
-      - coupling
-      - constructor injection
   - lessonNumber: 2
     slug: depend-on-the-abstraction
-    title: Depend on the Abstraction
-    description: Replace concrete details with a small contract so a service can accept different implementations.
-    durationMinutes: 20
-    difficulty: Beginner
     status: published
-    topics:
-      - abstractions
-      - contracts
-      - test doubles
   - lessonNumber: 3
     slug: 0003-inversion-of-control
     title: Inversion of Control

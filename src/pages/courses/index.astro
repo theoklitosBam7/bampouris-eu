@@ -10,6 +10,7 @@ import Card from "@/components/ui/Card.astro";
 import Tag from "@/components/ui/Tag.astro";
 import {
   formatDuration,
+  getCourseDurationMinutes,
   getCoursePath,
   getCourseProgress,
   getLessonPath,
@@ -110,7 +111,11 @@ const lessonTopics = [
                   </div>
                   <div>
                     <dt>Duration</dt>
-                    <dd>{formatDuration(course.data.durationMinutes)}</dd>
+                    <dd>
+                      {formatDuration(
+                        getCourseDurationMinutes(course, lessons),
+                      )}
+                    </dd>
                   </div>
                 </dl>
 

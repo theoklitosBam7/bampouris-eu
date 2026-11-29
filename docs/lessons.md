@@ -20,10 +20,14 @@ the source manually, review the public copy, and record its origin in
    rename a public lesson, add a 301 redirect from its old URL in
    `netlify.toml`.
 3. Add a matching entry to the course's `plannedLessons` array in
-   `src/content/courses/<course-slug>.md`.
-4. Keep these values the same in the lesson and its course summary: `course`,
-   `slug`, `lessonNumber`, `title`, `description`, `durationMinutes`,
-   `difficulty`, `topics`, and `status`.
+   `src/content/courses/<course-slug>.md`. While the lesson is planned, the
+   entry holds its summary: `lessonNumber`, `slug`, `status: planned`,
+   `title`, `description`, `durationMinutes`, `difficulty`, and `topics`.
+4. When you publish the lesson, the lesson file becomes the only source of its
+   summary. Reduce the course entry to `lessonNumber`, `slug`, and
+   `status: published`, and set the same `slug`, `lessonNumber`, and
+   `status` in the lesson file. The build rejects a published entry with any
+   other field.
 5. Add the lesson's `objectives`, `prerequisites`, `publicationDate`,
    `updatedDate`, learner-facing `learnerSources`, AI disclosure, and a
    non-rendered `authoringSource` record.
@@ -34,8 +38,8 @@ the source manually, review the public copy, and record its origin in
 7. Use course-relative links for references. From a lesson, link to
    `../glossary/` and `../resources/`. Do not copy absolute local paths or
    private source references into the lesson body.
-8. Set the lesson summary to `published` only when the public lesson exists and
-   passes review. Planned summaries do not get lesson pages.
+8. Set the course entry to `published` only when the public lesson exists and
+   passes review. Planned entries do not get lesson pages.
 
 ## Lesson components
 
@@ -88,9 +92,10 @@ The document path must be relative. It must not contain an absolute path, `..`,
 1. Add `src/content/courses/<course-slug>.md`.
 2. Use a safe course slug. It must be lower-case and contain only letters,
    numbers, and single hyphens. The reserved route segments are not allowed.
-3. Define the course title, description, difficulty, duration, topics,
-   objectives, prerequisites, publication and update dates, learner sources, AI
-   disclosure, authoring provenance, and ordered `plannedLessons`.
+3. Define the course title, description, difficulty, topics, objectives,
+   prerequisites, publication and update dates, learner sources, AI
+   disclosure, authoring provenance, and ordered `plannedLessons`. Do not set
+   a course duration: the site adds up the lesson durations.
 4. Add each public lesson to `src/content/lessons/` with the same course slug.
    A lesson is identified by `(course, slug)`. The same lesson slug can appear
    in different courses, but not twice in one course.
