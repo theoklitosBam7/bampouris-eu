@@ -5,7 +5,6 @@ import BaseHead from "@/components/BaseHead.astro";
 import Footer from "@/components/Footer.astro";
 import FormattedDate from "@/components/FormattedDate.astro";
 import Header from "@/components/Header.astro";
-import LessonFilters from "@/components/lessons/LessonFilters.astro";
 import SourceList from "@/components/lessons/SourceList.astro";
 import Button from "@/components/ui/Button.astro";
 import Card from "@/components/ui/Card.astro";
@@ -58,9 +57,6 @@ const referenceCapabilities = getCourseReferenceCapabilities(
 );
 const orderedLessons = getOrderedLessonSummaries(course);
 const progress = getCourseProgress(course);
-const lessonTopics = [
-  ...new Set(orderedLessons.flatMap((lesson) => lesson.topics)),
-].sort();
 ---
 
 <!doctype html>
@@ -200,17 +196,12 @@ const lessonTopics = [
             </p>
           </div>
 
-          <LessonFilters indexId="courseLessonIndex" topics={lessonTopics} />
-
-          <ol class="lesson-list" id="courseLessonIndex">
+          <ol class="lesson-list">
             {orderedLessons.map((lesson) => {
               const publishedLesson = publishedLessonsBySlug.get(lesson.slug);
 
               return <li
                 class={`lesson-card ${lesson.status === "published" ? "is-published" : "is-planned"}`}
-                data-difficulty={lesson.difficulty}
-                data-lesson-item
-                data-topics={lesson.topics.join(",")}
               >
                 <div aria-hidden="true" class="lesson-number">
                   {lesson.lessonNumber}
