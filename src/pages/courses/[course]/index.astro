@@ -194,36 +194,40 @@ const progress = getCourseProgress(course);
           </div>
 
           <ol class="lesson-list">
-            {sequence.map((lesson) => {
-              const publishedLesson = lesson.lesson;
+            {sequence.map((lessonEntry) => {
+              const publishedLesson = lessonEntry.lesson;
 
               return <li
-                class={`lesson-card ${lesson.status === "published" ? "is-published" : "is-planned"}`}
+                class={`lesson-card ${lessonEntry.status === "published" ? "is-published" : "is-planned"}`}
                 data-completion-course={publishedLesson ? data.slug : undefined}
                 data-completion-lesson={
-                  publishedLesson ? lesson.slug : undefined
+                  publishedLesson ? lessonEntry.slug : undefined
                 }
               >
                 <div aria-hidden="true" class="lesson-number">
-                  {lesson.lessonNumber}
+                  {lessonEntry.lessonNumber}
                 </div>
                 <div class="lesson-content">
                   <div class="lesson-heading">
-                    <h3>{lesson.title}</h3>
+                    <h3>{lessonEntry.title}</h3>
                     <Tag
                       size="sm"
                       variant={
-                        lesson.status === "published" ? "accent" : "outline"
+                        lessonEntry.status === "published"
+                          ? "accent"
+                          : "outline"
                       }
                     >
-                      {lesson.status === "published" ? "Published" : "Planned"}
+                      {lessonEntry.status === "published"
+                        ? "Published"
+                        : "Planned"}
                     </Tag>
                   </div>
-                  <p>{lesson.description}</p>
+                  <p>{lessonEntry.description}</p>
                   <div class="lesson-details">
-                    <span>{formatDuration(lesson.durationMinutes)}</span>
-                    <span>{lesson.difficulty}</span>
-                    {lesson.topics.map((topic) => <span>{topic}</span>)}
+                    <span>{formatDuration(lessonEntry.durationMinutes)}</span>
+                    <span>{lessonEntry.difficulty}</span>
+                    {lessonEntry.topics.map((topic) => <span>{topic}</span>)}
                   </div>
                   {publishedLesson ? (
                     <div class="lesson-actions">

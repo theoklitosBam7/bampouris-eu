@@ -90,7 +90,7 @@ const lessonTopics = [
               >
                 <div class="course-card-header">
                   {!progress.isComplete && <Tag
-                    class="course-card-status"
+                    class="course-card-progress"
                     size="sm"
                     variant="accent"
                   >
@@ -338,7 +338,7 @@ const lessonTopics = [
     margin-bottom: var(--space-6);
   }
 
-  .course-card-header :global(.course-card-status) {
+  .course-card-header :global(.course-card-progress) {
     flex-shrink: 0;
     white-space: nowrap;
   }
