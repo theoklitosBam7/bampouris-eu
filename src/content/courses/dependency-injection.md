@@ -37,7 +37,7 @@ plannedLessons:
     slug: depend-on-the-abstraction
     status: published
   - lessonNumber: 3
-    slug: 0003-inversion-of-control
+    slug: inversion-of-control
     title: Inversion of Control
     description: Distinguish inversion of control from dependency injection and explain how a caller or framework decides what runs.
     durationMinutes: 20
@@ -48,7 +48,7 @@ plannedLessons:
       - control flow
       - frameworks
   - lessonNumber: 4
-    slug: 0004-the-composition-root
+    slug: the-composition-root
     title: The Composition Root
     description: Keep object-graph wiring in one place so application code receives dependencies instead of constructing them.
     durationMinutes: 20
@@ -59,7 +59,7 @@ plannedLessons:
       - object graphs
       - application wiring
   - lessonNumber: 5
-    slug: 0005-di-in-react
+    slug: di-in-react
     title: DI in React
     description: Apply dependency injection in React and distinguish a dependency from a delivery mechanism such as Context.
     durationMinutes: 20
@@ -70,7 +70,7 @@ plannedLessons:
       - context
       - frontend architecture
   - lessonNumber: 6
-    slug: 0006-scaling-the-composition-root
+    slug: scaling-the-composition-root
     title: Scaling the Composition Root
     description: Keep frontend wiring easy to trace as the application grows by making composition decisions explicit and local.
     durationMinutes: 25
