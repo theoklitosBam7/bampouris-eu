@@ -71,6 +71,10 @@ Course references use the same approach. Write
 - `<ReferenceNote>` renders a highlighted note.
 - `<SourceSection title="...">` renders a closing section, such as citations.
 
+Code fences take a file title and highlighted lines in their meta, as in
+` ```ts title="after.ts" {2,5-7} `. The transformers in `astro.config.ts`
+render them, in lessons and blog posts.
+
 Write comparison tables as Markdown tables. In MDX prose, `{` and `<` start
 expressions and tags, so put them in inline code or escape them.
 

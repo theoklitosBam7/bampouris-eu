@@ -3,6 +3,23 @@ import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 
+// Reads the line ranges of a code fence such as ```ts {1,4-6} into line numbers.
+function getHighlightedLines(meta = ""): Set<number> {
+  const metaWithoutStrings = meta.replace(/"[^"]*"/g, "");
+  const ranges = metaWithoutStrings.match(/\{([\d\s,-]+)\}/)?.[1] ?? "";
+  const lines = new Set<number>();
+
+  for (const range of ranges.split(",")) {
+    const [start, end = start] = range.split("-").map(Number);
+
+    for (let line = start; line <= end; line++) {
+      lines.add(line);
+    }
+  }
+
+  return lines;
+}
+
 // https://astro.build/config
 export default defineConfig({
   site: "https://www.bampouris.eu",
@@ -17,6 +34,15 @@ export default defineConfig({
       theme: "dracula",
       wrap: true,
       transformers: [
+        {
+          // Marks the lines named in `{1,4-6}` of a code fence.
+          name: "line-highlight",
+          line(node, lineNumber) {
+            if (getHighlightedLines(this.options.meta?.__raw).has(lineNumber)) {
+              this.addClassToHast(node, "highlighted");
+            }
+          },
+        },
         {
           // Shows the `title="file.ts"` of a code fence as a caption.
           name: "code-title",

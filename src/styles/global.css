@@ -345,10 +345,24 @@ pre {
   margin-bottom: var(--space-6);
 }
 
+/* Block display makes code set the line height, so a highlighted line fills its line. */
 pre code {
+  display: block;
   background: none;
   padding: 0;
   color: inherit;
+}
+
+/* A line marked by the line-highlight transformer in astro.config.ts. It
+   spans the padding of the pre, so the mark reaches both edges. */
+pre .line.highlighted {
+  display: inline-block;
+  width: calc(100% + 2 * var(--space-6));
+  vertical-align: top;
+  margin: 0 calc(-1 * var(--space-6));
+  padding: 0 var(--space-6);
+  background-color: color-mix(in srgb, currentColor 12%, transparent);
+  box-shadow: inset 3px 0 0 var(--color-accent);
 }
 
 /* A code fence with a title, from the code-title transformer in astro.config.ts. */
