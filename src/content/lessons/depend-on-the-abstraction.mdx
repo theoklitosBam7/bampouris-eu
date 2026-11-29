@@ -122,7 +122,7 @@ test("10% discount starts at ten items", async () => {
 });
 ```
 
-The demonstration below runs the same four test cases twice. The first run uses the fake. The second run uses a real API. The `CheckoutService` is the same in both runs.
+The demonstration below runs the same four test cases twice. The first run uses the fake. The second run simulates a real API that is not available. The `CheckoutService` is the same in both runs.
 
 <Demo
   kind="checkout-tests"
@@ -199,7 +199,7 @@ Try to answer these questions before you open the model answers:
       options: [
         "A test that needs infrastructure tests the world",
         "The discount rule is wrong and needs a fix",
-        "The fake has the same bug as the real API",
+        "The fake accidentally has the same bug",
         "The interface is too narrow for production use",
       ],
       answer: 0,
