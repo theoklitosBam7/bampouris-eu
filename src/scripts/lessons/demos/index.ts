@@ -9,6 +9,9 @@ const demoInitializers: Record<string, DemoInitializer> = {
 };
 const initializedLessonRoots = new WeakSet<HTMLElement>();
 
+export const isLessonDemoKind = (kind: string) =>
+  Object.hasOwn(demoInitializers, kind);
+
 export const initializeLessonDemos = () => {
   document
     .querySelectorAll<HTMLElement>("[data-lesson-page]")

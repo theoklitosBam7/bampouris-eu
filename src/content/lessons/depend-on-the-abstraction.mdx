@@ -78,29 +78,10 @@ class PriceService {
 
 Now compare which module points at which:
 
-<div class="compare-table-wrapper">
-  <table class="compare-table">
-    <thead>
-      <tr>
-        <th>Version</th>
-        <th>Arrows</th>
-        <th>A new price source means</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>Before (concrete)</td>
-        <td><code>PriceService</code> → <code>HttpPriceClient</code></td>
-        <td>Edit the consumer's signature.</td>
-      </tr>
-      <tr>
-        <td>Inverted (abstract)</td>
-        <td><code>PriceService</code> → <code>PriceApi</code> ← <code>HttpPriceClient</code></td>
-        <td>Write a new class. The consumer does not change.</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
+| Version             | Arrows                                          | A new price source means                         |
+| ------------------- | ----------------------------------------------- | ------------------------------------------------ |
+| Before (concrete)   | `PriceService` → `HttpPriceClient`              | Edit the consumer's signature.                   |
+| Inverted (abstract) | `PriceService` → `PriceApi` ← `HttpPriceClient` | Write a new class. The consumer does not change. |
 
 The arrow in the middle shows the _inversion_. The concrete client now points **up at the abstraction that the consumer defined**. Before, the consumer pointed down at the client. The details serve the policy, not the other way around.
 
@@ -143,41 +124,23 @@ test("10% discount starts at ten items", async () => {
 
 The demonstration below runs the same four test cases twice. The first run uses the fake. The second run uses a real API. The `CheckoutService` is the same in both runs.
 
-<div
-  class="lesson-demo"
-  data-demo-kind="checkout-tests"
-  data-lesson-demo
+<Demo
+  kind="checkout-tests"
+  title="Run the checkout tests against two dependencies"
+  networkNote={{
+    label: "Simulated network-dependent example.",
+    text: "This page has no price API, so the real API run does not send a request. It simulates the network failure that a test against real infrastructure gets when the service is not available.",
+  }}
+  actions={[
+    { action: "fake", label: "Run tests with fake" },
+    { action: "network", label: "Run tests with real API (simulated)" },
+  ]}
+  initialOutput="$ waiting. Choose a dependency to test against."
 >
-  <div class="lesson-demo-heading">
-    <span class="lesson-interaction-label">Offline demonstration</span>
-    <h4>Run the checkout tests against two dependencies</h4>
-  </div>
-  <p>
-    The service and the test cases stay the same. Only the injected
-    <code>PriceApi</code> changes.
-  </p>
-  <p class="lesson-demo-note" data-demo-network-note>
-    <strong>Simulated network-dependent example.</strong> This page has no price
-    API, so the real API run does not send a request. It simulates the network
-    failure that a test against real infrastructure gets when the service is not
-    available.
-  </p>
-  <div class="lesson-demo-controls">
-    <button data-demo-action="fake" type="button">
-      Run tests with fake
-    </button>
-    <button data-demo-action="network" type="button">
-      Run tests with real API (simulated)
-    </button>
-  </div>
-  <pre
-    aria-atomic="true"
-    aria-live="polite"
-    class="lesson-demo-output"
-    data-demo-output
-    role="status"
-  >$ waiting. Choose a dependency to test against.</pre>
-</div>
+
+The service and the test cases stay the same. Only the injected `PriceApi` changes.
+
+</Demo>
 
 The second run fails. Understand why this is important: when a test needs the network, it stops testing your rule and starts testing the world. Such tests are slow, unreliable, and do not run offline. The fake keeps the test focused on your logic. The [test double](../glossary/#test-double) is the return on the design work that [inversion](../glossary/#dip) asked for.
 
@@ -190,82 +153,82 @@ Try to answer these questions before you open the model answers:
 3. Why can the fake satisfy `PriceApi` without `implements`?
 4. What does the failure of the real API run prove?
 
-<div class="lesson-quiz" data-lesson-quiz>
-  <script type="application/json">
+<Quiz
+  title="Four-question retrieval quiz"
+  questions={[
     {
-      "title": "Four-question retrieval quiz",
-      "questions": [
-        {
-          "question": "What does dependency inversion require that injection alone does not?",
-          "options": [
-            "Depend on an abstraction, not a concretion",
-            "Depend on a framework, not a library",
-            "Depend on a singleton, not a factory",
-            "Depend on an import, not a global"
-          ],
-          "answer": 0,
-          "explain": "Injection changes how the dependency arrives. Inversion changes what it points at. You can inject a concrete class and stay tightly coupled."
-        },
-        {
-          "question": "In the after version, which code owns the PriceApi abstraction?",
-          "options": [
-            "The consumer, PriceService, defines it",
-            "The provider, HttpPriceClient, defines it",
-            "The test runner, Vitest, configures it",
-            "The framework, Angular, injects it"
-          ],
-          "answer": 0,
-          "explain": "The consumer describes its need in its own terms, and providers conform. That ownership flips the arrow: details point up at the policy."
-        },
-        {
-          "question": "Why can the fake satisfy PriceApi without writing implements?",
-          "options": [
-            "TypeScript checks shape structurally, so declarations are not required",
-            "TypeScript erases interfaces at runtime, so nothing remains to check",
-            "The compiler accepts any function that returns plain numbers",
-            "The fake inherits the interface through prototype delegation"
-          ],
-          "answer": 0,
-          "explain": "With structural typing, any object with a price(id) method fits PriceApi. A declared implements clause is documentation, not a requirement."
-        },
-        {
-          "question": "The real API run failed. What does that failure prove?",
-          "options": [
-            "A test that needs infrastructure tests the world",
-            "The discount rule is wrong and needs a fix",
-            "The fake has the same bug as the real API",
-            "The interface is too narrow for production use"
-          ],
-          "answer": 0,
-          "explain": "The rule is the same in both runs. Only the dependency is different. A test that needs the network tests the world, not your logic."
-        }
-      ]
-    }
-  </script>
-  <noscript>
-    <p>Enable JavaScript to answer this quiz and receive feedback.</p>
-  </noscript>
-</div>
+      question:
+        "What does dependency inversion require that injection alone does not?",
+      options: [
+        "Depend on an abstraction, not a concretion",
+        "Depend on a framework, not a library",
+        "Depend on a singleton, not a factory",
+        "Depend on an import, not a global",
+      ],
+      answer: 0,
+      explain:
+        "Injection changes how the dependency arrives. Inversion changes what it points at. You can inject a concrete class and stay tightly coupled.",
+    },
+    {
+      question:
+        "In the after version, which code owns the PriceApi abstraction?",
+      options: [
+        "The consumer, PriceService, defines it",
+        "The provider, HttpPriceClient, defines it",
+        "The test runner, Vitest, configures it",
+        "The framework, Angular, injects it",
+      ],
+      answer: 0,
+      explain:
+        "The consumer describes its need in its own terms, and providers conform. That ownership flips the arrow: details point up at the policy.",
+    },
+    {
+      question: "Why can the fake satisfy PriceApi without writing implements?",
+      options: [
+        "TypeScript checks shape structurally, so declarations are not required",
+        "TypeScript erases interfaces at runtime, so nothing remains to check",
+        "The compiler accepts any function that returns plain numbers",
+        "The fake inherits the interface through prototype delegation",
+      ],
+      answer: 0,
+      explain:
+        "With structural typing, any object with a price(id) method fits PriceApi. A declared implements clause is documentation, not a requirement.",
+    },
+    {
+      question: "The real API run failed. What does that failure prove?",
+      options: [
+        "A test that needs infrastructure tests the world",
+        "The discount rule is wrong and needs a fix",
+        "The fake has the same bug as the real API",
+        "The interface is too narrow for production use",
+      ],
+      answer: 0,
+      explain:
+        "The rule is the same in both runs. Only the dependency is different. A test that needs the network tests the world, not your logic.",
+    },
+  ]}
+/>
 
-<details class="lesson-reveal">
-  <summary>Show model answers</summary>
-  <ol>
-    <li>Dependency inversion requires the service to depend on an abstraction, not on a concrete class. Injection only changes how the dependency arrives.</li>
-    <li>The consumer, <code>PriceService</code>, defines <code>PriceApi</code> in its own terms. Providers such as <code>HttpPriceClient</code> conform to it.</li>
-    <li>TypeScript checks shapes structurally. Any object with a matching <code>price(id)</code> method satisfies the interface.</li>
-    <li>A test that needs real infrastructure tests the world, not the business rule. The rule did not change between the two runs.</li>
-  </ol>
-</details>
+<Reveal summary="Show model answers">
 
-<details class="lesson-reveal">
-  <summary>"Dependency inversion is..." Finish the sentence</summary>
-  <p>It is the principle of depending on abstractions, not on concretions. The consumer defines the interface it needs, and providers conform to it. Robert C. Martin named the principle. It flips the arrow so that details point up at the policy.</p>
-</details>
+1. Dependency inversion requires the service to depend on an abstraction, not on a concrete class. Injection only changes how the dependency arrives.
+2. The consumer, `PriceService`, defines `PriceApi` in its own terms. Providers such as `HttpPriceClient` conform to it.
+3. TypeScript checks shapes structurally. Any object with a matching `price(id)` method satisfies the interface.
+4. A test that needs real infrastructure tests the world, not the business rule. The rule did not change between the two runs.
 
-<details class="lesson-reveal">
-  <summary>DI compared with DIP, in one sentence</summary>
-  <p>DI is wiring: dependencies arrive from outside. DIP is shape: dependencies point at abstractions. The goal is injected <em>and</em> abstract. Injected but concrete is the common half-measure.</p>
-</details>
+</Reveal>
+
+<Reveal summary={'"Dependency inversion is..." Finish the sentence'}>
+
+It is the principle of depending on abstractions, not on concretions. The consumer defines the interface it needs, and providers conform to it. Robert C. Martin named the principle. It flips the arrow so that details point up at the policy.
+
+</Reveal>
+
+<Reveal summary="DI compared with DIP, in one sentence">
+
+DI is wiring: dependencies arrive from outside. DIP is shape: dependencies point at abstractions. The goal is injected _and_ abstract. Injected but concrete is the common half-measure.
+
+</Reveal>
 
 ## Exercises
 

@@ -1,0 +1,53 @@
+---
+import { isLessonDemoKind } from "@/scripts/lessons/demos";
+
+type DemoAction = {
+  action: string;
+  label: string;
+};
+
+type NetworkNote = {
+  label: string;
+  text: string;
+};
+
+type Props = {
+  actions: DemoAction[];
+  initialOutput: string;
+  kind: string;
+  networkNote?: NetworkNote;
+  title: string;
+};
+
+const { actions, initialOutput, kind, networkNote, title } = Astro.props;
+
+if (!isLessonDemoKind(kind)) {
+  throw new Error(`Unknown lesson demo kind "${kind}".`);
+}
+---
+
+<div class="lesson-demo" data-demo-kind={kind} data-lesson-demo>
+  <div class="lesson-demo-heading">
+    <span class="lesson-interaction-label">Offline demonstration</span>
+    <h4>{title}</h4>
+  </div>
+  <slot />
+  {networkNote && <p class="lesson-demo-note" data-demo-network-note>
+    <strong>{networkNote.label}</strong> {networkNote.text}
+  </p>}
+  <div class="lesson-demo-controls">
+    {actions.map(({ action, label }) => <button
+      data-demo-action={action}
+      type="button"
+    >
+      {label}
+    </button>)}
+  </div>
+  <pre
+    aria-atomic="true"
+    aria-live="polite"
+    class="lesson-demo-output"
+    data-demo-output
+    role="status"
+  >{initialOutput}</pre>
+</div>

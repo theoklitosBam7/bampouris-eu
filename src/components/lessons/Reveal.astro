@@ -1,0 +1,12 @@
+---
+type Props = {
+  summary: string;
+};
+
+const { summary } = Astro.props;
+---
+
+<details class="lesson-reveal">
+  <summary>{summary}</summary>
+  <slot />
+</details>

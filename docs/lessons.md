@@ -12,12 +12,13 @@ the source manually, review the public copy, and record its origin in
 
 1. Adapt the lesson from the canonical authoring source. Keep private notes,
    learning records, ZIP exports, and historical material out of `src/`.
-2. Add the public lesson to `src/content/lessons/`. Use a lower-case slug with
-   letters, numbers, and single hyphens. Do not use the reserved segments
-   `glossary`, `index`, or `resources`. Leave the lesson number out of the
-   slug and the file name: `lessonNumber` sets the order, and a URL that
-   holds the number is wrong when the order changes. If you rename a public
-   lesson, add a 301 redirect from its old URL in `netlify.toml`.
+2. Add the public lesson to `src/content/lessons/` as an `.mdx` file. Use a
+   lower-case slug with letters, numbers, and single hyphens. Do not use the
+   reserved segments `glossary`, `index`, or `resources`. Leave the lesson
+   number out of the slug and the file name: `lessonNumber` sets the order,
+   and a URL that holds the number is wrong when the order changes. If you
+   rename a public lesson, add a 301 redirect from its old URL in
+   `netlify.toml`.
 3. Add a matching entry to the course's `plannedLessons` array in
    `src/content/courses/<course-slug>.md`.
 4. Keep these values the same in the lesson and its course summary: `course`,
@@ -29,12 +30,34 @@ the source manually, review the public copy, and record its origin in
 6. Keep the lesson structure clear. Explain the idea before the examples. Add
    pitfalls, exercises, retrieval prompts, quizzes, demos, and further reading
    when they help. Label network-dependent examples. Keep runnable demos
-   offline-safe.
+   offline-safe. See "Lesson components" below.
 7. Use course-relative links for references. From a lesson, link to
    `../glossary/` and `../resources/`. Do not copy absolute local paths or
    private source references into the lesson body.
 8. Set the lesson summary to `published` only when the public lesson exists and
    passes review. Planned summaries do not get lesson pages.
+
+## Lesson components
+
+Lesson pages pass these components to the MDX content, so a lesson uses them
+without imports. They live in `src/components/lessons/`.
+
+- `<Quiz title="..." questions={[...]} />` renders a retrieval quiz. Each
+  question has `question`, `options` (at least two), `answer` (the index of the
+  correct option), and `explain`. The build fails when the data is invalid.
+- `<Reveal summary="...">` renders a disclosure with a model answer. Put
+  Markdown inside it, with a blank line after the opening tag and before the
+  closing tag.
+- `<Demo kind="..." title="..." actions={[...]} initialOutput="..." />`
+  renders an offline demonstration. `kind` must be registered in
+  `src/scripts/lessons/demos/index.ts`, and the build fails when it is not.
+  Each action is `{ action, label }`; the demo script reads `action` from
+  `data-demo-action`. Add `networkNote={{ label, text }}` for a simulated
+  network-dependent example. Markdown inside the component is the
+  description.
+
+Write comparison tables as Markdown tables. In MDX prose, `{` and `<` start
+expressions and tags, so put them in inline code or escape them.
 
 A lesson's `authoringSource` records its origin without becoming a citation for
 learners:

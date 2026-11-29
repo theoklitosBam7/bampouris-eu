@@ -1,0 +1,38 @@
+---
+import { z } from "astro/zod";
+
+const quizQuestionSchema = z
+  .object({
+    answer: z.number().int().nonnegative(),
+    explain: z.string().min(1),
+    options: z.array(z.string().min(1)).min(2),
+    question: z.string().min(1),
+  })
+  .refine((question) => question.answer < question.options.length, {
+    message: "answer must be the index of one of the options",
+  });
+
+const quizSchema = z.object({
+  questions: z.array(quizQuestionSchema).min(1),
+  title: z.string().optional(),
+});
+
+type Props = z.input<typeof quizSchema>;
+
+const { questions, title } = Astro.props;
+const result = quizSchema.safeParse({ questions, title });
+
+if (!result.success) {
+  throw new Error(`Invalid lesson quiz data: ${result.error.message}`);
+}
+
+// The quiz script reads this JSON. Escape "<" so the data cannot close the script element.
+const quizJson = JSON.stringify(result.data).replaceAll("<", "\\u003c");
+---
+
+<div class="lesson-quiz" data-lesson-quiz>
+  <script is:inline set:html={quizJson} type="application/json" />
+  <noscript>
+    <p>Enable JavaScript to answer this quiz and receive feedback.</p>
+  </noscript>
+</div>
