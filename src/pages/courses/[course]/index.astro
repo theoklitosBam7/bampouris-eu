@@ -12,7 +12,7 @@ import Card from "@/components/ui/Card.astro";
 import Tag from "@/components/ui/Tag.astro";
 import {
   formatDuration,
-  formatStatus,
+  getCourseProgress,
   getCourseReferenceCapabilities,
   getCourseReferencePath,
   getLessonPath,
@@ -57,6 +57,7 @@ const referenceCapabilities = getCourseReferenceCapabilities(
   courseReferences,
 );
 const orderedLessons = getOrderedLessonSummaries(course);
+const progress = getCourseProgress(course);
 const lessonTopics = [
   ...new Set(orderedLessons.flatMap((lesson) => lesson.topics)),
 ].sort();
@@ -94,7 +95,9 @@ const lessonTopics = [
           </a>
 
           <div class="course-kicker">
-            <Tag size="sm" variant="accent">{formatStatus(data.status)}</Tag>
+            {!progress.isComplete && <Tag size="sm" variant="accent">
+              In progress
+            </Tag>}
             <span>Course overview</span>
           </div>
 
@@ -124,12 +127,8 @@ const lessonTopics = [
               <h3>At a glance</h3>
               <dl class="course-facts">
                 <div>
-                  <dt>Status</dt>
-                  <dd>
-                    <Tag size="sm" variant="accent"
-                      >{formatStatus(data.status)}</Tag
-                    >
-                  </dd>
+                  <dt>Progress</dt>
+                  <dd>{progress.label}</dd>
                 </div>
                 <div>
                   <dt>Published</dt>
@@ -146,10 +145,6 @@ const lessonTopics = [
                 <div>
                   <dt>Duration</dt>
                   <dd>{formatDuration(data.durationMinutes)}</dd>
-                </div>
-                <div>
-                  <dt>Planned lessons</dt>
-                  <dd>{orderedLessons.length}</dd>
                 </div>
               </dl>
             </Card>
@@ -185,35 +180,6 @@ const lessonTopics = [
               <span>{objective}</span>
             </li>)}
           </ul>
-        </div>
-      </section>
-
-      <section aria-labelledby="scope-title" class="scope-section">
-        <div class="container-wide">
-          <Card class="scope-card" hover="none" padding="lg">
-            <div class="scope-header">
-              <div>
-                <span class="section-label">Pilot scope</span>
-                <h2 id="scope-title">What this pilot includes</h2>
-              </div>
-              <Tag size="md" variant="outline">{data.difficulty}</Tag>
-            </div>
-
-            <div class="scope-grid">
-              <div>
-                <h3>Included</h3>
-                <ul class="check-list">
-                  {data.pilotScope.included.map((item) => <li>{item}</li>)}
-                </ul>
-              </div>
-              <div>
-                <h3>Not included yet</h3>
-                <ul class="check-list muted-list">
-                  {data.pilotScope.excluded.map((item) => <li>{item}</li>)}
-                </ul>
-              </div>
-            </div>
-          </Card>
         </div>
       </section>
 
@@ -414,7 +380,6 @@ const lessonTopics = [
 
   .course-overview,
   .course-purpose,
-  .scope-section,
   .sequence-section,
   .details-section {
     padding: var(--space-16) 0;
@@ -431,7 +396,6 @@ const lessonTopics = [
   }
 
   .section-heading h2,
-  .scope-header h2,
   .details-card h2 {
     margin-top: var(--space-3);
     font-family: var(--font-display);
@@ -449,33 +413,28 @@ const lessonTopics = [
     color: var(--color-text-secondary);
   }
 
-  .overview-grid,
-  .scope-grid {
+  .overview-grid {
     display: grid;
     gap: var(--space-6);
   }
 
   @media (min-width: 768px) {
-    .overview-grid,
-    .scope-grid {
+    .overview-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
   .info-card,
-  .scope-card,
   .details-card {
     border: 1px solid rgba(0, 0, 0, 0.05);
   }
 
   :global(:where([data-theme="dark"])) .info-card,
-  :global(:where([data-theme="dark"])) .scope-card,
   :global(:where([data-theme="dark"])) .details-card {
     border-color: rgba(255, 255, 255, 0.05);
   }
 
-  .info-card h3,
-  .scope-grid h3 {
+  .info-card h3 {
     margin-bottom: var(--space-5);
     font-family: var(--font-display);
     font-size: var(--text-xl);
@@ -599,39 +558,6 @@ const lessonTopics = [
     font-family: var(--font-mono);
     font-size: var(--text-sm);
     color: var(--color-accent);
-  }
-
-  .scope-section {
-    background: var(--color-bg-primary);
-  }
-
-  .scope-card {
-    background: linear-gradient(
-      135deg,
-      var(--color-bg-primary),
-      rgba(37, 99, 235, 0.05)
-    );
-  }
-
-  .scope-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--space-6);
-    margin-bottom: var(--space-8);
-  }
-
-  .scope-header h2 {
-    margin-bottom: 0;
-  }
-
-  .scope-grid h3 {
-    margin-bottom: var(--space-4);
-    font-size: var(--text-lg);
-  }
-
-  .muted-list li::before {
-    border-color: var(--color-text-tertiary);
   }
 
   .sequence-section {
@@ -823,10 +749,6 @@ const lessonTopics = [
       flex-direction: column;
       align-items: flex-start;
     }
-
-    .scope-header {
-      flex-direction: column;
-    }
   }
 
   @media print {
@@ -846,7 +768,6 @@ const lessonTopics = [
 
     .course-overview,
     .course-purpose,
-    .scope-section,
     .sequence-section,
     .details-section {
       padding: var(--space-8) 0;
@@ -854,7 +775,6 @@ const lessonTopics = [
     }
 
     .info-card,
-    .scope-card,
     .details-card,
     .lesson-card {
       break-inside: avoid;

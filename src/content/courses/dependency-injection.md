@@ -2,7 +2,6 @@
 slug: dependency-injection
 title: Dependency Injection in TypeScript (Frontend)
 description: Learn dependency injection, inversion of control, and dependency inversion through short, framework-free TypeScript lessons.
-status: pilot
 difficulty: Intermediate
 durationMinutes: 120
 topics:
@@ -19,13 +18,6 @@ objectives:
 prerequisites:
   - You can read and write basic TypeScript classes, functions, and promises.
   - You understand the role of common browser APIs such as fetch and localStorage.
-pilotScope:
-  included:
-    - Course overview, objectives, and prerequisites.
-    - The first two lessons with the course glossary and further reading.
-    - Planned six-lesson sequence with publication status for each lesson.
-  excluded:
-    - The remaining four lesson pages and course completion tracking.
 publicationDate: 2026-08-19
 updatedDate: 2026-11-29
 learnerSources:
@@ -109,4 +101,4 @@ plannedLessons:
 
 This short, self-study course is for software engineers who want to explain and apply dependency injection in TypeScript frontend code. It starts with a small example, then moves to abstractions, control flow, and application wiring.
 
-The public pilot includes the course overview, the first two lessons, the glossary, and further reading. The cards below show the planned course order; only published lesson cards open a public lesson page.
+The lesson sequence below shows the planned order. Only published lessons open a lesson page.

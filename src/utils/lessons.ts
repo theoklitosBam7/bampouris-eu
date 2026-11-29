@@ -53,6 +53,18 @@ export const getOrderedLessonSummaries = (course: Course) =>
     (a, b) => a.lessonNumber - b.lessonNumber,
   );
 
+export const getCourseProgress = (course: Course) => {
+  const total = course.data.plannedLessons.length;
+  const published = course.data.plannedLessons.filter(
+    (summary) => summary.status === "published",
+  ).length;
+
+  return {
+    isComplete: published === total,
+    label: `${published} of ${total} lessons published`,
+  };
+};
+
 const assertLessonNumberMatches = (
   courseSlug: string,
   lessonSlug: string,

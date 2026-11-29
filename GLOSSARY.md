@@ -66,16 +66,12 @@ _Avoid_: Draft lesson, unavailable lesson
 A **Lesson** whose learner-facing instructional content is available as part of a **Course**.
 _Avoid_: Live lesson, available lesson
 
-**Pilot**:
-A limited first release of a **Course**, used to test the course format before more material is published.
-_Avoid_: Difficulty, lesson status, beta
-
-**Course lifecycle**:
-The release state of a **Course**: **Pilot** or published. It is distinct from **Lesson availability**.
-_Avoid_: Lesson status
+**Course progress**:
+How many of a **Course**'s **Lesson entries** are **Published lessons**, such as "2 of 6 lessons published". It is derived from **Lesson availability** and is never set by hand. A course is in progress while any **Lesson entry** is planned.
+_Avoid_: Pilot, course status, course lifecycle
 
 **Lesson availability**:
-The state of an individual **Lesson entry**: planned or published. It is distinct from the **Course lifecycle**.
+The state of an individual **Lesson entry**: planned or published. **Course progress** is derived from it.
 _Avoid_: Course status
 
 ### Learning design

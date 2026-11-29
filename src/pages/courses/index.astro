@@ -12,6 +12,7 @@ import {
   formatDuration,
   formatStatus,
   getCoursePath,
+  getCourseProgress,
   getLessonPath,
   getPublishedLessonsForCourse,
   validateLessonCatalog,
@@ -78,64 +79,70 @@ const lessonTopics = [
           </div>
 
           <div class="course-grid">
-            {sortedCourses.map((course) => <Card
-              class="course-card"
-              hover="lift"
-              href={getCoursePath(course.data.slug)}
-              padding="lg"
-            >
-              <div class="course-card-header">
-                <Tag size="sm" variant="accent">
-                  {formatStatus(course.data.status)}
-                </Tag>
-                <span class="course-card-count">
-                  {course.data.plannedLessons.length} lessons
+            {sortedCourses.map((course) => {
+              const progress = getCourseProgress(course);
+
+              return <Card
+                class="course-card"
+                hover="lift"
+                href={getCoursePath(course.data.slug)}
+                padding="lg"
+              >
+                <div class="course-card-header">
+                  {!progress.isComplete && <Tag
+                    class="course-card-status"
+                    size="sm"
+                    variant="accent"
+                  >
+                    In progress
+                  </Tag>}
+                  <span class="course-card-count">{progress.label}</span>
+                </div>
+
+                <h3 class="course-card-title">{course.data.title}</h3>
+                <p class="course-card-description">
+                  {course.data.description}
+                </p>
+
+                <dl class="course-card-meta">
+                  <div>
+                    <dt>Difficulty</dt>
+                    <dd>{course.data.difficulty}</dd>
+                  </div>
+                  <div>
+                    <dt>Duration</dt>
+                    <dd>{formatDuration(course.data.durationMinutes)}</dd>
+                  </div>
+                </dl>
+
+                <div class="course-card-topics">
+                  {course.data.topics.map((topic) => <Tag
+                    size="sm"
+                    variant="outline"
+                  >
+                    {topic}
+                  </Tag>)}
+                </div>
+
+                <span class="course-card-link">
+                  View course
+                  <svg
+                    aria-hidden="true"
+                    fill="none"
+                    height="16"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                    width="16"
+                  >
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
                 </span>
-              </div>
-
-              <h3 class="course-card-title">{course.data.title}</h3>
-              <p class="course-card-description">
-                {course.data.description}
-              </p>
-
-              <dl class="course-card-meta">
-                <div>
-                  <dt>Difficulty</dt>
-                  <dd>{course.data.difficulty}</dd>
-                </div>
-                <div>
-                  <dt>Duration</dt>
-                  <dd>{formatDuration(course.data.durationMinutes)}</dd>
-                </div>
-              </dl>
-
-              <div class="course-card-topics">
-                {course.data.topics.map((topic) => <Tag
-                  size="sm"
-                  variant="outline"
-                >
-                  {topic}
-                </Tag>)}
-              </div>
-
-              <span class="course-card-link">
-                View course
-                <svg
-                  aria-hidden="true"
-                  fill="none"
-                  height="16"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  viewBox="0 0 24 24"
-                  width="16"
-                >
-                  <path d="M5 12h14" />
-                  <path d="m12 5 7 7-7 7" />
-                </svg>
-              </span>
-            </Card>)}
+              </Card>;
+            })}
           </div>
         </div>
       </section>
@@ -328,6 +335,11 @@ const lessonTopics = [
     justify-content: space-between;
     gap: var(--space-3);
     margin-bottom: var(--space-6);
+  }
+
+  .course-card-header :global(.course-card-status) {
+    flex-shrink: 0;
+    white-space: nowrap;
   }
 
   .course-card-count {

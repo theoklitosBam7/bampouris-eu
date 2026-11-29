@@ -6,7 +6,6 @@ import { isSafeRouteSegment } from "@/utils/route-segments";
 
 const difficultySchema = z.enum(["Advanced", "Beginner", "Intermediate"]);
 const lessonStatusSchema = z.enum(["planned", "published"]);
-const courseStatusSchema = z.enum(["pilot", "published"]);
 const courseReferenceKindSchema = z.enum(["glossary", "further-reading"]);
 const routeSegmentSchema = z.string().refine(isSafeRouteSegment, {
   message:
@@ -82,17 +81,12 @@ const courseSchema = z.object({
   difficulty: difficultySchema,
   durationMinutes: z.number().int().positive(),
   objectives: z.array(z.string()).min(1),
-  pilotScope: z.object({
-    excluded: z.array(z.string()).min(1),
-    included: z.array(z.string()).min(1),
-  }),
   plannedLessons: z.array(lessonSummarySchema).min(1),
   prerequisites: z.array(z.string()),
   publicationDate: z.coerce.date(),
   slug: routeSegmentSchema,
   authoringSource: sourceTraceabilitySchema,
   learnerSources: z.array(sourceLinkSchema).min(1),
-  status: courseStatusSchema,
   title: z.string(),
   topics: z.array(z.string()).min(1),
   updatedDate: z.coerce.date(),

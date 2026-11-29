@@ -144,8 +144,8 @@ Netlify uses the settings in `netlify.toml`:
 - Publish directory `dist`.
 
 The build produces static files. After the repository is connected to Netlify,
-pull requests can use Deploy Previews. Review the pilot routes in the preview
-before merging. Complete the lesson rights and attribution review before
+pull requests can use Deploy Previews. Review the learning library routes in
+the preview before merging. Complete the lesson rights and attribution review before
 public release.
 
 For the workflow for adding lessons and courses, see

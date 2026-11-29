@@ -51,9 +51,9 @@ The document path must be relative. It must not contain an absolute path, `..`,
 1. Add `src/content/courses/<course-slug>.md`.
 2. Use a safe course slug. It must be lower-case and contain only letters,
    numbers, and single hyphens. The reserved route segments are not allowed.
-3. Define the course title, description, status, difficulty, duration, topics,
+3. Define the course title, description, difficulty, duration, topics,
    objectives, prerequisites, publication and update dates, learner sources, AI
-   disclosure, pilot scope, authoring provenance, and ordered `plannedLessons`.
+   disclosure, authoring provenance, and ordered `plannedLessons`.
 4. Add each public lesson to `src/content/lessons/` with the same course slug.
    A lesson is identified by `(course, slug)`. The same lesson slug can appear
    in different courses, but not twice in one course.
@@ -66,9 +66,10 @@ The document path must be relative. It must not contain an absolute path, `..`,
    a link to it.
 7. Keep the course separate from the blog. Do not add lessons to
    `src/content/blog/` or to `src/pages/rss.xml.js`.
-8. Mark the course `published` only after its public content, rights review,
-   accessibility review, and preview review are complete. Use `pilot` while
-   the course is still limited or under review.
+8. Do not set a course status. The site derives the course progress, such as
+   "2 of 6 lessons published", from the `status` values in `plannedLessons`. It
+   shows an "In progress" label until every lesson is published. Do not
+   describe progress in the course text, because it does not update.
 
 ## Metadata and content rules
 
@@ -110,8 +111,8 @@ production preview. Check:
 - absence of lessons from the blog index, blog filters, and RSS output.
 
 Before public release, complete the rights and attribution review for prose, code
-examples, and third-party material. Keep the course or lesson in review until
-that review and the preview check are complete.
+examples, and third-party material. Keep a lesson `planned` until that review
+and the preview check are complete.
 
 ## Deployment settings
 
