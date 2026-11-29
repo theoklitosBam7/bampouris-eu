@@ -48,8 +48,8 @@ const result = await fetchFeaturedProjects();
     ) : (
       <>
         <div class="projects-grid">
-          {result.projects.map((project, index) => <Card
-            class={`project-card project-card-${index === 0 ? "featured" : "regular"}`}
+          {result.projects.map((project) => <Card
+            class="project-card"
             hover="lift"
             href={project.githubUrl}
           >
@@ -136,14 +136,10 @@ const result = await fetchFeaturedProjects();
     .projects-grid {
       grid-template-columns: repeat(3, 1fr);
     }
-
-    .project-card-featured {
-      grid-column: span 2;
-    }
   }
 
-  /* Project Card */
-  :global(.project-card) {
+  /* Project Card (scoped parent outranks the Card component's a.card display rule) */
+  .projects-grid :global(.project-card) {
     background: linear-gradient(
       135deg,
       var(--color-bg-primary) 0%,
@@ -156,7 +152,7 @@ const result = await fetchFeaturedProjects();
   }
 
   @media (prefers-color-scheme: dark) {
-    :global(.project-card) {
+    .projects-grid :global(.project-card) {
       background: linear-gradient(
         135deg,
         var(--color-bg-tertiary) 0%,
