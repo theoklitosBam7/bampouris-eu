@@ -1,0 +1,32 @@
+---
+import { SITE_LICENSE_URL } from "@/consts";
+---
+
+<p class="content-license">
+  <strong>License:</strong> The course text and code examples are available
+  under the
+  <a href={SITE_LICENSE_URL} rel="noopener noreferrer" target="_blank"
+    >MIT License</a
+  >.
+</p>
+
+<style>
+  .content-license {
+    max-width: 800px;
+    margin: var(--space-4) auto 0;
+    color: var(--color-text-tertiary);
+    font-size: var(--text-sm);
+    line-height: 1.7;
+    text-align: center;
+  }
+
+  .content-license strong {
+    color: var(--color-text-secondary);
+  }
+
+  .content-license a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

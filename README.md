@@ -242,3 +242,8 @@ The site supports current evergreen browsers:
 
 [MIT](./LICENSE) License (c) 2026
 [Theoklitos Bampouris](https://github.com/theoklitosBam7)
+
+The MIT License covers the whole site, including its content. This includes the
+learning library: the text and code examples of courses, lessons, and course
+references in `src/content/courses/`, `src/content/lessons/`, and
+`src/content/course-references/`.

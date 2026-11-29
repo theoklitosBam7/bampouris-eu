@@ -6,6 +6,8 @@ export const SITE_DESCRIPTION =
   "Software engineer building MCP servers, agent skills, and developer tools that make AI coding agents worth trusting. Writing and courses on TypeScript and front-end engineering.";
 export const LESSON_FEEDBACK_URL =
   "https://github.com/theoklitosBam7/bampouris-eu/issues";
+export const SITE_LICENSE_URL =
+  "https://github.com/theoklitosBam7/bampouris-eu/blob/main/LICENSE";
 
 // Projects shown on the homepage: display name and GitHub repository name
 export const PROJECTS = {

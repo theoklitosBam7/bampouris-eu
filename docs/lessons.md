@@ -157,7 +157,9 @@ production preview. Check:
 - absence of lessons from the blog index, blog filters, and RSS output.
 
 Before public release, complete the rights and attribution review for prose, code
-examples, and third-party material. Keep a lesson `planned` until that review
+examples, and third-party material. Learning library content is published under
+the repository's MIT License, so import only material that you can publish
+under it. Keep a lesson `planned` until that review
 and the preview check are complete.
 
 ## Deployment settings

@@ -1,4 +1,6 @@
 ---
+import { SITE_LICENSE_URL } from "@/consts";
+
 const today = new Date();
 
 const footerLinks = [
@@ -171,7 +173,10 @@ const socialLinks = [
     <!-- Bottom Section -->
     <div class="footer-bottom">
       <p class="footer-copyright">
-        &copy; {today.getFullYear()} Theoklitos Bampouris. All rights reserved.
+        &copy; {today.getFullYear()} Theoklitos Bampouris.
+        <a href={SITE_LICENSE_URL} rel="noopener noreferrer" target="_blank"
+          >MIT License</a
+        >.
       </p>
       <p class="footer-credit">
         Built with
@@ -364,10 +369,12 @@ const socialLinks = [
     margin: 0;
   }
 
+  .footer-copyright a,
   .footer-credit a {
     color: var(--color-text-secondary);
   }
 
+  .footer-copyright a:hover,
   .footer-credit a:hover {
     color: var(--color-accent);
   }

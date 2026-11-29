@@ -4,6 +4,7 @@ import type { CollectionEntry } from "astro:content";
 import BaseHead from "@/components/BaseHead.astro";
 import Footer from "@/components/Footer.astro";
 import Header from "@/components/Header.astro";
+import ContentLicense from "@/components/lessons/ContentLicense.astro";
 
 type Props = {
   course: CollectionEntry<"courses">;
@@ -54,6 +55,9 @@ const { course, description, eyebrow, title } = Astro.props;
       <article class="reference-article">
         <div class="container-narrow reference-body">
           <slot />
+        </div>
+        <div class="container-narrow">
+          <ContentLicense />
         </div>
       </article>
     </main>
