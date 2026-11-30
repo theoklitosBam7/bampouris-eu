@@ -241,8 +241,8 @@ export async function fetchFeaturedProjects() {
       },
       {
         description:
-          "A provider-neutral MCP server for decision models. It classifies and scores agent state, and checks proposed tool calls against an advisory allow, review, or block policy. It supports Ollama and Jev.",
-        project: PROJECTS.decisionModelMcpServer,
+          "An MCP server, SDK, and CLI for classifier and decision models. It classifies and scores agent state, and checks proposed tool calls against an advisory allow, review, or block policy. It supports Ollama, TypeSafe AI, and OpenCode Go.",
+        project: PROJECTS.verdictKit,
       },
     ];
 

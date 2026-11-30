@@ -13,10 +13,6 @@ export const SITE_LICENSE_URL =
 export const PROJECTS = {
   agentSkills: { name: "Agent Skills", repo: "skills" },
   codexMeter: { name: "CodexMeter", repo: "CodexMeter" },
-  decisionModelMcpServer: {
-    name: "Decision Model MCP Server",
-    repo: "decision-model-mcp-server",
-  },
   markdownStudio: { name: "Markdown Studio", repo: "markdown-studio" },
   mcpGitCommitGenerator: {
     name: "MCP Git Commit Generator",
@@ -24,4 +20,5 @@ export const PROJECTS = {
   },
   piAgentPackage: { name: "pi Agent Package", repo: "tb-pi-package" },
   pstackPortable: { name: "pstack-portable", repo: "pstack-portable" },
+  verdictKit: { name: "Verdict Kit", repo: "tb-verdict-kit" },
 };

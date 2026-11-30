@@ -97,7 +97,7 @@ Some actions are cheap to undo, such as an edit in a working tree. Others are no
 
 My global rules already say so, and the agent follows them: it did not push the redesign until I asked it to, and it asked me before it created the public repository for my GitHub profile README. When it then tried to update my GitHub bio, the API refused, because the token lacked the `user` scope. The agent reported that and asked me to refresh the login. It did not look for a way around the refusal.
 
-Written rules depend on the model reading them. So I also built [decision-model-mcp-server](https://github.com/theoklitosBam7/decision-model-mcp-server), an MCP server that asks a decision model about a proposed tool call before it runs. Its `decision_action_policy` tool skips routine actions and returns `allow`, `review`, or `block` for consequential ones. In Codex, a `PreToolUse` hook sends supported tool calls to the server automatically.
+Written rules depend on the model reading them. So I also built [Verdict Kit](https://github.com/theoklitosBam7/tb-verdict-kit), an MCP server that asks a decision model about a proposed tool call before it runs. Its `decision_action_policy` tool skips routine actions and returns `allow`, `review`, or `block` for consequential ones. In Codex, a `PreToolUse` hook sends supported tool calls to the server automatically.
 
 The README is explicit about the limit: "Policy outputs are advisory, not an authorization boundary." The host's own permissions, confirmation steps, and sandbox stay on. The policy is one more check in front of them.
 
@@ -113,7 +113,7 @@ The logo wall is gone. In its place, the homepage now lists what I build: MCP se
 
 The tools from this post are open source:
 
-- [decision-model-mcp-server](https://github.com/theoklitosBam7/decision-model-mcp-server): advisory allow, review, or block decisions for agent tool calls.
+- [Verdict Kit](https://github.com/theoklitosBam7/tb-verdict-kit): advisory allow, review, or block decisions for agent tool calls.
 - [tb-pi-package](https://github.com/theoklitosBam7/tb-pi-package): subagents, workflow prompts, and cost reports for pi.
 - [skills](https://github.com/theoklitosBam7/skills): agent skills for pull requests, commit messages, stacked branches, and more.
 
