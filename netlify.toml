@@ -1,7 +1,0 @@
-[build]
-  command = "pnpm build"
-  publish = "dist"
-
-[build.environment]
-  NODE_VERSION = "26.15.1"
-  PNPM_VERSION = "12.23.0"

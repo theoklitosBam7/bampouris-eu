@@ -1,0 +1,3 @@
+# Tell browsers to use only HTTPS for this site, for one year.
+/*
+  Strict-Transport-Security: max-age=31536000
