@@ -44,4 +44,4 @@ Social profile links appear in the order GitHub, X, LinkedIn, with these URLs: `
 - Code or component changes: `pnpm lint`. It rewrites files across the repository, so run it when those writes fit the working tree.
 - Visual changes: there is no browser test suite. Check the rendered pages in a browser, in both light and dark themes, at desktop and mobile widths.
 - Lesson changes: run the checks in "Checks before publishing" in `docs/lessons.md`.
-- Deployment changes: check "Cloudflare Pages deployment" in `README.md`, install with `pnpm install --frozen-lockfile`, and review the Pages preview before release. `netlify.toml` stays until the domain moves to Cloudflare.
+- Deployment changes: check "Cloudflare Pages deployment" in `README.md`, install with `pnpm install --frozen-lockfile`, and review the Pages preview before release.

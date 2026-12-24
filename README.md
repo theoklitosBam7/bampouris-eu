@@ -40,6 +40,7 @@ Tailwind CSS, MDX, and Astro content collections.
 │   ├── favicon.ico                 # Favicon for older browsers
 │   ├── apple-touch-icon.png        # iOS home screen icon
 │   ├── og-default.png              # Default social share image
+│   ├── _headers                    # HTTP headers that Pages sends
 │   ├── _redirects                  # Redirects from old addresses
 │   └── avatar-anime-1.jpg          # Profile image
 ├── docs/
@@ -88,7 +89,6 @@ Tailwind CSS, MDX, and Astro content collections.
 │   └── utils/                         # Route and lesson helpers
 ├── .node-version                      # Node.js version, local and on Pages
 ├── astro.config.ts                    # Astro configuration
-├── netlify.toml                       # Netlify settings, until the move to Pages
 ├── package.json                       # Dependencies and scripts
 ├── pnpm-lock.yaml                     # Locked dependency versions
 ├── pnpm-workspace.yaml                # pnpm settings
@@ -145,13 +145,11 @@ The Cloudflare Pages project needs these settings:
 - Environment variable `PNPM_VERSION`, for production and preview builds. Keep it equal to the `packageManager` field in `package.json`, because Pages has its own default pnpm version.
 
 Pages reads the Node.js version from `.node-version`. Redirects are in
-`public/_redirects`, and Pages shows `src/pages/404.astro` for unknown addresses.
+`public/_redirects` and HTTP headers in `public/_headers`. Pages shows
+`src/pages/404.astro` for unknown addresses.
 
-`netlify.toml` stays until the domain moves from Netlify to Cloudflare. Netlify
-also reads `public/_redirects`.
-
-The build produces static files. After the repository is connected to Pages,
-pull requests get preview deployments. Review the learning library routes in
+The build produces static files. Each push to `main` updates the live site, and
+other branches get preview deployments. Review the learning library routes in
 the preview before merging. Complete the lesson rights and attribution review before
 public release.
 
