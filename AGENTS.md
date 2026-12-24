@@ -1,6 +1,6 @@
 # Repository instructions
 
-This repository is the static [bampouris.eu](https://www.bampouris.eu) site: a portfolio, a blog, and a learning library. It uses Astro 7, TypeScript, Tailwind CSS 4 through the Vite plugin, MDX, and Astro content collections. `.node-version`, `package.json`, `netlify.toml`, `astro.config.ts`, and `tsconfig.json` are the sources of truth for versions, commands, and tooling.
+This repository is the static [bampouris.eu](https://www.bampouris.eu) site: a portfolio, a blog, and a learning library. It uses Astro 7, TypeScript, Tailwind CSS 4 through the Vite plugin, MDX, and Astro content collections. `.node-version`, `package.json`, `astro.config.ts`, and `tsconfig.json` are the sources of truth for versions, commands, and tooling.
 
 ## Workflow
 
@@ -44,4 +44,4 @@ Social profile links appear in the order GitHub, X, LinkedIn, with these URLs: `
 - Code or component changes: `pnpm lint`. It rewrites files across the repository, so run it when those writes fit the working tree.
 - Visual changes: there is no browser test suite. Check the rendered pages in a browser, in both light and dark themes, at desktop and mobile widths.
 - Lesson changes: run the checks in "Checks before publishing" in `docs/lessons.md`.
-- Deployment changes: check `netlify.toml`, install with `pnpm install --frozen-lockfile`, and review the Netlify Deploy Preview before release.
+- Deployment changes: check "Cloudflare Pages deployment" in `README.md`, install with `pnpm install --frozen-lockfile`, and review the Pages preview before release. `netlify.toml` stays until the domain moves to Cloudflare.

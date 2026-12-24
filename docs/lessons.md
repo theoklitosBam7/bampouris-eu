@@ -18,7 +18,7 @@ the source manually, review the public copy, and record its origin in
    number out of the slug and the file name: `lessonNumber` sets the order,
    and a URL that holds the number is wrong when the order changes. If you
    rename a public lesson, add a 301 redirect from its old URL in
-   `netlify.toml`.
+   `public/_redirects`, with and without the final slash.
 3. Add a matching entry to the course's `plannedLessons` array in
    `src/content/courses/<course-slug>.md`. While the lesson is planned, the
    entry holds its summary: `lessonNumber`, `slug`, `status: planned`,
@@ -146,7 +146,7 @@ pnpm lint
 pnpm build
 ```
 
-Then review the rendered routes in the Netlify Deploy Preview or a local
+Then review the rendered routes in the Cloudflare Pages preview or a local
 production preview. Check:
 
 - course and lesson links, glossary, further reading, and previous/next links;
@@ -168,6 +168,6 @@ and the preview check are complete.
 
 ## Deployment settings
 
-Netlify settings are defined in `netlify.toml`. The build uses the Node.js and
-pnpm versions in that file, `pnpm build`, and the `dist` publish directory. See
-the deployment section in the root `README.md` for the current settings.
+The site deploys to Cloudflare Pages with `pnpm build` and the `dist` output
+directory. See the deployment section in the root `README.md` for the current
+settings.

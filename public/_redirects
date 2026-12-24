@@ -1,0 +1,4 @@
+# Lesson slugs dropped their number prefix. Keep the old public URL working.
+# Cloudflare Pages matches the final slash exactly, so each old URL needs both forms.
+/courses/dependency-injection/0001-what-is-a-dependency /courses/dependency-injection/what-is-a-dependency/ 301
+/courses/dependency-injection/0001-what-is-a-dependency/ /courses/dependency-injection/what-is-a-dependency/ 301

@@ -40,6 +40,7 @@ Tailwind CSS, MDX, and Astro content collections.
 │   ├── favicon.ico                 # Favicon for older browsers
 │   ├── apple-touch-icon.png        # iOS home screen icon
 │   ├── og-default.png              # Default social share image
+│   ├── _redirects                  # Redirects from old addresses
 │   └── avatar-anime-1.jpg          # Profile image
 ├── docs/
 │   └── lessons.md                   # Learning library maintenance guide
@@ -77,6 +78,7 @@ Tailwind CSS, MDX, and Astro content collections.
 │   │   └── LessonReferencePage.astro  # Glossary and resource layout
 │   ├── pages/
 │   │   ├── index.astro                # Homepage
+│   │   ├── 404.astro                  # Page for unknown addresses
 │   │   ├── blog/                       # Blog routes
 │   │   └── courses/                   # Learning library routes
 │   ├── rss.xml.js                     # Blog RSS feed
@@ -84,9 +86,9 @@ Tailwind CSS, MDX, and Astro content collections.
 │   ├── scripts/lessons/               # Quiz and demo browser scripts
 │   ├── styles/                        # Global styles and animations
 │   └── utils/                         # Route and lesson helpers
-├── .node-version                      # Local and Netlify Node.js version
+├── .node-version                      # Node.js version, local and on Pages
 ├── astro.config.ts                    # Astro configuration
-├── netlify.toml                       # Netlify build configuration
+├── netlify.toml                       # Netlify settings, until the move to Pages
 ├── package.json                       # Dependencies and scripts
 ├── pnpm-lock.yaml                     # Locked dependency versions
 ├── pnpm-workspace.yaml                # pnpm settings
@@ -106,7 +108,7 @@ Tailwind CSS, MDX, and Astro content collections.
 
 Use the Node.js version in `.node-version` and the pnpm version in the
 `packageManager` field of `package.json`. The repository pins both versions for
-local work and Netlify builds.
+local work and deployment builds.
 
 1. Install dependencies:
 
@@ -134,17 +136,22 @@ local work and Netlify builds.
    pnpm preview
    ```
 
-### Netlify deployment
+### Cloudflare Pages deployment
 
-Netlify uses the settings in `netlify.toml`:
+The Cloudflare Pages project needs these settings:
 
-- Node.js version from `netlify.toml`, which satisfies the `engines` minimum in `package.json`.
-- pnpm version from `netlify.toml`, which matches the `packageManager` field in `package.json`.
 - Build command `pnpm build`.
-- Publish directory `dist`.
+- Build output directory `dist`.
+- Environment variable `PNPM_VERSION`, for production and preview builds. Keep it equal to the `packageManager` field in `package.json`, because Pages has its own default pnpm version.
 
-The build produces static files. After the repository is connected to Netlify,
-pull requests can use Deploy Previews. Review the learning library routes in
+Pages reads the Node.js version from `.node-version`. Redirects are in
+`public/_redirects`, and Pages shows `src/pages/404.astro` for unknown addresses.
+
+`netlify.toml` stays until the domain moves from Netlify to Cloudflare. Netlify
+also reads `public/_redirects`.
+
+The build produces static files. After the repository is connected to Pages,
+pull requests get preview deployments. Review the learning library routes in
 the preview before merging. Complete the lesson rights and attribution review before
 public release.
 

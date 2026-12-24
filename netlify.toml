@@ -5,9 +5,3 @@
 [build.environment]
   NODE_VERSION = "26.15.1"
   PNPM_VERSION = "12.23.0"
-
-# Lesson slugs dropped their number prefix. Keep the old public URL working.
-[[redirects]]
-  from = "/courses/dependency-injection/0001-what-is-a-dependency/"
-  to = "/courses/dependency-injection/what-is-a-dependency/"
-  status = 301
