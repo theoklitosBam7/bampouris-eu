@@ -592,6 +592,13 @@ const currentUrl = Astro.url.toString();
     color: inherit;
   }
 
+  /* Block display lets a wide Markdown table scroll on narrow screens. */
+  .prose :global(table) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
   .prose :global(img) {
     width: 100%;
     height: auto;
