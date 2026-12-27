@@ -115,6 +115,6 @@ The tools from this post are open source:
 
 - [Verdict Kit](https://github.com/theoklitosBam7/tb-verdict-kit): advisory allow, review, or block decisions for agent tool calls.
 - [tb-pi-package](https://github.com/theoklitosBam7/tb-pi-package): subagents, workflow prompts, and cost reports for pi.
-- [skills](https://github.com/theoklitosBam7/skills): agent skills for pull requests, commit messages, stacked branches, and more.
+- [skills](https://github.com/theoklitosBam7/skills): agent skills for reviewing changes, auditing tests, splitting work into pull requests, and more.
 
 I drafted this post with the same agent, then checked every claim against the session and the repository READMEs.

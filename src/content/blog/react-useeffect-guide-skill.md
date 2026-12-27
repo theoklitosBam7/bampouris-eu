@@ -1,9 +1,22 @@
 ---
 title: "Mastering React useEffect: An AI Agent Skill for Idiomatic Side Effects"
-description: "A technical deep dive into the react-useeffect-guide skill — installation, usage patterns, and the engineering benefits of embedding useEffect best practices into your AI-assisted workflow."
+description: "The useEffect patterns and anti-patterns behind my react-useeffect-guide agent skill, and why I retired the skill in December 2026."
 pubDate: "2026-04-25"
+updatedDate: "2026-12-27"
 heroImage: "./images/react-useeffect-guide.png"
 tags: ["react", "frontend", "ai-agents", "hooks", "best-practices"]
+---
+
+## Update, December 2026: I retired this skill
+
+I removed `react-useeffect-guide` from my skills collection. The React advice in this post still holds, but the models I tested apply most or all of it without the skill.
+
+Before I removed the skill, I had two agents review a React component with nine deliberate Effect problems, including derived state, a fetch race, a leaked listener and a stale interval. Neither agent had the skill. Claude Opus 5.6 found all nine. Claude Haiku 5.5, a smaller model, found eight: it told me to keep an Effect that only passes a value to the parent.
+
+That is one component and one run per model, and I did not repeat the review with the skill installed. It was still enough for me. The skill could load whenever an agent worked with Effects, and I no longer saw what it added.
+
+If your agent still gets Effects wrong, start with the `react-hooks/exhaustive-deps` lint rule, which checks dependency arrays on every run. You can also [install the last version of the skill](#installation). The rest of this post describes the skill as it was in April 2026.
+
 ---
 
 ## Introduction
@@ -32,15 +45,15 @@ If there is no external system involved, you do not need an Effect. This golden 
 
 ## Installation
 
-The skill is distributed through the `skills` CLI and can be installed into any compatible AI agent environment in a single command:
+The skill is no longer on the `main` branch of my repository, so the original install command fails. You can still install the last version from the commit before I removed it:
 
 ```bash
-npx skills@latest add theoklitosBam7/skills/react-useeffect-guide
+npx skills@latest add https://github.com/theoklitosBam7/skills/tree/5fe029664a2f7a637ffb4c254ed0f657cef44707/react-useeffect-guide
 ```
 
-This command fetches the skill definition from the repository and registers it with your local agent harness. Once installed, the agent automatically surfaces the skill's knowledge whenever the conversation context involves `useEffect`, cleanup functions, dependency arrays, `useLayoutEffect`, or external system synchronization. No additional configuration is required.
+I don't update this version. Once it is installed, the agent can load it on its own when your task involves `useEffect`, cleanup functions, dependency arrays, `useLayoutEffect`, or synchronization with an external system.
 
-For the full catalog of available skills and detailed CLI documentation, see the [skills repository README](https://github.com/theoklitosBam7/skills).
+The skills I still maintain are in the [skills repository README](https://github.com/theoklitosBam7/skills).
 
 ---
 
@@ -216,11 +229,9 @@ The `react-useeffect-guide` skill distills years of React community learning int
 
 In an ecosystem where the wrong abstraction can propagate through a codebase with alarming speed, having an agent that defaults to the right patterns is not a convenience — it is an architectural safeguard.
 
-**Installation is trivial. The impact is structural.**
-
 ---
 
-**Skill Repository**: The `react-useeffect-guide` skill is maintained as part of my [personal skills collection](https://github.com/theoklitosBam7/skills). It can be installed via the `skills` CLI and is compatible with any agent harness that supports standard Markdown-based skill definitions.
+**Skill source**: You can read the [last version of `react-useeffect-guide`](https://github.com/theoklitosBam7/skills/tree/5fe029664a2f7a637ffb4c254ed0f657cef44707/react-useeffect-guide) on GitHub. It is no longer part of my [skills collection](https://github.com/theoklitosBam7/skills).
 
 **References**:
 
