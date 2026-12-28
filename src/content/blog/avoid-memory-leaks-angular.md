@@ -14,7 +14,7 @@ Almost five years ago, Ben Lesh wrote a nice article with title: [RxJS: Don’t 
 
 The lifetime of some global components, such as AppComponent, is the same as the lifetime of the app itself. If we know that we're dealing with such a case it is acceptable to `.subscribe()` to an Observable without providing any memory leak guard step. However, handle memory leaks during the implementation of an Angular application is a critical task for every developer. We'll begin our quest with showing what we mean with **memory leak** and we'll proceed solving the problem at first with the "traditional" way of `.unsubscribe()`, until we explore our preferable pattern.
 
-- [The Bad Open Subscriptions](#the-bad-open-subscription)
+- [The Bad Open Subscriptions](#the-bad-open-subscriptions)
 - [Unsubscribe the Old Way](#unsubscribe-the-old-way)
 - [The Async Pipe](#the-async-pipe)
 - [The RxJS Operators](#the-rxjs-operators)
