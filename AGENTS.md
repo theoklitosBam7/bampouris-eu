@@ -1,47 +1,58 @@
 # Repository instructions
 
-This repository is the static [bampouris.eu](https://www.bampouris.eu) site: a portfolio, a blog, and a learning library. It uses Astro 7, TypeScript, Tailwind CSS 4 through the Vite plugin, MDX, and Astro content collections. `.node-version`, `package.json`, `astro.config.ts`, and `tsconfig.json` are the sources of truth for versions, commands, and tooling.
+This is the source of [bampouris.eu](https://www.bampouris.eu), a static Astro site with a portfolio, a blog, and a learning library.
 
 ## Workflow
 
-- Keep the static deployment model. Add a dependency only when the request needs it.
-- Commit, push, or open a pull request only when the user asks.
-- Before lesson or course work, read `docs/lessons.md`. Public lesson content is a reviewed manual import from a private authoring source; keep private source paths, notes, records, and exports out of public files.
-- Before naming or describing site concepts (positioning, areas of work, portfolio projects, blog articles, courses, lessons, course references), use the terms in `GLOSSARY.md`.
+- Commit, push, or open a pull request only when the user asks. A push to `main` updates the live site.
+- Keep the site static. Add a dependency only when the request needs it.
+- Read `docs/lessons.md` before you add or change a course, a lesson, a course reference, or a file in `programs/`, and before you move to a new Blood version.
+- Read `GLOSSARY.md` before you name or describe a site concept in copy, code, or docs, such as an area of work, a portfolio project, or a comparison lesson. Use its terms.
 
-## Architecture
+## Learning library
 
-- Content collections and schemas: `src/content.config.ts`. Blog posts: `src/content/blog/`, rendered by `src/pages/blog/` and `src/layouts/BlogPost.astro`. Courses, lessons, and course references: `src/content/courses/`, `src/content/lessons/`, `src/content/course-references/`, served under `/courses/`.
-- The learning library stays separate from the blog: lessons never go in `src/content/blog/` or `src/pages/rss.xml.js`.
-- Components: shared in `src/components/`, homepage sections in `src/components/home/`, UI primitives (including `SectionHeader`) in `src/components/ui/`, lesson components in `src/components/lessons/`, lesson layouts in `src/layouts/Lesson*.astro`, quiz and demo scripts in `src/scripts/lessons/`.
-- Styling: design tokens in `src/styles/global.css`, animations in `src/styles/animations.css`. Use scoped styles and the existing CSS custom properties, with `color-mix()` for tints of a token.
+- Keep courses and the blog separate: lessons go in `src/content/lessons/`, and `src/content/blog/` and the RSS feed hold only blog articles.
+- The dependency injection course is a reviewed manual import from a private authoring source. Keep that source's paths, notes, records, and exports out of public files.
+- The Blood course is written in this repository. Its notes in `src/content/comparisons/` point to line numbers in `programs/`, so keep the line layout there and update the notes when a line moves.
+
+## Code conventions
+
 - Import from `src/` through the `@/*` alias.
-- Let `pnpm lint` (Prettier and ESLint, including sorted imports and declarations) decide formatting. The pre-commit hook runs both on staged files.
+- Let `pnpm lint` decide formatting and the order of imports, object keys, and props.
+- Style components with scoped styles and the custom properties in `src/styles/global.css`. Use `color-mix()` for a tint of a token.
 
 ### Theme
 
-- `src/components/BaseHead.astro` owns all theme logic in one inline script: it sets `data-theme` on `<html>` before first paint, saves the choice in `localStorage`, and handles every `[data-theme-toggle]` button. `Header.astro` only renders the button.
-- Write dark-mode rules as `:global(:where([data-theme="dark"])) .selector` in components, which keeps their specificity unchanged. Dark tokens live in `:root[data-theme="dark"]` in `global.css`, mirrored in a `prefers-color-scheme` block for visitors without JavaScript; edit both together.
+- The inline script in `src/components/BaseHead.astro` owns all theme logic. Any button with `data-theme-toggle` works without more code.
+- In components, write dark-mode rules as `:global(:where([data-theme="dark"])) .selector`, which leaves the specificity unchanged.
+- `global.css` holds the dark tokens twice: in `:root[data-theme="dark"]`, and in a `prefers-color-scheme` block for visitors without JavaScript. Edit both together. When `--color-bg-primary` changes, also update `THEME_COLORS` in `BaseHead.astro`.
 
-### Positioning and shared site data
+## Positioning and shared site data
 
-The site presents the owner as a software engineer building tools for AI coding agents, with front-end engineering second. Copy states what he builds, backed by facts from the linked repository READMEs, with technologies shown as small tags under each area of work. Positioning copy lives in several places; a change to it updates all of them:
+The site presents the owner as a software engineer who builds tools for AI coding agents, with front-end engineering second. Copy says what he builds and takes its facts from the READMEs of the linked repositories. Technologies appear only as small tags under each area of work.
 
-- `src/components/home/Hero.astro` (label, headline, subheadline, badges)
-- `src/components/home/WhatIBuild.astro` (`areas`)
-- `src/consts.ts` (`SITE_TITLE` and `SITE_DESCRIPTION`, which also feed the RSS channel)
-- `src/components/Footer.astro` tagline and the author card in `src/layouts/BlogPost.astro`
-- Blog index and "Latest Writing" descriptions
-- `public/og-default.png`, an image with the headline baked in; regenerate it when the headline changes
+The positioning copy is repeated in these places. When it changes, check every one:
 
-Project names and repositories come from `PROJECTS` in `src/consts.ts`; featured-project descriptions live in `fetchFeaturedProjects` in `src/utils/github.ts`. `public/favicon.svg` is the brand mark and also the header and footer logo.
+- `src/components/home/Hero.astro`: label, headline, subheadline, and badges
+- `src/components/home/WhatIBuild.astro`: `areas`
+- `src/consts.ts`: `SITE_DESCRIPTION`, which is also the RSS description
+- `src/components/Footer.astro`: tagline; `src/layouts/BlogPost.astro`: author role and author card
+- Section descriptions: `src/pages/blog/index.astro`, and `LatestPosts.astro` and `FeaturedProjects.astro` in `src/components/home/`
+- `public/og-default.png`, which has the headline drawn in the image, and its alt text, `DEFAULT_IMAGE_ALT` in `BaseHead.astro`
 
-Social profile links appear in the order GitHub, X, LinkedIn, with these URLs: `https://github.com/theoklitosBam7`, `https://x.com/theoklitosBam7`, `https://www.linkedin.com/in/theoklitosbam7/`.
+Other shared data:
+
+- Project names and repositories: `PROJECTS` in `src/consts.ts`. Featured project descriptions: `fetchFeaturedProjects` in `src/utils/github.ts`.
+- `public/favicon.svg` is also the logo in the header and footer.
+- Social links appear in the order GitHub, X, LinkedIn. The header, hero, footer, and blog author card each hold their own copy of the URLs.
 
 ## Verification
 
-- TypeScript, Astro, content, or route changes: `pnpm build` (runs `astro check`, then the production build).
-- Code or component changes: `pnpm lint`. It rewrites files across the repository, so run it when those writes fit the working tree.
-- Visual changes: there is no browser test suite. Check the rendered pages in a browser, in both light and dark themes, at desktop and mobile widths.
-- Lesson changes: run the checks in "Checks before publishing" in `docs/lessons.md`.
-- Deployment changes: check "Cloudflare Pages deployment" in `README.md`, install with `pnpm install --frozen-lockfile`, and review the Pages preview before release.
+Run every check that matches the change, and report any check that you could not run.
+
+- Code, content, routes, or configuration: `pnpm build`, which also runs `astro check`.
+- Code or components: `pnpm lint`. It rewrites files across the repository, so compare `git status` before and after.
+- Appearance: there is no browser test suite. Look at each changed page in a browser, in light and dark themes, at desktop and mobile widths.
+- `programs/`: `pnpm check:blood`. It needs the `blood` compiler on the `PATH`; the site build does not.
+- Lessons and courses: "Checks before publishing" in `docs/lessons.md`.
+- Deployment: "Cloudflare Pages deployment" in `README.md`. Install with `pnpm install --frozen-lockfile`, and review the Pages preview before release.
