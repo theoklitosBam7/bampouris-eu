@@ -3,6 +3,7 @@ const routeSegmentPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const RESERVED_ROUTE_SEGMENTS = new Set([
   "glossary",
   "index",
+  "phrasebook",
   "resources",
 ]);
 

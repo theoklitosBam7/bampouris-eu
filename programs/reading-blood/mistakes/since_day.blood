@@ -1,0 +1,10 @@
+pub fn after(text: str, prefix: str) -> Option<str> {
+    if !text.starts_with(prefix) { return .None }
+    .Some(text[prefix.len()..].clone())
+}
+
+pub fn since_day(word: str) -> str fails { std.Malformed } {
+    let day = after(word, "since=")
+    let _ = std.time.parse_date(day)?
+    "checked"
+}

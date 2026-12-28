@@ -1,0 +1,4 @@
+pub fn main() needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
+    let word = std.os.args()[0]
+    std.sys.Stdio.write_out(word)?
+}

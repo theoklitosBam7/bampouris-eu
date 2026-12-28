@@ -1,0 +1,6 @@
+pub fn port(text: str) -> u64
+    fails { std.Malformed, std.Overflow } {
+    let n = std.num.parse_u64(text)?
+    if n > 65535 { fail std.Overflow {} }
+    n
+}

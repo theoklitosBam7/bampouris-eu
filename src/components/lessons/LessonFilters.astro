@@ -63,10 +63,12 @@ const difficulties = ["Beginner", "Intermediate", "Advanced"];
     const items = Array.from(
       index.querySelectorAll<HTMLElement>("[data-lesson-item]"),
     );
+    const groups = index.querySelectorAll<HTMLElement>("[data-lesson-group]");
 
     const applyFilters = () => {
       const selectedDifficulty = difficulty.value;
       const selectedTopic = topic.value;
+      const hasFilter = Boolean(selectedDifficulty || selectedTopic);
       let visibleCount = 0;
 
       items.forEach((item) => {
@@ -74,7 +76,10 @@ const difficulties = ["Beginner", "Intermediate", "Advanced"];
         const matchesDifficulty =
           !selectedDifficulty || item.dataset.difficulty === selectedDifficulty;
         const matchesTopic = !selectedTopic || topics.includes(selectedTopic);
-        const isVisible = matchesDifficulty && matchesTopic;
+        // Without a filter, show only the first lessons of each course.
+        const isVisible = hasFilter
+          ? matchesDifficulty && matchesTopic
+          : item.dataset.lessonPreview !== undefined;
 
         item.hidden = !isVisible;
         if (isVisible) {
@@ -82,7 +87,11 @@ const difficulties = ["Beginner", "Intermediate", "Advanced"];
         }
       });
 
-      count.textContent = `${visibleCount} ${visibleCount === 1 ? "lesson" : "lessons"} shown`;
+      groups.forEach((group) => {
+        group.hidden = !group.querySelector("[data-lesson-item]:not([hidden])");
+      });
+
+      count.textContent = `${visibleCount} of ${items.length} lessons shown`;
     };
 
     difficulty.addEventListener("change", applyFilters);

@@ -1,0 +1,7 @@
+$ blood check
+[check] rejected literal_out_of_range (prices) at mistake.blood:2:9 (expr 2)
+ --> mistake.blood:2:9
+  |
+2 |     [4, -3]
+  hint: an unsigned number is never negative; the last item of a list is `xs[xs.len() - 1]`
+error: 1 definition(s) refused

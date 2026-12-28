@@ -1,0 +1,3 @@
+pub fn main() needs { std.sys.Stdio } {
+    std.sys.Stdio.write_out("hello\n")
+}

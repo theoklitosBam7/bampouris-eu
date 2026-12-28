@@ -1,0 +1,7 @@
+$ blood check
+[check] rejected unhandled_failure: `std.sys.Stdio.write_out` raises `std.sys.IoError`, which is not handled here — write `try ...`, or handle them with `catch` (main) at mistake.blood:2:5 (expr 0)
+ --> mistake.blood:2:5
+  |
+2 |     std.sys.Stdio.write_out("hello\n")
+  hint: propagate it with `expr?` (adding `fails { std.sys.IoError }` to the signature), or handle it here: `try { expr? } catch { std.sys.IoError { .. } => ... }` (or `expr ?? fallback` for a default). Inside a `test "..." { ... }` block no `fails` row is needed: a `?` there fails the test with that error
+error: 1 definition(s) refused

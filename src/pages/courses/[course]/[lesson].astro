@@ -1,19 +1,28 @@
 ---
-import { type CollectionEntry, getCollection, render } from "astro:content";
+import {
+  type CollectionEntry,
+  getCollection,
+  getEntry,
+  render,
+} from "astro:content";
 
+import ComparisonLesson from "@/components/lessons/ComparisonLesson.astro";
 import Demo from "@/components/lessons/Demo.astro";
 import Quiz from "@/components/lessons/Quiz.astro";
 import Reveal from "@/components/lessons/Reveal.astro";
 import LessonPage from "@/layouts/LessonPage.astro";
+import { loadComparison } from "@/utils/comparisons";
 import {
+  type CourseReferenceCapabilities,
+  type CourseSequence,
   getCourseReferenceCapabilities,
+  getCourseSequence,
   getPublishedLessonsForCourse,
   validateLessonCatalog,
 } from "@/utils/lessons";
 
 type BlogPost = CollectionEntry<"blog">;
 type Course = CollectionEntry<"courses">;
-type CourseReference = CollectionEntry<"courseReferences">;
 type Lesson = CollectionEntry<"lessons">;
 
 type Props = {
@@ -21,11 +30,9 @@ type Props = {
   lesson: Lesson;
   next?: Lesson;
   previous?: Lesson;
-  referenceCapabilities: {
-    "further-reading"?: CourseReference;
-    glossary?: CourseReference;
-  };
+  referenceCapabilities: CourseReferenceCapabilities;
   relatedBlogPosts: BlogPost[];
+  sequence: CourseSequence;
 };
 
 export async function getStaticPaths() {
@@ -39,6 +46,7 @@ export async function getStaticPaths() {
 
   return courses.flatMap((course) => {
     const publishedLessons = getPublishedLessonsForCourse(course, lessons);
+    const sequence = getCourseSequence(course, lessons);
     const referenceCapabilities = getCourseReferenceCapabilities(
       course.data.slug,
       courseReferences,
@@ -62,6 +70,7 @@ export async function getStaticPaths() {
               relatedLesson.slug === lesson.data.slug,
           ),
         ),
+        sequence,
       },
     }));
   });
@@ -74,8 +83,12 @@ const {
   previous,
   referenceCapabilities,
   relatedBlogPosts,
+  sequence,
 } = Astro.props;
 const { Content } = await render(lesson);
+const comparison =
+  lesson.data.comparison &&
+  loadComparison(await getEntry(lesson.data.comparison));
 ---
 
 <LessonPage
@@ -85,6 +98,17 @@ const { Content } = await render(lesson);
   previous={previous}
   referenceCapabilities={referenceCapabilities}
   relatedBlogPosts={relatedBlogPosts}
+  sequence={sequence}
 >
-  <Content components={{ Demo, Quiz, Reveal }} />
+  {comparison ? (
+    <ComparisonLesson
+      comparison={comparison}
+      course={course.data.slug}
+      sequence={sequence}
+    >
+      <Content components={{ Demo, Quiz, Reveal }} />
+    </ComparisonLesson>
+  ) : (
+    <Content components={{ Demo, Quiz, Reveal }} />
+  )}
 </LessonPage>

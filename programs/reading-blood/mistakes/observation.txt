@@ -1,0 +1,6 @@
+$ blood check
+[check] rejected unknown_field: no `nmae` field on Observation: did you mean `name`? it has `name` (label) at mistake.blood:6:5 (expr 4)
+ --> mistake.blood:6:5
+  |
+6 |     seen.nmae
+error: 1 definition(s) refused

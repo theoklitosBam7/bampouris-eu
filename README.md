@@ -28,6 +28,7 @@ Tailwind CSS, MDX, and Astro content collections.
 
 - Markdown blog posts with frontmatter, tags, and syntax highlighting
 - Learning library with courses, lessons, glossaries, and further reading
+- Blood course with line-by-line TypeScript comparisons and a phrasebook
 - Portfolio section with featured projects
 - Homepage section with the latest blog posts
 
@@ -45,8 +46,12 @@ Tailwind CSS, MDX, and Astro content collections.
 │   └── avatar-anime-1.jpg          # Profile image
 ├── docs/
 │   └── lessons.md                   # Learning library maintenance guide
+├── programs/                        # Programs that the Blood lessons show
+├── scripts/check-blood.mjs          # Checks those programs with the compilers
 ├── src/
 │   ├── assets/fonts/                 # Bundled site fonts
+│   ├── assets/grammars/              # Syntax highlighting for Blood
+│   ├── data/                         # Phrasebook for the Blood course
 │   ├── components/
 │   │   ├── home/
 │   │   │   ├── Hero.astro             # Hero section
@@ -70,6 +75,7 @@ Tailwind CSS, MDX, and Astro content collections.
 │   ├── content.config.ts              # Content collection schemas
 │   ├── content/
 │   │   ├── blog/                      # Markdown blog posts
+│   │   ├── comparisons/               # Notes for the Blood comparison lessons
 │   │   ├── courses/                   # Course metadata and lesson order
 │   │   ├── course-references/         # Glossaries and further reading
 │   │   └── lessons/                   # Public lesson content
@@ -200,14 +206,15 @@ The areas of work, their tool tags, and their project links are stored in the
 
 ## Scripts
 
-| Command          | Description                                |
-| ---------------- | ------------------------------------------ |
-| `pnpm install`   | Install dependencies                       |
-| `pnpm dev`       | Start the development server               |
-| `pnpm build`     | Type-check and build the site in `./dist/` |
-| `pnpm preview`   | Preview the production build locally       |
-| `pnpm astro ...` | Run an Astro CLI command                   |
-| `pnpm lint`      | Format files and run ESLint                |
+| Command            | Description                                                  |
+| ------------------ | ------------------------------------------------------------ |
+| `pnpm install`     | Install dependencies                                         |
+| `pnpm dev`         | Start the development server                                 |
+| `pnpm build`       | Type-check and build the site in `./dist/`                   |
+| `pnpm preview`     | Preview the production build locally                         |
+| `pnpm astro ...`   | Run an Astro CLI command                                     |
+| `pnpm lint`        | Format files and run ESLint                                  |
+| `pnpm check:blood` | Check the Blood course programs; needs `blood` on the `PATH` |
 
 ## Customization
 

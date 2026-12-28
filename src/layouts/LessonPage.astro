@@ -3,16 +3,18 @@ import type { CollectionEntry } from "astro:content";
 
 import BaseHead from "@/components/BaseHead.astro";
 import Footer from "@/components/Footer.astro";
-import FormattedDate from "@/components/FormattedDate.astro";
 import Header from "@/components/Header.astro";
 import ContentLicense from "@/components/lessons/ContentLicense.astro";
+import CourseMap from "@/components/lessons/CourseMap.astro";
+import LessonDetails from "@/components/lessons/LessonDetails.astro";
 import SourceList from "@/components/lessons/SourceList.astro";
 import RelatedLinks from "@/components/RelatedLinks.astro";
 import Tag from "@/components/ui/Tag.astro";
 import { LESSON_FEEDBACK_URL } from "@/consts";
+import { getLessonDurationLabel } from "@/utils/lesson-duration";
 import {
   type CourseReferenceCapabilities,
-  formatDuration,
+  type CourseSequence,
   getCoursePath,
   getCourseReferencePath,
   getLessonPath,
@@ -27,6 +29,7 @@ type Props = {
   previous?: Lesson;
   referenceCapabilities: CourseReferenceCapabilities;
   relatedBlogPosts: CollectionEntry<"blog">[];
+  sequence: CourseSequence;
 };
 
 const {
@@ -36,8 +39,11 @@ const {
   previous,
   referenceCapabilities,
   relatedBlogPosts,
+  sequence,
 } = Astro.props;
 const { data } = lesson;
+// A comparison lesson is a tool, so its code comes first and its details last.
+const isComparison = data.comparison !== undefined;
 const relatedBlogItems = relatedBlogPosts.map((post) => ({
   description: post.data.description,
   href: `/blog/${post.id}/`,
@@ -58,13 +64,13 @@ const relatedBlogItems = relatedBlogPosts.map((post) => ({
     <Header />
 
     <main
-      class="lesson-main"
+      class:list={["lesson-main", { "is-comparison": isComparison }]}
       data-course={course.data.slug}
       data-lesson={data.slug}
       data-lesson-page
     >
       <header class="lesson-hero">
-        <div class="container-narrow">
+        <div class={isComparison ? "container-wide" : "container-narrow"}>
           <a class="breadcrumb" href={`/courses/${course.data.slug}/`}>
             <svg
               aria-hidden="true"
@@ -87,7 +93,7 @@ const relatedBlogItems = relatedBlogPosts.map((post) => ({
               Lesson {data.lessonNumber} of {course.data.plannedLessons.length}
             </span>
             <span aria-hidden="true">·</span>
-            <span>{formatDuration(data.durationMinutes)}</span>
+            <span>{getLessonDurationLabel(lesson)}</span>
           </div>
 
           <h1 class="lesson-title">{data.title}</h1>
@@ -96,56 +102,24 @@ const relatedBlogItems = relatedBlogPosts.map((post) => ({
           <div aria-label="Topics" class="lesson-topics">
             {data.topics.map((topic) => <Tag size="sm">{topic}</Tag>)}
           </div>
+
+          <CourseMap
+            course={course.data.slug}
+            currentSlug={data.slug}
+            sequence={sequence}
+          />
         </div>
       </header>
 
-      <section aria-label="Lesson details" class="lesson-details-section">
-        <div class="container-wide">
-          <div class="lesson-details-grid">
-            <div class="lesson-facts">
-              <div>
-                <span>Published</span>
-                <strong>
-                  <FormattedDate date={data.publicationDate} />
-                </strong>
-              </div>
-              <div>
-                <span>Updated</span>
-                <strong>
-                  <FormattedDate date={data.updatedDate} />
-                </strong>
-              </div>
-              <div>
-                <span>Difficulty</span>
-                <strong>{data.difficulty}</strong>
-              </div>
-            </div>
-
-            <div class="lesson-list-card">
-              <h2>Objectives</h2>
-              <ul>
-                {data.objectives.map((objective) => <li>{objective}</li>)}
-              </ul>
-            </div>
-
-            <div class="lesson-list-card">
-              <h2>Prerequisites</h2>
-              {data.prerequisites.length > 0 ? (
-                <ul>
-                  {data.prerequisites.map((prerequisite) => <li>
-                    {prerequisite}
-                  </li>)}
-                </ul>
-              ) : (
-                <p>No prerequisites.</p>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
+      {!isComparison && <LessonDetails lesson={lesson} />}
 
       <article class="lesson-article">
-        <div class="container-narrow lesson-body">
+        <div
+          class:list={[
+            "lesson-body",
+            isComparison ? "container-wide" : "container-narrow",
+          ]}
+        >
           <slot />
         </div>
       </article>
@@ -186,6 +160,8 @@ const relatedBlogItems = relatedBlogPosts.map((post) => ({
         </div>
       </section>
 
+      {isComparison && <LessonDetails lesson={lesson} />}
+
       <RelatedLinks
         heading="Read the longer discussion"
         headingId="related-blog-title"
@@ -208,6 +184,11 @@ const relatedBlogItems = relatedBlogPosts.map((post) => ({
               href={getCourseReferencePath(course.data.slug, "further-reading")}
             >
               Browse further reading
+            </a>}
+            {referenceCapabilities.phrasebook && <a
+              href={getCourseReferencePath(course.data.slug, "phrasebook")}
+            >
+              Search the phrasebook
             </a>}
           </div>
 
@@ -272,11 +253,14 @@ const relatedBlogItems = relatedBlogPosts.map((post) => ({
     <Footer />
 
     <script>
+      import { showCompletedLessons } from "@/scripts/lessons/completion";
       import { initializeLessonDemos } from "@/scripts/lessons/demos";
       import { initializeLessonInteractions } from "@/scripts/lessons/interactions";
 
       initializeLessonInteractions();
       initializeLessonDemos();
+      // pageshow also runs when the browser restores this page from its back/forward cache.
+      window.addEventListener("pageshow", showCompletedLessons);
     </script>
   </body>
 </html>
@@ -351,76 +335,104 @@ const relatedBlogItems = relatedBlogPosts.map((post) => ({
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
+    margin-bottom: var(--space-8);
   }
 
-  .lesson-details-section,
+  .is-comparison .lesson-hero {
+    padding: var(--space-6) 0 var(--space-5);
+    background: none;
+  }
+
+  .is-comparison .breadcrumb {
+    margin-bottom: var(--space-4);
+  }
+
+  .is-comparison .lesson-kicker,
+  .is-comparison .lesson-topics {
+    display: none;
+  }
+
+  .is-comparison .lesson-title {
+    margin-bottom: var(--space-2);
+    font-size: var(--text-4xl);
+  }
+
+  .is-comparison .lesson-description {
+    margin-bottom: var(--space-4);
+    font-size: var(--text-lg);
+    line-height: 1.5;
+  }
+
+  .is-comparison .lesson-article {
+    padding-top: 0;
+  }
+
+  .is-comparison .lesson-body {
+    max-width: 1280px;
+  }
+
+  /* On phones, the code must start high enough to stay above the note. */
+  @media (max-width: 767px) {
+    .is-comparison .lesson-hero {
+      padding: var(--space-2) 0 var(--space-3);
+    }
+
+    .is-comparison .breadcrumb {
+      display: block;
+      margin-bottom: var(--space-1);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .is-comparison .breadcrumb svg {
+      display: inline;
+      vertical-align: text-bottom;
+    }
+
+    .is-comparison .lesson-title {
+      margin-bottom: var(--space-1);
+      font-size: var(--text-3xl);
+    }
+
+    .is-comparison .lesson-description {
+      margin-bottom: var(--space-3);
+      font-size: var(--text-base);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .is-comparison .lesson-title {
+      font-size: var(--text-5xl);
+    }
+  }
+
+  /* Title on the left and course map on the right, so the code starts higher. */
+  @media (min-width: 1100px) {
+    .is-comparison .lesson-hero > div {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0 var(--space-10);
+    }
+
+    .is-comparison .lesson-hero > div > :global(*) {
+      grid-column: 1;
+    }
+
+    .is-comparison .lesson-hero > div > :global(.course-map) {
+      grid-column: 2;
+      grid-row: 1 / span 3;
+      align-self: end;
+      max-width: 26rem;
+      margin-bottom: var(--space-4);
+    }
+  }
+
   .lesson-sources-section {
     padding: var(--space-12) 0;
     background: var(--color-bg-secondary);
   }
 
-  .lesson-details-grid {
-    display: grid;
-    gap: var(--space-6);
-  }
-
-  @media (min-width: 768px) {
-    .lesson-details-grid {
-      grid-template-columns: 0.8fr 1.2fr 1.2fr;
-      align-items: start;
-    }
-  }
-
-  .lesson-facts,
-  .lesson-list-card {
-    height: 100%;
-    padding: var(--space-6);
-    border: 1px solid rgba(0, 0, 0, 0.05);
-    border-radius: var(--radius-xl);
-    background: var(--color-bg-primary);
-  }
-
-  :global(:where([data-theme="dark"])) .lesson-facts,
-  :global(:where([data-theme="dark"])) .lesson-list-card {
-    border-color: rgba(255, 255, 255, 0.05);
-  }
-
-  .lesson-facts {
-    display: grid;
-    align-content: start;
-    gap: var(--space-4);
-  }
-
-  .lesson-facts div {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-3);
-    padding-bottom: var(--space-3);
-    border-bottom: 1px solid var(--color-bg-secondary);
-  }
-
-  .lesson-facts div:last-child {
-    padding-bottom: 0;
-    border-bottom: none;
-  }
-
-  .lesson-facts span {
-    color: var(--color-text-tertiary);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-  }
-
-  .lesson-facts strong {
-    color: var(--color-text-primary);
-    font-family: var(--font-display);
-    font-size: var(--text-sm);
-    text-align: right;
-  }
-
-  .lesson-list-card h2,
   .lesson-sources h2 {
     margin-bottom: var(--space-4);
     color: var(--color-text-primary);
@@ -428,7 +440,6 @@ const relatedBlogItems = relatedBlogPosts.map((post) => ({
     font-size: var(--text-xl);
   }
 
-  .lesson-list-card ul,
   .lesson-sources ul {
     display: grid;
     gap: var(--space-3);
@@ -436,16 +447,10 @@ const relatedBlogItems = relatedBlogPosts.map((post) => ({
     padding-left: var(--space-5);
   }
 
-  .lesson-list-card li,
   .lesson-sources :global(li) {
     color: var(--color-text-secondary);
     font-size: var(--text-base);
     line-height: 1.6;
-  }
-
-  .lesson-list-card p {
-    margin: 0;
-    color: var(--color-text-secondary);
   }
 
   .lesson-article {
@@ -764,6 +769,7 @@ const relatedBlogItems = relatedBlogPosts.map((post) => ({
   }
 
   .lesson-body :global(.lesson-quiz-question) {
+    min-width: 0;
     margin: 0 0 var(--space-6);
     padding: 0;
     border: 0;
@@ -794,6 +800,7 @@ const relatedBlogItems = relatedBlogPosts.map((post) => ({
     color: var(--color-text-secondary);
     font-size: var(--text-base);
     line-height: 1.5;
+    overflow-wrap: anywhere;
   }
 
   .lesson-body :global(.lesson-quiz-option:last-of-type) {
@@ -1001,7 +1008,6 @@ const relatedBlogItems = relatedBlogPosts.map((post) => ({
     }
 
     .lesson-hero,
-    .lesson-details-section,
     .lesson-article,
     .lesson-completion-section,
     .lesson-sources-section,
@@ -1023,8 +1029,6 @@ const relatedBlogItems = relatedBlogPosts.map((post) => ({
       display: none;
     }
 
-    .lesson-facts,
-    .lesson-list-card,
     .lesson-completion-card,
     .lesson-body :global(.lesson-quiz),
     .lesson-body :global(.lesson-demo),

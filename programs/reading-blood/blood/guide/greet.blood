@@ -1,0 +1,4 @@
+pub fn greet(name: str) -> str {
+    let message = "Hello, $name!"
+    message
+}

@@ -1,0 +1,152 @@
+blood: guide/counter
+typescript: counter
+
+notes:
+  - title: Copy a message
+    text: >-
+      An attribute applies to the definition below it. `@derive(Copy)` lets
+      Blood copy a message instead of moving it. That suits small values with no
+      memory of their own.
+    typescriptLines: []
+  - title: Two possible messages
+    text: >-
+      An enum names a fixed set of cases. Each message is either `.Add` or
+      `.Reset`. It does the job of a union of string literals. Other enums carry
+      data, as `.Some(i)` does.
+    typescriptLines: [1]
+  - title: Change the count
+    text: >-
+      `mut count` changes the caller’s number directly. TypeScript copies a
+      number when you pass it, so this version wraps the count in an object.
+    typescriptLines: [3]
+  - title: Choose one branch
+    text: >-
+      `match` must cover every case. A TypeScript `switch` does not check that
+      until you add a line such as `default: msg satisfies never`.
+    typescriptLines: [4, 7]
+  - title: Handle Add
+    text: >-
+      Read `=>` as “then do this.” The leading dot is enough because Blood knows
+      that `msg` is a `Msg`.
+    typescriptLines: [5]
+  - title: Handle Reset
+    text: >-
+      This branch sets the count to zero, whatever it was before.
+    typescriptLines: [6]
+  - title: Leave the match
+    text: >-
+      Only the matching branch runs. Blood never falls through to the next one,
+      so there is no `break`.
+    typescriptLines: [8]
+  - title: Show the new state
+    text: >-
+      The caller can display the updated count. The buttons below the code
+      simulate the two messages.
+    typescriptLines: [9]
+
+mistake:
+  program: counter
+  title: Add an Undo message and forget to handle it
+  caught: both
+  why: >-
+    TypeScript catches this one because of the `satisfies never` line. Delete
+    that line and `tsc` accepts the code, and Undo does nothing. Blood makes the
+    check every time.
+  typescriptOutput: |-
+    $ tsc --strict
+    counter.ts(7,22): error TS1360: Type '"Undo"' does not
+    satisfy the expected type 'never'.
+
+examples:
+  - title: When a case holds data
+    blood: |-
+      @derive(Copy)
+      pub enum Shape {
+          Circle { r: f64 },
+          Rect { w: f64, h: f64 },
+      }
+
+      pub fn area(s: Shape) -> f64 {
+          match s {
+              .Circle { r } => 3.14 * r * r,
+              .Rect { w, h } => w * h,
+          }
+      }
+    typescript: |-
+      type Shape =
+          | { kind: "circle"; r: number }
+          | { kind: "rect"; w: number; h: number }
+
+      function area(s: Shape): number {
+          switch (s.kind) {
+              case "circle": return 3.14 * s.r * s.r
+              case "rect": return s.w * s.h
+          }
+      }
+    text: >-
+      The case name replaces the `kind` field of a discriminated union, and the
+      pattern gives you the fields. Suppose `Shape` gains a third case called
+      `Dot`:
+    cases:
+      - label: Leave it out
+        code: // no third arm
+        result: "Refused: non_exhaustive_match. The compiler names Dot."
+      - label: Name Dot
+        code: .Dot => 0.0,
+        result: Dot has no area. A fourth shape will need its own decision here.
+      - label: Use a wildcard
+        code: _ => 0.0,
+        result: Every other shape has no area. A future triangle would get 0 without a
+          warning.
+  - title: Send the message from a button
+    blood: v.button("add", "Add one", .Add)
+    typescript: <button onClick={() => dispatch("Add")}>Add one</button>
+    text: >-
+      This line comes from the video’s native window. The arguments are the
+      button’s ID, its text and the message to send. If you know React’s
+      `useReducer`, the loop is familiar: a click sends a message, a function
+      updates the state and the window draws again.
+
+realProgram:
+  blood: >-
+    @derive(Copy, Eq)
+
+    pub enum Ending { Passed, Failed, TimedOut, Cancelled }
+
+
+    pub fn ending_name(e: Ending) -> str {
+        match e { .Passed => "passed", .Failed => "failed", .TimedOut => "timed out", .Cancelled => "cancelled" }
+    }
+  typescript: >-
+    export type Ending = "Passed" | "Failed" | "TimedOut" | "Cancelled"
+
+
+    export function endingName(e: Ending): string {
+        const names: Record<Ending, string> = {
+            Passed: "passed", Failed: "failed", TimedOut: "timed out", Cancelled: "cancelled",
+        }
+        return names[e]
+    }
+  text: >-
+    A CI job can end in four ways, and this function names them for a report. If
+    the author adds a fifth ending, the compiler refuses this `match` until it
+    has a name for it. In TypeScript, a `Record<Ending, string>` makes the same
+    check. The arms here sit on one line, separated by commas.
+  sources:
+    - href: https://github.com/theoklitosBam7/dromograph/blob/8a849e36edf06e493702f46fbec25463cd7678c9/src/insight.blood#L4-L5
+      label: src/insight.blood, lines 4 to 5
+    - href: https://github.com/theoklitosBam7/dromograph/blob/8a849e36edf06e493702f46fbec25463cd7678c9/src/insight.blood#L172-L174
+      label: src/insight.blood, lines 172 to 174
+
+question:
+  question: Starting at 0, what do Add, Add, Reset, Add produce?
+  options:
+    - "1"
+    - "2"
+    - "3"
+  answer: 0
+  explain: The count goes from 0 to 1, 2, 0, then 1.
+
+video:
+  href: https://x.com/giuseppegurgone/status/2136445325997220075?t=569
+  time: 9:29

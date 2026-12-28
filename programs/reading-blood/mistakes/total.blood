@@ -1,0 +1,3 @@
+pub fn prices() -> Vec<u64> {
+    [4, -3]
+}

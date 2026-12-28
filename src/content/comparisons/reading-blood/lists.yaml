@@ -1,0 +1,174 @@
+blood: guide/total
+typescript: total
+
+notes:
+  - title: Read the angle brackets
+    text: >-
+      `Vec<u64>` is a growable list of unsigned integers, like `number[]`. The
+      type inside the brackets describes one element. The result is a single
+      integer.
+    typescriptLines: [1]
+  - title: Start at zero
+    text: >-
+      `let` creates a local variable, and you can change it later. A `const` can
+      only stand at the top level of a file. The annotation says which kind of
+      number 0 is. TypeScript’s `number` cannot hold every `u64` exactly.
+    typescriptLines: [2]
+  - title: One item at a time
+    text: >-
+      `for price in prices` reads each value in order. With `[4, 3]`, the first
+      price is 4 and the second is 3. TypeScript spells this `for … of`.
+    typescriptLines: [3]
+  - title: Update the sum
+    text: >-
+      After the first pass, `sum` is 4. After the second, it is 7. The list
+      stays the same.
+    typescriptLines: [4]
+  - title: End one pass
+    text: >-
+      This brace closes the loop. If the list is empty, the body never runs.
+    typescriptLines: [5]
+  - title: Return the total
+    text: >-
+      This line sits outside the loop. Blood returns the sum once, after the
+      last price.
+    typescriptLines: [6]
+  - title: Back to the caller
+    text: >-
+      A parameter without a marker is a read borrow. This function could not
+      have changed the list, and the caller can still use it.
+    typescriptLines: [7]
+
+mistake:
+  program: total
+  title: Put a negative price in the list
+  caught: blood
+  why: >-
+    The `u` in `u64` means unsigned. If a refund is a real case, choose `i64`
+    and the type will say so. TypeScript has one `number` for prices, refunds
+    and fractions.
+  typescriptOutput: |-
+    $ tsc --strict
+    (no errors)
+    $ node total.ts
+    [ 4, -3 ]
+
+examples:
+  - title: Where does const go?
+    blood: |-
+      pub const LIMIT: u64 = 25
+
+      pub fn next() -> u64 {
+          let n = LIMIT
+          n += 1
+          n
+      }
+    typescript: |-
+      export const LIMIT = 25
+
+      export function next(): number {
+          let n = LIMIT
+          n += 1
+          return n
+      }
+    text: >-
+      In TypeScript you choose `const` or `let` by whether the name gets a new
+      value. In Blood the place decides: `const` at the top level of a file,
+      `let` inside a function. A Blood `const` never changes and needs a type. A
+      `let` can always change, so most of your local `const` lines become `let`,
+      and the compiler does not stop a later assignment.
+    cases:
+      - label: const in a function
+        code: |-
+          pub fn next() -> u64 {
+              const n: u64 = 25
+              n
+          }
+        result: "Refused: syntax_error. The compiler says “inside a function a constant
+          is a `let`”."
+      - label: let at the top
+        code: "let LIMIT: u64 = 25"
+        result: "Refused: syntax_error. The compiler says “a top-level value is a
+          `const`”."
+      - label: Change a const
+        code: LIMIT = 30
+        result: "Refused: invalid_place. TypeScript refuses this too."
+      - label: In Dromograph
+        code: >-
+          // GitHub creates a job when the jobs it needs have ended, so a larger
+          difference
+
+          // means that the dependencies are wrong.
+
+          priv const TOLERANCE: i64 = 5
+        result: From src/actions.blood, lines 40 to 42. The name and the comment explain
+          the 5, which two functions use. priv keeps it inside Dromograph.
+  - title: Keep some items, change the others
+    blood: |-
+      let xs: Vec<u64> = [1, 2, 3]
+      let big = xs.filter { x => x > 2 }
+      let doubled = xs.map { x => x * 2 }
+      let both = [x * 2 for x in xs if x > 1]
+    typescript: |-
+      const xs = [1, 2, 3]
+      const big = xs.filter(x => x > 2)
+      const doubled = xs.map(x => x * 2)
+      const both = xs.filter(x => x > 1).map(x => x * 2)
+    text: >-
+      A callback goes in braces after the call. `big` is `[3]` and `doubled` is
+      `[2, 4, 6]`. The last line is a comprehension, which filters and maps in
+      one pass. Read it as “x times 2, for each x in xs, if x is above 1.” It
+      gives `[4, 6]`.
+  - title: When a sum does not fit
+    blood: |-
+      pub fn add(a: u8, b: u8) -> u8 { a + b }
+
+      add(250, 10)                         // stops the program
+      std.u8.checked_add(250, 10) ?? 255   // 255
+    typescript: |-
+      const bytes = new Uint8Array([250])
+      bytes[0] += 10
+      bytes[0]   // 4
+    text: >-
+      A `u8` stops at 255. Blood checks arithmetic in release builds too, and
+      stops the program with an `integer_overflow` trap. `??` cannot catch a
+      trap. Use `checked_add` when overflow is a case you expect: it fails in a
+      way `??` can handle. A JavaScript typed array wraps around to 4 and
+      continues.
+
+realProgram:
+  blood: |-
+    priv fn failed_of(j: Job) -> str {
+        let failed: u64 = 0
+        for past in j.history { if !past.passed { failed += 1 } }
+        "$failed of ${j.history.len()}"
+    }
+  typescript: |-
+    function failedOf(j: Job): string {
+        let failed = 0
+        for (const past of j.history) { if (!past.passed) failed += 1 }
+        return `${failed} of ${j.history.length}`
+    }
+  text: >-
+    This counts the failed attempts of a job, for a table cell such as “3 of
+    60.” It is the loop from this lesson with a condition inside.
+    `j.history.len()` needs braces in the string because it is more than a
+    variable name.
+  sources:
+    - href: https://github.com/theoklitosBam7/dromograph/blob/8a849e36edf06e493702f46fbec25463cd7678c9/src/periods.blood#L55-L59
+      label: src/periods.blood, lines 55 to 59
+
+question:
+  question: What does total([]) return?
+  options:
+    - "0"
+    - An error
+    - An empty list
+  answer: 0
+  explain: The loop skips its body. The initial sum is still zero.
+
+related: filters
+
+video:
+  href: https://x.com/giuseppegurgone/status/2136445325997220075?t=75
+  time: 1:15

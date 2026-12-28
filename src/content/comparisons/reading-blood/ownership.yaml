@@ -1,0 +1,165 @@
+blood: guide/buy
+typescript: buy
+
+notes:
+  - title: Borrow to change
+    text: >-
+      `mut` lets `add_gift` change the cart while the caller stays the owner. No
+      other code can use the cart until the function returns. A TypeScript
+      function can change any array it receives and says nothing about it.
+    typescriptLines: [3]
+  - title: Add a free item
+    text: >-
+      The gift costs zero. A dot call such as `cart.push(0)` borrows the cart
+      for you, so it needs no `mut` marker.
+    typescriptLines: [4]
+  - title: Return control
+    text: >-
+      The borrow ends here. The caller can use the changed list again.
+    typescriptLines: [5]
+  - title: Take ownership
+    text: >-
+      `move` makes `checkout` the new owner of the list. TypeScript has no way
+      to write this. Both sides keep a reference to the same array.
+    typescriptLines: [7]
+  - title: Borrow to read
+    text: >-
+      `total` from lesson 3 reads the prices. Its parameter has no marker, so it
+      borrows the cart and `checkout` still owns it.
+    typescriptLines: [8]
+  - title: Release the list
+    text: >-
+      `checkout` owns the list and has finished with it, so Blood frees the
+      memory. In JavaScript, a garbage collector finds it later.
+    typescriptLines: [9]
+  - title: Follow the caller
+    text: >-
+      Start here to trace the calls in order.
+    typescriptLines: [11]
+  - title: Create the cart
+    text: >-
+      The local variable owns a list with two prices.
+    typescriptLines: [12]
+  - title: Lend it
+    text: >-
+      The call repeats `mut`, so you can see that the cart may change.
+      Afterwards it holds `[4, 3, 0]` and `buy` still owns it.
+    typescriptLines: [13]
+  - title: Give it away
+    text: >-
+      The cart now belongs to `checkout`, and `buy` receives 7. Reading
+      `cart.len()` after this line is a compile error. Read it earlier if you
+      need the count.
+    typescriptLines: [14]
+  - title: Return the price
+    text: >-
+      The number can leave `buy` even though the cart has a new owner.
+    typescriptLines: [15]
+
+mistake:
+  program: buy
+  title: Use the cart after giving it away
+  caught: blood
+  why: >-
+    In the TypeScript version, `checkout` empties the array it received, so the
+    caller counts zero items and gets 2 instead of 4. Blood points at the late
+    read and at the line where the cart left.
+  typescriptOutput: |-
+    $ tsc --strict
+    (no errors)
+    $ node buy.ts
+    2
+
+examples:
+  - title: Which cart does checkout receive?
+    blood: |-
+      let paid = checkout(move cart)
+      let count = cart.len()
+    typescript: |-
+      const paid = checkout(cart)
+      const count = cart.length   // whatever checkout left
+    text: >-
+      This version does not compile. Each repair works with a cart that holds
+      `[4, 3]`:
+    cases:
+      - label: Read first
+        code: |-
+          let count = cart.len()
+          let paid = checkout(move cart)
+        result: count is 2 and paid is 7. Nothing is copied.
+      - label: Clone first
+        code: |-
+          let paid = checkout(move cart.clone())
+          let count = cart.len()
+        result: paid is 7 and count is 2. checkout takes the copy, which uses extra
+          memory.
+  - title: Does assignment move the list?
+    blood: |-
+      let cart: Vec<u64> = [4, 3]
+      let other = cart
+    typescript: |-
+      const cart = [4, 3]
+      const other = cart   // two names, one array
+    text: >-
+      It depends on what happens next. The compiler looks at how you use the
+      second name:
+    cases:
+      - label: Read both
+        code: |-
+          let other = cart
+          assert other.len() == 2
+          assert cart.len() == 2
+        result: Both reads work, because nobody changes the list.
+      - label: Change one
+        code: |-
+          let other = cart
+          other.push(0)
+          cart.len()
+        result: "Refused: use_after_move. A change needs an owner, so the assignment
+          moved the list."
+      - label: Keep both
+        code: |-
+          let other = cart.clone()
+          other.push(0)
+          assert cart.len() == 2
+        result: The copy grows to three items. The original still has two.
+
+realProgram:
+  blood: >-
+    pub fn Viewer.open(move runs: Vec<Trace>, files: Vec<str>) -> Viewer needs {
+    std.tasks.Tasks } {
+        let readings: Vec<Reading> = []
+        for t in move runs { readings.push(read(files[readings.len()], move t, .None, [])) }
+        let s = Viewer { readings: move readings }
+        s.cursor = last_event(s)
+        move s
+    }
+  typescript: |-
+    export function openViewer(runs: Trace[], files: string[]): Viewer {
+        const readings = runs.map((t, i) => read(files[i], t, undefined, []))
+        const s = newViewer(readings)
+        s.cursor = lastEvent(s)
+        return s
+    }
+  text: >-
+    The viewer keeps the runs, so it takes them with `move`. It only reads the
+    file names, so it borrows them. `for t in move runs` then hands each run on
+    to `read`, and no trace is copied on the way. In TypeScript both parameters
+    look the same, and nothing says that the caller should stop using `runs`.
+  sources:
+    - href: https://github.com/theoklitosBam7/dromograph/blob/8a849e36edf06e493702f46fbec25463cd7678c9/src/viewer.blood#L45-L51
+      label: src/viewer.blood, lines 45 to 51
+
+question:
+  question: When can buy still read cart.len()?
+  options:
+    - Only before add_gift
+    - After checkout returns
+    - After add_gift, before checkout
+  answer: 2
+  explain: The mutable borrow ends when add_gift returns. The move to checkout
+    ends the caller’s access.
+
+video:
+  href: https://x.com/giuseppegurgone/status/2136445325997220075?t=436
+  time: 7:16

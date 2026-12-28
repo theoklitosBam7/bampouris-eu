@@ -1,0 +1,7 @@
+@derive(std.Json)
+pub struct Observation { pub name: str }
+
+pub fn label(text: str) -> str fails { std.json.Bad } {
+    let seen = std.json.decode<Observation>(text)?
+    seen.nmae
+}

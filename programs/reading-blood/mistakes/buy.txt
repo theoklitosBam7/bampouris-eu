@@ -1,0 +1,10 @@
+$ blood check
+[access] rejected use_after_move: use of moved value `cart` (moved at expr 6) — `.clone()` `cart` before moving it (mistake:buy) at mistake.blood:6:12 (expr 9)
+ --> mistake.blood:6:12
+  |
+6 |     paid + cart.len()
+ at mistake.blood:5:30 (expr 6): `cart` moved here
+ --> mistake.blood:5:30
+  |
+5 |     let paid = checkout(move cart)
+error: 1 definition(s) refused

@@ -1,0 +1,103 @@
+---
+import Snippet from "@/components/lessons/Snippet.astro";
+
+type Program = {
+  code: string;
+  output?: string;
+};
+
+type Props = {
+  blood: Program;
+  typescript?: Program;
+};
+
+const { blood, typescript } = Astro.props;
+const programs = [
+  { ...blood, language: "blood" as const, name: "Blood" },
+  ...(typescript
+    ? [{ ...typescript, language: "typescript" as const, name: "TypeScript" }]
+    : []),
+];
+---
+
+<div class="pair">
+  {programs.map(({ code, language, name, output }) => <div
+    class={`program ${language}`}
+  >
+    <strong>{name}</strong>
+    <Snippet code={code} language={language} />
+    {output && <pre
+      aria-label={`What the ${name} tools print`}
+      class="output"
+      data-output
+      hidden
+      tabindex="0"
+    >{output}</pre>}
+  </div>)}
+</div>
+
+<style>
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+    gap: var(--space-4);
+    margin: var(--space-4) 0;
+  }
+
+  .program {
+    min-width: 0;
+    padding: var(--space-4) var(--space-5);
+    border-left: 4px solid var(--tone);
+    background: var(--color-bg-secondary);
+  }
+
+  .program.blood {
+    --tone: var(--color-blood);
+  }
+
+  .program.typescript {
+    --tone: var(--color-typescript);
+  }
+
+  .program > strong {
+    display: block;
+    margin-bottom: var(--space-2);
+    color: var(--tone);
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: 700;
+  }
+
+  .program.program .output {
+    max-height: 18rem;
+    margin: var(--space-4) 0 0;
+    padding: var(--space-3) 0 0;
+    overflow: auto;
+    border: 0;
+    border-top: 1px solid var(--color-border);
+    border-radius: 0;
+    background: none;
+    color: var(--color-text-secondary);
+    font-size: 0.8125rem;
+    font-variant-ligatures: none;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  @media (scripting: none) {
+    .output[hidden] {
+      display: block;
+    }
+  }
+
+  @media print {
+    .output[hidden] {
+      display: block;
+    }
+
+    .program {
+      break-inside: avoid;
+    }
+  }
+</style>

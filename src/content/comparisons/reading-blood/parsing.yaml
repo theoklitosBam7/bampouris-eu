@@ -1,0 +1,121 @@
+blood: report/since_day
+typescript: since_day
+
+notes:
+  - title: Start with the helper
+    text: >-
+      `priv` keeps this function inside its package and namespace, like a
+      TypeScript function without `export`. It looks for a prefix at the start
+      of a string.
+    typescriptLines: [1]
+  - title: Check the prefix
+    text: >-
+      `!` reverses the test. If the prefix is missing, return `.None`.
+    typescriptLines: [2]
+  - title: Copy the rest
+    text: >-
+      `text[n..]` is the text from byte n to the end. It is a view into the
+      original, so `.clone()` makes a string the caller can keep. Positions
+      count bytes in Blood and UTF-16 units in JavaScript.
+    typescriptLines: [3]
+  - title: An empty value
+    text: >-
+      For `since=`, the prefix matches and the helper returns `.Some("")`. The
+      caller still has to check that string.
+    typescriptLines: [4]
+  - title: Two kinds of result
+    text: >-
+      A successful call returns a day or no day. The separate `fails` clause
+      covers text that is not a date.
+    typescriptLines: [6]
+  - title: Unpack the option
+    text: >-
+      If the helper returns `.Some`, its contents become `day`. Otherwise the
+      function leaves with `.None`.
+    typescriptLines: [7, 8]
+  - title: Check the date
+    text: >-
+      `parse_date` accepts only real dates in the form `YYYY-MM-DD`. `let _ =`
+      ignores the parsed date and `?` passes on a failure. JavaScript’s `Date`
+      turns February 30 into March 2, so the TypeScript version converts the
+      date back and compares.
+    typescriptLines: [9, 10, 11, 12]
+  - title: Keep the original text
+    text: >-
+      The next lesson needs the day as text. For `since=2026-12-22`, this
+      returns `.Some("2026-12-22")`.
+    typescriptLines: [13]
+  - title: Follow the exits
+    text: >-
+      Find the line that leaves when the argument is something else. Then find
+      the one that rejects an invalid date.
+    typescriptLines: [14]
+
+mistake:
+  program: since_day
+  title: Forget that the date can be missing
+  caught: both
+  why: >-
+    With `--strict`, the two compilers find the same mistake. Without it,
+    TypeScript lets `undefined` through.
+  typescriptOutput: |-
+    $ tsc --strict
+    since_day.ts(9,22): error TS2345: Argument of type
+    'string | undefined' is not assignable to parameter of
+    type 'string'.
+
+examples:
+  - title: Try three arguments
+    blood: since_day("since=2026-12-22")?
+    typescript: sinceDay("since=2026-12-22")
+    text: >-
+      This function combines the option from lesson 4 with the typed error from
+      lesson 6. Predict which arguments reach the parser.
+    cases:
+      - label: Another argument
+        code: since_day("example")
+        result: The helper finds no prefix. The result is .None.
+      - label: Impossible day
+        code: since_day("since=2026-02-30")
+        result: February has no day 30. The call fails with std.Malformed.
+      - label: Valid day
+        code: since_day("since=2026-12-22")
+        result: The result is .Some("2026-12-22").
+
+realProgram:
+  blood: >-
+    pub fn since_day(word: str) -> Option<str> fails { Refusal } {
+        let .Some(day) = after(word, "since=") else { return .None }
+        let _ = std.time.parse_rfc3339("${day}T00:00:00Z") catch {
+            std.Malformed { .. } => fail Refusal { message: "\"${clean(day)}\" is not a day. Write it as since=2026-12-22." }
+        }
+        .Some(day)
+    }
+  typescript: >-
+    export function sinceDay(word: string): string | undefined {
+        const day = after(word, "since=")
+        if (day === undefined) return undefined
+        if (!isRealDate(day)) {
+            throw new Refusal(`"${clean(day)}" is not a day. Write it as since=2026-12-22.`)
+        }
+        return day
+    }
+  text: >-
+    This is the original of the function in this lesson. The lesson version uses
+    `parse_date`, which is shorter, and passes on `std.Malformed`. Dromograph
+    replaces that error with a message that shows how to write the day.
+  sources:
+    - href: https://github.com/theoklitosBam7/dromograph/blob/8a849e36edf06e493702f46fbec25463cd7678c9/src/periods.blood#L11-L17
+      label: src/periods.blood, lines 11 to 17
+
+question:
+  question: What happens when the whole argument is since=?
+  options:
+    - The function returns .None
+    - The parser reports std.Malformed
+    - The function returns .Some("")
+  answer: 1
+  explain: The prefix matches. The empty string reaches the date parser, which
+    requires a date.
+
+related: options

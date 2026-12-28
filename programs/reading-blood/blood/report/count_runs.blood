@@ -1,0 +1,13 @@
+pub struct Attempt {
+    pub run: u64,
+    pub day: str,
+}
+
+pub fn count_runs(attempts: Vec<Attempt>, day: str) -> u64 {
+    let runs: Set<u64> = Set.new()
+    let recent = attempts.filter { one => one.day >= day }
+    for one in recent {
+        let _ = runs.insert(one.run)
+    }
+    runs.len()
+}

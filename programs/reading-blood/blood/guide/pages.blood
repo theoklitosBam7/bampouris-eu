@@ -1,0 +1,9 @@
+pub fn page_count(rows: u64) -> u64 {
+    let full = rows / 25
+    if rows % 25 == 0 { full } else { full + 1 }
+}
+
+test "all rows fit" (seed: u64, mut random: std.Tape) {
+    let rows = random.pick(1000)
+    assert page_count(rows) * 25 >= rows
+}

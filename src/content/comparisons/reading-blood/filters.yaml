@@ -1,0 +1,153 @@
+blood: report/count_runs
+typescript: count_runs
+
+notes:
+  - title: One job attempt
+    text: >-
+      A workflow run can contain several jobs. Each record describes one job.
+    typescriptLines: [1]
+  - title: Identify the run
+    text: >-
+      Two jobs in the same run have the same ID. TypeScript uses `bigint` here
+      because `number` loses precision above 2⁵³.
+    typescriptLines: [2]
+  - title: Use a consistent date
+    text: >-
+      Each day has the form `YYYY-MM-DD`. Keep the leading zeros so that text
+      order matches date order.
+    typescriptLines: [3]
+  - title: Read a record
+    text: >-
+      For example, `Attempt { run: 8, day: "2026-12-22" }` records one job in
+      run 8.
+    typescriptLines: [4]
+  - title: Choose the cutoff
+    text: >-
+      The function borrows the list and the day, and returns a count.
+    typescriptLines: [6]
+  - title: Start an empty set
+    text: >-
+      A set stores each value once. The type on the left tells `Set.new()` what
+      it will hold.
+    typescriptLines: [7]
+  - title: Keep recent attempts
+    text: >-
+      The callback can read `day` from the surrounding function. `filter` copies
+      the matches into a new list, including their text. TypeScript’s new array
+      points to the same objects.
+    typescriptLines: [8]
+  - title: Visit each match
+    text: >-
+      The filtered list can still hold several attempts from one run.
+    typescriptLines: [9]
+  - title: Insert the ID
+    text: >-
+      `insert` returns true if the ID is new and false for a duplicate. `let _
+      =` shows that this code ignores the answer on purpose. TypeScript’s `add`
+      returns the set instead.
+    typescriptLines: [10]
+  - title: Finish the loop
+    text: >-
+      If no attempt passed the filter, the set is still empty.
+    typescriptLines: [11]
+  - title: Count the IDs
+    text: >-
+      For matching IDs 8, 8 and 9, the list has three attempts and the set has
+      two runs.
+    typescriptLines: [12]
+  - title: Return the count
+    text: >-
+      Blood frees the list and the set here.
+    typescriptLines: [13]
+
+mistake:
+  program: count_runs
+  title: Sort a list you only borrowed
+  caught: blood
+  why: >-
+    JavaScript’s `sort` rearranges the caller’s array, so `log[0]` is now a
+    different run. A Blood parameter without `mut` is read-only. In TypeScript
+    you can ask for the same protection with `readonly Attempt[]`.
+  typescriptOutput: |-
+    $ tsc --strict
+    (no errors)
+    $ node count_runs.ts
+    8
+
+examples:
+  - title: Move the cutoff day
+    blood: |-
+      // day          run
+      // 2026-12-21   7
+      // 2026-12-22   8
+      // 2026-12-22   8
+      // 2026-12-23   9
+      count_runs(attempts, day)
+    text: >-
+      Choose a day and compare the filtered list with the set.
+    cases:
+      - label: Dec 21
+        code: "[7, 8, 8, 9] → {7, 8, 9}"
+        result: Four attempts belong to three runs.
+      - label: Dec 22
+        code: "[8, 8, 9] → {8, 9}"
+        result: Both attempts on Dec 22 belong to run 8. Two runs remain.
+      - label: Dec 23
+        code: "[9] → {9}"
+        result: Only run 9 remains.
+      - label: Dec 24
+        code: "[] → {}"
+        result: Nothing matches. The count is zero.
+
+realProgram:
+  blood: >-
+    let runs: Set<u64> = Set.new()
+
+    let first = ""
+
+    let last = ""
+
+    for i in 0..found.used.len() {
+        let own = found.used[i].filter { one => in_period(one, day, since) }
+        for one in own {
+            let _ = runs.insert(one.run)
+            if first.is_empty() || one.day < first { first = one.day.clone() }
+            if one.day > last { last = one.day.clone() }
+        }
+        if !shared.contains(flow.tasks[i].id) { flow.tasks[i].history = own.map({ one => one.past }) }
+    }
+  typescript: |-
+    const runs = new Set<bigint>()
+    let first = ""
+    let last = ""
+    for (const [i, used] of found.used.entries()) {
+        const own = used.filter(one => inPeriod(one, day, since))
+        for (const one of own) {
+            runs.add(one.run)
+            if (first === "" || one.day < first) first = one.day
+            if (one.day > last) last = one.day
+        }
+        const task = flow.tasks[i]
+        if (!shared.includes(task.id)) task.history = own.map(one => one.past)
+    }
+  text: >-
+    This is where the lesson’s set comes from. One pass over the jobs counts the
+    runs and finds the first and last day. The days are cloned because the
+    records are only borrowed, and `first` and `last` need text of their own.
+    `shared` names the jobs that have attempts in one period only, so those jobs
+    keep their full history.
+  sources:
+    - href: https://github.com/theoklitosBam7/dromograph/blob/8a849e36edf06e493702f46fbec25463cd7678c9/src/periods.blood#L38-L49
+      label: src/periods.blood, lines 38 to 49
+
+question:
+  question: The matching attempts have run IDs 7, 7, 8 and 7. What does runs.len()
+    return?
+  options:
+    - "1"
+    - "2"
+    - "4"
+  answer: 1
+  explain: Only the first 7 and the first 8 add an ID to the set.
+
+related: lists

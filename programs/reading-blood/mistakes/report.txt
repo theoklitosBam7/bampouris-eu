@@ -1,0 +1,2 @@
+$ blood run
+blood trap: bounds_check in mistake:main at mistake.blood:2: index 0 out of bounds for len 0

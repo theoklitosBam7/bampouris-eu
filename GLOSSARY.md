@@ -50,6 +50,14 @@ _Avoid_: Course shell
 The ordered progression of **Lesson entries** within a **Course**.
 _Avoid_: Curriculum (when referring only to the ordered lesson list)
 
+**Course section**:
+A named group of neighboring **Lesson entries** in a **Course sequence**, such as "Values and types".
+_Avoid_: Module, chapter
+
+**Course map**:
+The numbered links on a **Lesson** page that show the whole **Course sequence**, the current **Lesson**, and the lessons that the learner completed.
+_Avoid_: Sidebar, progress bar
+
 **Lesson entry**:
 An item in a **Course sequence** that identifies and summarises one **Lesson**, whether it is a **Planned lesson** or a **Published lesson**.
 _Avoid_: Lesson (when referring only to a roadmap item), lesson card
@@ -92,6 +100,14 @@ _Avoid_: Topic, subject
 A subject label used to classify or discover learning content. It does not state what the learner will be able to do.
 _Avoid_: Learning objective, learning outcome
 
+**Code comparison**:
+Two programs that do the same job in Blood and TypeScript, shown together, with a note for each line of Blood.
+_Avoid_: Diff, translation
+
+**Comparison lesson**:
+A **Lesson** built around one **Code comparison**.
+_Avoid_: Interactive lesson
+
 **Quiz**:
 A short knowledge check that gives immediate correctness feedback, an explanation, and an opportunity to retry.
 _Avoid_: Assessment (when referring to a short lesson knowledge check)
@@ -115,12 +131,16 @@ _Avoid_: Offline demo
 ### References and origin
 
 **Course reference**:
-A learner-facing reference attached to a **Course**: a **Course glossary** or **Further reading**.
+A learner-facing reference attached to a **Course**: a **Course glossary**, a **Phrasebook**, or **Further reading**.
 _Avoid_: Source, bibliography
 
 **Course glossary**:
 A **Course reference** that defines the important terms for a **Course** or **Lesson**.
 _Avoid_: Glossary (without a qualifier), reference page
+
+**Phrasebook**:
+A searchable **Course reference** that pairs what the learner knows in one language with its counterpart in another.
+_Avoid_: Cheat sheet, glossary
 
 **Further reading**:
 A **Course reference** that lists **Learning resources** chosen for further study. It is not a record of where the course or lesson originated.

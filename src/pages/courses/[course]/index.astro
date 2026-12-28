@@ -1,23 +1,34 @@
 ---
-import { type CollectionEntry, getCollection, render } from "astro:content";
+import {
+  type CollectionEntry,
+  getCollection,
+  getEntry,
+  render,
+} from "astro:content";
 
 import BaseHead from "@/components/BaseHead.astro";
 import Footer from "@/components/Footer.astro";
 import FormattedDate from "@/components/FormattedDate.astro";
 import Header from "@/components/Header.astro";
+import CodeComparison from "@/components/lessons/CodeComparison.astro";
 import ContentLicense from "@/components/lessons/ContentLicense.astro";
 import SourceList from "@/components/lessons/SourceList.astro";
 import Button from "@/components/ui/Button.astro";
 import Card from "@/components/ui/Card.astro";
 import Tag from "@/components/ui/Tag.astro";
+import { loadComparison } from "@/utils/comparisons";
 import {
   formatDuration,
-  getCourseDurationMinutes,
+  getCourseDurationLabel,
+  getLessonDurationLabel,
+} from "@/utils/lesson-duration";
+import {
   getCourseProgress,
   getCourseReferenceCapabilities,
   getCourseReferencePath,
   getCourseSequence,
   getLessonPath,
+  groupBySection,
   validateLessonCatalog,
 } from "@/utils/lessons";
 
@@ -52,6 +63,9 @@ const referenceCapabilities = getCourseReferenceCapabilities(
 );
 const sequence = getCourseSequence(course, lessons);
 const progress = getCourseProgress(course);
+const featuredComparison =
+  data.featuredComparison &&
+  loadComparison(await getEntry(data.featuredComparison));
 ---
 
 <!doctype html>
@@ -106,6 +120,19 @@ const progress = getCourseProgress(course);
         </div>
       </header>
 
+      {featuredComparison && <section
+        aria-labelledby="try-title"
+        class="try-section"
+      >
+        <div class="container-wide">
+          <div class="section-heading">
+            <h2 id="try-title">Try a few lines</h2>
+            <p>Select a line of code to see what it means.</p>
+          </div>
+          <CodeComparison comparison={featuredComparison} />
+        </div>
+      </section>}
+
       <section aria-labelledby="overview-title" class="course-overview">
         <div class="container-wide">
           <div class="section-heading">
@@ -136,7 +163,7 @@ const progress = getCourseProgress(course);
                 <div>
                   <dt>Duration</dt>
                   <dd>
-                    {formatDuration(getCourseDurationMinutes(course, lessons))}
+                    {getCourseDurationLabel(course, lessons)}
                   </dd>
                 </div>
               </dl>
@@ -188,100 +215,112 @@ const progress = getCourseProgress(course);
               <h2 id="sequence-title">Lesson sequence</h2>
             </div>
             <p>
-              Take the lessons in order. Published lessons link to their pages;
-              planned lessons are listed below.
+              {progress.isComplete
+                ? "Take the lessons in order, or open the one you need."
+                : "Take the lessons in order. Published lessons link to their pages; planned lessons are listed below."}
             </p>
           </div>
 
-          <ol class="lesson-list">
-            {sequence.map((lessonEntry) => {
-              const publishedLesson = lessonEntry.lesson;
+          {groupBySection(sequence).map(({ entries, section }) => <div
+            class="lesson-group"
+          >
+            {section && <h3 class="lesson-group-title">{section}</h3>}
+            <ol class="lesson-list">
+              {entries.map((lessonEntry) => {
+                const publishedLesson = lessonEntry.lesson;
 
-              return <li
-                class={`lesson-card ${lessonEntry.status === "published" ? "is-published" : "is-planned"}`}
-                data-completion-course={publishedLesson ? data.slug : undefined}
-                data-completion-lesson={
-                  publishedLesson ? lessonEntry.slug : undefined
-                }
-              >
-                <div aria-hidden="true" class="lesson-number">
-                  {lessonEntry.lessonNumber}
-                </div>
-                <div class="lesson-content">
-                  <div class="lesson-heading">
-                    <h3>{lessonEntry.title}</h3>
-                    <Tag
-                      size="sm"
-                      variant={
-                        lessonEntry.status === "published"
-                          ? "accent"
-                          : "outline"
-                      }
-                    >
-                      {lessonEntry.status === "published"
-                        ? "Published"
-                        : "Planned"}
-                    </Tag>
+                return <li
+                  class={`lesson-card ${lessonEntry.status === "published" ? "is-published" : "is-planned"}`}
+                  data-completion-course={
+                    publishedLesson ? data.slug : undefined
+                  }
+                  data-completion-lesson={
+                    publishedLesson ? lessonEntry.slug : undefined
+                  }
+                >
+                  <div aria-hidden="true" class="lesson-number">
+                    {lessonEntry.lessonNumber}
                   </div>
-                  <p>{lessonEntry.description}</p>
-                  <div class="lesson-details">
-                    <span>{formatDuration(lessonEntry.durationMinutes)}</span>
-                    <span>{lessonEntry.difficulty}</span>
-                    {lessonEntry.topics.map((topic) => <span>{topic}</span>)}
-                  </div>
-                  {publishedLesson ? (
-                    <div class="lesson-actions">
-                      <a
-                        class="lesson-link"
-                        href={getLessonPath(
-                          data.slug,
-                          publishedLesson.data.slug,
-                        )}
+                  <div class="lesson-content">
+                    <div class="lesson-heading">
+                      <h3>{lessonEntry.title}</h3>
+                      <Tag
+                        size="sm"
+                        variant={
+                          lessonEntry.status === "published"
+                            ? "accent"
+                            : "outline"
+                        }
                       >
-                        Open lesson
-                        <svg
-                          aria-hidden="true"
-                          fill="none"
-                          height="16"
-                          stroke="currentColor"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="2"
-                          viewBox="0 0 24 24"
-                          width="16"
-                        >
-                          <path d="M5 12h14" />
-                          <path d="m12 5 7 7-7 7" />
-                        </svg>
-                      </a>
-                      <span
-                        class="lesson-completed"
-                        data-lesson-completed
-                        hidden
-                      >
-                        <svg
-                          aria-hidden="true"
-                          fill="none"
-                          height="14"
-                          stroke="currentColor"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="2.5"
-                          viewBox="0 0 24 24"
-                          width="14"
-                        >
-                          <path d="M20 6 9 17l-5-5" />
-                        </svg>
-                        Completed in this browser
-                      </span>
+                        {lessonEntry.status === "published"
+                          ? "Published"
+                          : "Planned"}
+                      </Tag>
                     </div>
-                  ) : (
-                    <span class="lesson-unavailable">Not published</span>
-                  )}
-                </div>
-              </li>;
-            })}
-          </ol>
+                    <p>{lessonEntry.description}</p>
+                    <div class="lesson-details">
+                      <span>
+                        {lessonEntry.lesson
+                          ? getLessonDurationLabel(lessonEntry.lesson)
+                          : formatDuration(lessonEntry.durationMinutes)}
+                      </span>
+                      <span>{lessonEntry.difficulty}</span>
+                      {lessonEntry.topics.map((topic) => <span>{topic}</span>)}
+                    </div>
+                    {publishedLesson ? (
+                      <div class="lesson-actions">
+                        <a
+                          class="lesson-link"
+                          href={getLessonPath(
+                            data.slug,
+                            publishedLesson.data.slug,
+                          )}
+                        >
+                          Open lesson
+                          <svg
+                            aria-hidden="true"
+                            fill="none"
+                            height="16"
+                            stroke="currentColor"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            viewBox="0 0 24 24"
+                            width="16"
+                          >
+                            <path d="M5 12h14" />
+                            <path d="m12 5 7 7-7 7" />
+                          </svg>
+                        </a>
+                        <span
+                          class="lesson-completed"
+                          data-lesson-completed
+                          hidden
+                        >
+                          <svg
+                            aria-hidden="true"
+                            fill="none"
+                            height="14"
+                            stroke="currentColor"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2.5"
+                            viewBox="0 0 24 24"
+                            width="14"
+                          >
+                            <path d="M20 6 9 17l-5-5" />
+                          </svg>
+                          Completed in this browser
+                        </span>
+                      </div>
+                    ) : (
+                      <span class="lesson-unavailable">Not published</span>
+                    )}
+                  </div>
+                </li>;
+              })}
+            </ol>
+          </div>)}
         </div>
       </section>
 
@@ -298,6 +337,11 @@ const progress = getCourseProgress(course);
                 href={getCourseReferencePath(data.slug, "further-reading")}
               >
                 Further reading
+              </a>}
+              {referenceCapabilities.phrasebook && <a
+                href={getCourseReferencePath(data.slug, "phrasebook")}
+              >
+                Phrasebook
               </a>}
             </div>
             <h2 id="sources-title">Course citations</h2>
@@ -603,6 +647,19 @@ const progress = getCourseProgress(course);
       align-items: end;
       justify-content: space-between;
     }
+  }
+
+  .try-section {
+    padding: 0 0 var(--space-16);
+  }
+
+  .lesson-group + .lesson-group {
+    margin-top: var(--space-10);
+  }
+
+  .lesson-group-title {
+    margin-bottom: var(--space-4);
+    font-size: var(--text-2xl);
   }
 
   .lesson-list {

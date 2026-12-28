@@ -1,0 +1,167 @@
+---
+import { getCollection } from "astro:content";
+
+import Snippet from "@/components/lessons/Snippet.astro";
+import phrases from "@/data/reading-blood-phrasebook.json";
+import { getLessonPath, resolvePublishedLesson } from "@/utils/lessons";
+
+type Props = {
+  course: string;
+};
+
+const { course } = Astro.props;
+const lessons = await getCollection("lessons");
+
+phrases.forEach(({ lesson, typescript }) => {
+  resolvePublishedLesson(
+    { course, slug: lesson },
+    lessons,
+    `The phrase "${typescript}"`,
+  );
+});
+
+const groups = [...new Set(phrases.map(({ group }) => group))].map((name) => ({
+  name,
+  phrases: phrases.filter(({ group }) => group === name),
+}));
+---
+
+<div data-phrasebook>
+  <label class="search">
+    Search for a symbol or a word
+    <input
+      autocomplete="off"
+      data-phrase-search
+      placeholder="Try ?? or Promise"
+      spellcheck="false"
+      type="search"
+    />
+  </label>
+  <p aria-live="polite" class="count" data-phrase-count>
+    {phrases.length} phrases
+  </p>
+
+  {groups.map((group) => <section data-phrase-group>
+    <h2>{group.name}</h2>
+    {group.phrases.map((phrase) => <div
+      class="phrase"
+      data-phrase={`${phrase.typescript} ${phrase.blood} ${phrase.note}`.toLowerCase()}
+    >
+      <Snippet code={phrase.typescript} language="typescript" />
+      <Snippet code={phrase.blood} language="blood" />
+      <p>
+        {phrase.note}
+        <a href={getLessonPath(course, phrase.lesson)}>Open the lesson</a>
+      </p>
+    </div>)}
+  </section>)}
+</div>
+
+<script>
+  document
+    .querySelectorAll<HTMLElement>("[data-phrasebook]")
+    .forEach((root) => {
+      const search = root.querySelector<HTMLInputElement>(
+        "[data-phrase-search]",
+      );
+      const count = root.querySelector<HTMLElement>("[data-phrase-count]");
+      const groups = [
+        ...root.querySelectorAll<HTMLElement>("[data-phrase-group]"),
+      ];
+
+      if (!search || !count) {
+        return;
+      }
+
+      const applySearch = () => {
+        const words = search.value.trim().toLowerCase();
+        let matches = 0;
+
+        groups.forEach((group) => {
+          const phrases = [
+            ...group.querySelectorAll<HTMLElement>("[data-phrase]"),
+          ];
+
+          phrases.forEach((phrase) => {
+            phrase.hidden = !phrase.dataset.phrase?.includes(words);
+          });
+
+          const visible = phrases.filter((phrase) => !phrase.hidden).length;
+          group.hidden = visible === 0;
+          matches += visible;
+        });
+
+        count.textContent = matches
+          ? `${matches} ${matches === 1 ? "phrase" : "phrases"}`
+          : "Nothing matches. Try a shorter word, or a symbol such as ->.";
+      };
+
+      search.addEventListener("input", applySearch);
+      applySearch();
+    });
+</script>
+
+<style>
+  .search {
+    display: grid;
+    gap: var(--space-2);
+    color: var(--color-text-primary);
+    font-family: var(--font-display);
+    font-weight: 500;
+  }
+
+  .search input {
+    width: 100%;
+    min-height: 3rem;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--color-text-tertiary);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    font: 400 var(--text-base) var(--font-mono);
+  }
+
+  .count.count {
+    margin: var(--space-3) 0 0;
+    font-size: var(--text-base);
+  }
+
+  .phrase {
+    display: grid;
+    gap: var(--space-2) var(--space-6);
+    padding: var(--space-4) 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .phrase[hidden] {
+    display: none;
+  }
+
+  .phrase :global(.snippet) {
+    padding-left: var(--space-3);
+    border-left: 3px solid var(--tone);
+  }
+
+  .phrase.phrase p {
+    margin: 0;
+    font-size: var(--text-base);
+    line-height: 1.6;
+  }
+
+  @media (min-width: 768px) {
+    .phrase {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .phrase p {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (scripting: none) {
+    .search,
+    .count {
+      display: none;
+    }
+  }
+</style>

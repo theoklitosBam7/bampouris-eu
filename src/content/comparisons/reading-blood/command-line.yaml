@@ -1,0 +1,159 @@
+blood: report/report
+typescript: report
+
+notes:
+  - title: Separate the work from the output
+    text: >-
+      This function returns text and prints nothing. A test can check the whole
+      message, including the newline.
+    typescriptLines: [4]
+  - title: Call the parser
+    text: >-
+      `since_day` can return an option or fail. The `catch` block runs only if
+      it fails. Blood’s `catch` belongs to the expression, so `parsed` needs no
+      separate declaration.
+    typescriptLines: [5, 6]
+  - title: Handle an invalid date
+    text: >-
+      Name the error and leave with a message. `{ .. }` means “ignore its
+      fields.”
+    typescriptLines: [7]
+  - title: Continue after success
+    text: >-
+      `parsed` now holds an option. It can still be empty.
+    typescriptLines: [8]
+  - title: Handle a missing date
+    text: >-
+      If the argument has no `since=` prefix, show the expected format.
+      Otherwise, `day` holds the text.
+    typescriptLines: [9]
+  - title: Build a list
+    text: >-
+      The type says that each element is an `Attempt` from lesson 16.
+    typescriptLines: [10]
+  - title: Before the cutoff
+    text: >-
+      For a cutoff of Dec 22, the filter skips this record.
+    typescriptLines: [11]
+  - title: On the cutoff
+    text: >-
+      Run 8 passes the filter because `>=` includes the chosen day.
+    typescriptLines: [12]
+  - title: Another job in run 8
+    text: >-
+      This record passes too. The set keeps one copy of the run ID.
+    typescriptLines: [13]
+  - title: After the cutoff
+    text: >-
+      Run 9 adds a second ID.
+    typescriptLines: [14]
+  - title: Finish the list
+    text: >-
+      All four records go to the function, which selects the matching ones.
+    typescriptLines: [15]
+  - title: Format the result
+    text: >-
+      `${...}` holds any expression, including a call. This works the same way
+      in a TypeScript template string.
+    typescriptLines: [16]
+  - title: Return to the caller
+    text: >-
+      Check this result with `assert report("since=2026-12-22") == "Runs: 2\n"`.
+    typescriptLines: [17]
+  - title: Start here
+    text: >-
+      `Env` supplies the arguments and `Stdio` supplies the output. The
+      TypeScript `main` uses both without saying so.
+    typescriptLines: [19]
+  - title: Read the first argument
+    text: >-
+      Index 0 is the first argument. In Node it is index 2, after the paths of
+      Node and the script. `get_cloned` returns `.None` if there is no argument.
+    typescriptLines: [20]
+  - title: Print the message
+    text: >-
+      `report` runs first, then `write_out` prints its text. `?` passes on a
+      write error.
+    typescriptLines: [21]
+  - title: Check the whole program
+    text: >-
+      Try a valid day, a missing argument and an impossible date below.
+    typescriptLines: [22, 23]
+
+mistake:
+  program: report
+  title: Assume there is an argument
+  caught: neither
+  why: >-
+    Square brackets promise that the item exists. Blood stops at the line that
+    broke the promise. Node carries `undefined` along until something refuses
+    it. `get_cloned(0)` returns an option, so the compiler makes you decide.
+  typescriptOutput: |-
+    $ tsc --strict
+    (no errors)
+    $ node report.ts
+    TypeError [ERR_INVALID_ARG_TYPE]: The "chunk" argument
+    must be of type string […]. Received undefined
+
+examples:
+  - title: Run the program
+    blood: |-
+      blood new runs
+      cd runs
+      // Add the three files and change the entry, then:
+      blood run -- since=2026-12-22
+    typescript: |-
+      // Save the three files in one folder, then:
+      node report.ts since=2026-12-22
+    text: >-
+      The program is the code from lessons 15, 16 and 17. Replace the new
+      `main.blood` with the code from this lesson. Save the code from the other
+      two next to it, as `since_day.blood` and `count_runs.blood`. These files
+      have no `namespace` line, so change the entry in `package.blood` to
+      `"main"`. The `--` separates your argument from the options for `blood`.
+      In TypeScript, use the file names shown above the code and a current
+      version of Node.
+
+realProgram:
+  blood: >-
+    pub fn main() -> u8 {
+        provide { std.sys.Host, std.os.Libc, std.tasks.PoolTasks, std.os.ExitCleanup, terminal.HostSys, terminal.TermWakeCtlSys, ui.WindowHost } {
+            cli(std.os.args()) catch {
+                Refusal { message } => refuse(message)
+                std.json.Bad { .. } => refuse("Invalid JSON or missing fields")
+                std.sys.IoError { .. } => refuse("File or terminal I/O error")
+            }
+        }
+    }
+  typescript: >-
+    function main(): number {
+        try {
+            return cli(process.argv.slice(2))
+        } catch (problem) {
+            if (problem instanceof Refusal) return refuse(problem.message)
+            if (problem instanceof SyntaxError) return refuse("Invalid JSON or missing fields")
+            return refuse("File or terminal I/O error")
+        }
+    }
+
+    process.exitCode = main()
+  text: >-
+    The real `main` has the same shape as the one in this lesson. It provides
+    the machine, the threads and the window once, and everything below asks with
+    `needs`. Each kind of error becomes a message and an exit status. If a new
+    error type could reach this point, the program would not compile until
+    `main` handled it.
+  sources:
+    - href: https://github.com/theoklitosBam7/dromograph/blob/8a849e36edf06e493702f46fbec25463cd7678c9/src/main.blood#L295-L303
+      label: src/main.blood, lines 295 to 303
+
+question:
+  question: What does the program print for since=2026-12-23?
+  options:
+    - "Runs: 0"
+    - "Runs: 1"
+    - "Runs: 2"
+  answer: 1
+  explain: The filter includes Dec 23. Only run 9 remains.
+
+related: parsing

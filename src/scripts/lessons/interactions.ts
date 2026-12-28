@@ -1,4 +1,7 @@
-import { getLessonCompletionKey } from "@/scripts/lessons/completion";
+import {
+  getLessonCompletionKey,
+  showCompletedLessons,
+} from "@/scripts/lessons/completion";
 
 type QuizQuestion = {
   answer: number;
@@ -122,7 +125,10 @@ const renderQuiz = (root: HTMLElement, data: QuizData, quizId: string) => {
 
     const legend = document.createElement("legend");
     legend.className = "lesson-quiz-question-text";
-    legend.textContent = `${questionIndex + 1}. ${question.question}`;
+    legend.textContent =
+      data.questions.length > 1
+        ? `${questionIndex + 1}. ${question.question}`
+        : question.question;
     fieldset.append(legend);
 
     const feedback = document.createElement("p");
@@ -193,7 +199,14 @@ const renderQuiz = (root: HTMLElement, data: QuizData, quizId: string) => {
             : `Not quite. The correct answer is "${question.options[question.answer]}". ${question.explain}`;
 
           if (answeredQuestions.size === data.questions.length) {
-            score.hidden = false;
+            if (correctAnswers === data.questions.length) {
+              root.dispatchEvent(
+                new CustomEvent("lesson-quiz:passed", { bubbles: true }),
+              );
+            }
+
+            // With one question, the feedback already says the result.
+            score.hidden = data.questions.length === 1;
             score.textContent =
               `You scored ${correctAnswers} of ${data.questions.length}. ` +
               (correctAnswers === data.questions.length
@@ -292,8 +305,8 @@ const initializeCompletion = (page: HTMLElement) => {
         : "Not marked complete. Browser storage is unavailable, but this control still works for this visit.";
   };
 
-  button.addEventListener("click", () => {
-    isComplete = !isComplete;
+  const setComplete = (nextIsComplete: boolean) => {
+    isComplete = nextIsComplete;
 
     try {
       if (isComplete) {
@@ -307,7 +320,11 @@ const initializeCompletion = (page: HTMLElement) => {
     }
 
     update();
-  });
+    showCompletedLessons();
+  };
+
+  button.addEventListener("click", () => setComplete(!isComplete));
+  page.addEventListener("lesson-quiz:passed", () => setComplete(true));
 
   update();
 };

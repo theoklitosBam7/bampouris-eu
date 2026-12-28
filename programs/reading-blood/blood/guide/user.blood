@@ -1,0 +1,8 @@
+pub struct User {
+    pub name: str,
+    pub visits: u64 = 0,
+}
+
+pub fn visit(mut user: User) {
+    user.visits += 1
+}

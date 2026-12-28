@@ -22,3 +22,6 @@ export const PROJECTS = {
   pstackPortable: { name: "pstack-portable", repo: "pstack-portable" },
   verdictKit: { name: "Verdict Kit", repo: "tb-verdict-kit" },
 };
+
+// The Blood version that the course programs were checked with. See docs/lessons.md.
+export const BLOOD_VERSION = "0.0.25";

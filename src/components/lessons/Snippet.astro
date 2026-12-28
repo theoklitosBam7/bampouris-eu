@@ -1,0 +1,75 @@
+---
+import type { ComponentProps } from "astro/types";
+
+import { Code } from "astro:components";
+
+import bloodGrammar from "@/assets/grammars/blood/blood.tmLanguage.json";
+
+type CodeProps = ComponentProps<typeof Code>;
+
+type Props = {
+  code: string;
+  language: "blood" | "typescript";
+  transformers?: CodeProps["transformers"];
+};
+
+const { code, language, transformers } = Astro.props;
+const lang =
+  language === "blood"
+    ? ({ ...bloodGrammar, name: "blood" } as CodeProps["lang"])
+    : "ts";
+---
+
+<div class={`snippet ${language}`}>
+  <Code
+    code={code}
+    lang={lang}
+    theme="css-variables"
+    transformers={transformers}
+    wrap
+  />
+</div>
+
+<style>
+  .snippet {
+    --astro-code-background: transparent;
+    --astro-code-foreground: var(--color-text-primary);
+    --astro-code-token-comment: var(--color-text-secondary);
+    --astro-code-token-constant: var(--color-text-primary);
+    --astro-code-token-function: var(--color-text-primary);
+    --astro-code-token-keyword: var(--tone);
+    --astro-code-token-link: var(--color-text-primary);
+    --astro-code-token-parameter: var(--color-text-primary);
+    --astro-code-token-punctuation: var(--color-text-secondary);
+    --astro-code-token-string: var(--color-code-string);
+    --astro-code-token-string-expression: var(--color-code-string);
+    min-width: 0;
+  }
+
+  .snippet.blood {
+    --tone: var(--color-blood);
+    --wash: var(--color-blood-wash);
+  }
+
+  .snippet.typescript {
+    --tone: var(--color-typescript);
+    --wash: var(--color-typescript-wash);
+  }
+
+  /* The doubled class outranks the pre rules of the lesson layouts. */
+  .snippet.snippet > :global(pre) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font-size: var(--text-sm);
+    line-height: 1.65;
+    font-variant-ligatures: none;
+    overflow-wrap: anywhere;
+  }
+
+  .snippet :global(pre code) {
+    font-size: inherit;
+  }
+</style>

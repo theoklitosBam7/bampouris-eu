@@ -9,8 +9,10 @@ import Button from "@/components/ui/Button.astro";
 import Card from "@/components/ui/Card.astro";
 import Tag from "@/components/ui/Tag.astro";
 import {
-  formatDuration,
-  getCourseDurationMinutes,
+  getCourseDurationLabel,
+  getLessonDurationLabel,
+} from "@/utils/lesson-duration";
+import {
   getCoursePath,
   getCourseProgress,
   getLessonPath,
@@ -28,12 +30,11 @@ validateLessonCatalog({ courseReferences, courses, lessons });
 const sortedCourses = [...courses].sort((a, b) =>
   a.data.title.localeCompare(b.data.title),
 );
-const courseBySlug = new Map(
-  sortedCourses.map((course) => [course.data.slug, course]),
-);
 const publishedLessons = sortedCourses.flatMap((course) =>
   getPublishedLessonsForCourse(course, lessons),
 );
+// How many lessons of each course the page shows before a visitor sets a filter
+const LESSON_PREVIEW_COUNT = 3;
 const lessonTopics = [
   ...new Set(publishedLessons.flatMap((lesson) => lesson.data.topics)),
 ].sort();
@@ -43,7 +44,7 @@ const lessonTopics = [
 <html lang="en">
   <head>
     <BaseHead
-      description="Courses on TypeScript and frontend engineering for software engineers."
+      description="Courses for software engineers who read and write TypeScript, from dependency injection to a new compiled language."
       title="Learning library | Theoklitos Bampouris"
     />
   </head>
@@ -56,8 +57,9 @@ const lessonTopics = [
           <span class="lessons-label">Learning library</span>
           <h1 class="lessons-title">Courses for working engineers</h1>
           <p class="lessons-description">
-            Courses explain the concepts behind frontend tools with examples.
-            Take each course's lessons in order, one at a time.
+            Courses explain the ideas behind the code you read and write, with
+            examples you can try. Take each course's lessons in order, one at a
+            time.
           </p>
           <Button href="#courses" size="lg" variant="primary">
             Browse courses
@@ -112,9 +114,7 @@ const lessonTopics = [
                   <div>
                     <dt>Duration</dt>
                     <dd>
-                      {formatDuration(
-                        getCourseDurationMinutes(course, lessons),
-                      )}
+                      {getCourseDurationLabel(course, lessons)}
                     </dd>
                   </div>
                 </dl>
@@ -163,8 +163,8 @@ const lessonTopics = [
               <h2 id="published-lessons-title">Start with a focused lesson</h2>
             </div>
             <p>
-              Filter published lessons by difficulty or topic, then open a
-              stable lesson page directly.
+              Here are the first lessons of each course. Filter by difficulty or
+              topic to search all {publishedLessons.length}.
             </p>
           </div>
 
@@ -173,44 +173,50 @@ const lessonTopics = [
             topics={lessonTopics}
           />
 
-          <div class="published-lesson-grid" id="publishedLessonsIndex">
-            {publishedLessons.map((lesson) => {
-              const course = courseBySlug.get(lesson.data.course);
+          <div id="publishedLessonsIndex">
+            {sortedCourses.map((course) => {
+              const courseLessons = getPublishedLessonsForCourse(
+                course,
+                lessons,
+              );
 
-              return course ? (
-                <article
-                  data-difficulty={lesson.data.difficulty}
-                  data-lesson-item
-                  data-topics={lesson.data.topics.join(",")}
-                >
-                  <Card
-                    class="published-lesson-card"
-                    hover="lift"
-                    href={getLessonPath(course.data.slug, lesson.data.slug)}
-                    padding="lg"
-                  >
-                    <div class="published-lesson-kicker">
-                      <span>{course.data.title}</span>
-                    </div>
-                    <h3>{lesson.data.title}</h3>
-                    <p>{lesson.data.description}</p>
-                    <div class="published-lesson-meta">
-                      <span>Lesson {lesson.data.lessonNumber}</span>
-                      <span>{lesson.data.difficulty}</span>
-                      <span>
-                        {formatDuration(lesson.data.durationMinutes)}
-                      </span>
-                    </div>
-                    <div class="published-lesson-topics">
-                      {lesson.data.topics.map((topic) => <Tag
-                        size="sm"
-                        variant="outline"
+              return courseLessons.length > 0 ? (
+                <section class="lesson-group" data-lesson-group>
+                  <div class="lesson-group-heading">
+                    <h3>{course.data.title}</h3>
+                    <a href={`${getCoursePath(course.data.slug)}#sequence`}>
+                      See the full lesson sequence
+                    </a>
+                  </div>
+                  <div class="published-lesson-grid">
+                    {courseLessons.map((lesson, index) => <article
+                      data-difficulty={lesson.data.difficulty}
+                      data-lesson-item
+                      data-lesson-preview={
+                        index < LESSON_PREVIEW_COUNT ? "" : undefined
+                      }
+                      data-topics={lesson.data.topics.join(",")}
+                      hidden={index >= LESSON_PREVIEW_COUNT}
+                    >
+                      <Card
+                        class="published-lesson-card"
+                        hover="lift"
+                        href={getLessonPath(course.data.slug, lesson.data.slug)}
+                        padding="md"
                       >
-                        {topic}
-                      </Tag>)}
-                    </div>
-                  </Card>
-                </article>
+                        <h4>{lesson.data.title}</h4>
+                        <p>{lesson.data.description}</p>
+                        <div class="published-lesson-meta">
+                          <span>Lesson {lesson.data.lessonNumber}</span>
+                          <span>{lesson.data.difficulty}</span>
+                          <span>
+                            {getLessonDurationLabel(lesson)}
+                          </span>
+                        </div>
+                      </Card>
+                    </article>)}
+                  </div>
+                </section>
               ) : null;
             })}
           </div>
@@ -454,58 +460,70 @@ const lessonTopics = [
 
   @media (min-width: 768px) {
     .published-lesson-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 
-  .published-lesson-card {
+  .lesson-group + .lesson-group {
+    margin-top: var(--space-12);
+  }
+
+  .lesson-group-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-6);
+    margin-bottom: var(--space-4);
+  }
+
+  .lesson-group-heading h3 {
+    font-size: var(--text-xl);
+  }
+
+  .lesson-group-heading a {
+    font-family: var(--font-display);
+    font-size: var(--text-base);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .published-lesson-grid :global(.published-lesson-card) {
     height: 100%;
     border: 1px solid rgba(0, 0, 0, 0.05);
   }
 
-  :global(:where([data-theme="dark"])) .published-lesson-card {
+  :global(:where([data-theme="dark"]))
+    .published-lesson-grid
+    :global(.published-lesson-card) {
     border-color: rgba(255, 255, 255, 0.05);
   }
 
-  .published-lesson-kicker,
-  .published-lesson-meta,
-  .published-lesson-topics {
+  .published-lesson-meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
   }
 
-  .published-lesson-kicker {
-    justify-content: space-between;
-    gap: var(--space-3);
-    margin-bottom: var(--space-5);
-    color: var(--color-text-tertiary);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-  }
-
-  .published-lesson-card h3 {
+  .published-lesson-grid h4 {
     margin-bottom: var(--space-3);
     color: var(--color-text-primary);
     font-family: var(--font-display);
-    font-size: var(--text-2xl);
+    font-size: var(--text-xl);
     font-weight: 600;
     line-height: 1.3;
   }
 
-  .published-lesson-card p {
-    min-height: 3.4rem;
+  .published-lesson-grid p {
     margin: 0;
     color: var(--color-text-secondary);
-    line-height: 1.7;
+    font-size: var(--text-base);
+    line-height: 1.6;
   }
 
   .published-lesson-meta {
     gap: var(--space-2) var(--space-4);
-    margin: var(--space-6) 0;
-    padding: var(--space-4) 0;
-    border-top: 1px solid var(--color-bg-secondary);
-    border-bottom: 1px solid var(--color-bg-secondary);
+    margin-top: var(--space-4);
     color: var(--color-text-tertiary);
     font-family: var(--font-mono);
     font-size: var(--text-xs);
@@ -514,10 +532,6 @@ const lessonTopics = [
   .published-lesson-meta span:not(:last-child)::after {
     margin-left: var(--space-4);
     content: "·";
-  }
-
-  .published-lesson-topics {
-    gap: var(--space-2);
   }
 
   @media print {
@@ -533,10 +547,6 @@ const lessonTopics = [
 
     .published-lesson-grid {
       grid-template-columns: 1fr;
-    }
-
-    .published-lesson-card p {
-      min-height: 0;
     }
   }
 

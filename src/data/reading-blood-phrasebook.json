@@ -1,0 +1,310 @@
+[
+  {
+    "group": "Values",
+    "typescript": "const x = 5",
+    "blood": "let x: u64 = 5",
+    "note": "Inside a function. Every local can change.",
+    "lesson": "lists"
+  },
+  {
+    "group": "Values",
+    "typescript": "export const LIMIT = 25",
+    "blood": "pub const LIMIT: u64 = 25",
+    "note": "Only at the top level of a file. It needs a type and never changes.",
+    "lesson": "lists"
+  },
+  {
+    "group": "Values",
+    "typescript": "`Hi, ${user.name}`",
+    "blood": "\"Hi, ${user.name}\"",
+    "note": "Double quotes. A single variable can drop the braces: $name.",
+    "lesson": "functions"
+  },
+  {
+    "group": "Values",
+    "typescript": "a === b",
+    "blood": "a == b",
+    "note": "There is no loose comparison to avoid.",
+    "lesson": "functions"
+  },
+  {
+    "group": "Values",
+    "typescript": "ok ? a : b",
+    "blood": "if ok { a } else { b }",
+    "note": "if is an expression.",
+    "lesson": "functions"
+  },
+  {
+    "group": "Values",
+    "typescript": "number",
+    "blood": "u8, u64, i64, f64",
+    "note": "u is unsigned, i is signed, f has decimals. The digits are the size in bits.",
+    "lesson": "lists"
+  },
+  {
+    "group": "Values",
+    "typescript": "Number(x)",
+    "blood": "x.to_u64()",
+    "note": "Numbers never change type on their own when you add them.",
+    "lesson": "lists"
+  },
+  {
+    "group": "Values",
+    "typescript": "s.length",
+    "blood": "s.len()",
+    "note": "Counts bytes for text and items for lists.",
+    "lesson": "parsing"
+  },
+  {
+    "group": "Functions",
+    "typescript": "export function f(x: string): string",
+    "blood": "pub fn f(x: str) -> str",
+    "note": "Use priv for a function that stays in its package and namespace.",
+    "lesson": "functions"
+  },
+  {
+    "group": "Functions",
+    "typescript": "return value",
+    "blood": "value",
+    "note": "The last expression is the result. return leaves early.",
+    "lesson": "functions"
+  },
+  {
+    "group": "Functions",
+    "typescript": "x => x * 2",
+    "blood": "{ x => x * 2 }",
+    "note": "Goes after the call: xs.map { x => x * 2 }.",
+    "lesson": "lists"
+  },
+  {
+    "group": "Functions",
+    "typescript": "import { total } from \"./cart.ts\"",
+    "blood": "shop.cart.total(4, 3)",
+    "note": "No imports. Use the full name from the namespace line.",
+    "lesson": "functions"
+  },
+  {
+    "group": "Data",
+    "typescript": "type User = { name: string }",
+    "blood": "struct User { name: str }",
+    "note": "Matched by name. Shape is not enough.",
+    "lesson": "structs"
+  },
+  {
+    "group": "Data",
+    "typescript": "{ name: \"Ada\" }",
+    "blood": "User { name: \"Ada\" }",
+    "note": "Write the type name. Fields can have defaults.",
+    "lesson": "structs"
+  },
+  {
+    "group": "Data",
+    "typescript": "{ ...user, visits: 2 }",
+    "blood": "User { visits: 2, ..user }",
+    "note": "The source goes last, and its fields can move out.",
+    "lesson": "structs"
+  },
+  {
+    "group": "Data",
+    "typescript": "number[]",
+    "blood": "Vec<u64>",
+    "note": "xs[9] stops the program if there is no item 9. xs.get_cloned(9) gives an option.",
+    "lesson": "lists"
+  },
+  {
+    "group": "Data",
+    "typescript": "new Set<number>()",
+    "blood": "Set.new()",
+    "note": "insert returns false for a duplicate.",
+    "lesson": "filters"
+  },
+  {
+    "group": "Data",
+    "typescript": "\"Add\" | \"Reset\"",
+    "blood": "enum Msg { Add, Reset }",
+    "note": "Cases can hold data, like a discriminated union.",
+    "lesson": "enums"
+  },
+  {
+    "group": "Data",
+    "typescript": "structuredClone(x)",
+    "blood": "x.clone()",
+    "note": "You always see the copy in the code.",
+    "lesson": "ownership"
+  },
+  {
+    "group": "Data",
+    "typescript": "JSON.parse(text)",
+    "blood": "std.json.decode<T>(text)?",
+    "note": "Checks the text against T.",
+    "lesson": "json"
+  },
+  {
+    "group": "Control flow",
+    "typescript": "for (const x of xs)",
+    "blood": "for x in xs",
+    "note": "Add mut before xs to change items in place.",
+    "lesson": "lists"
+  },
+  {
+    "group": "Control flow",
+    "typescript": "for (let i = 0; i < n; i++)",
+    "blood": "for i in 0..n",
+    "note": "0..=n includes n.",
+    "lesson": "options"
+  },
+  {
+    "group": "Control flow",
+    "typescript": "switch (msg)",
+    "blood": "match msg { .Add => … }",
+    "note": "Must cover every case. _ => covers the rest.",
+    "lesson": "enums"
+  },
+  {
+    "group": "Control flow",
+    "typescript": "try { … } finally { … }",
+    "blood": "defer …",
+    "note": "Runs when the block ends. errdefer runs only after a failure.",
+    "lesson": "cleanup"
+  },
+  {
+    "group": "Absence and errors",
+    "typescript": "T | undefined",
+    "blood": "Option<T>",
+    "note": "Either .Some(value) or .None.",
+    "lesson": "options"
+  },
+  {
+    "group": "Absence and errors",
+    "typescript": "x ?? 99",
+    "blood": "x ?? 99",
+    "note": "Also catches a declared failure, but never a trap.",
+    "lesson": "options"
+  },
+  {
+    "group": "Absence and errors",
+    "typescript": "if (x !== undefined)",
+    "blood": "if x is .Some(v)",
+    "note": "v exists inside the block.",
+    "lesson": "options"
+  },
+  {
+    "group": "Absence and errors",
+    "typescript": "if (x === undefined) return",
+    "blood": "let .Some(v) = x else { return }",
+    "note": "v exists after the line.",
+    "lesson": "options"
+  },
+  {
+    "group": "Absence and errors",
+    "typescript": "throw new Overflow()",
+    "blood": "fail std.Overflow {}",
+    "note": "The signature must list the error after fails.",
+    "lesson": "errors"
+  },
+  {
+    "group": "Absence and errors",
+    "typescript": "f()   // may throw",
+    "blood": "f()?",
+    "note": "? marks each place where a failure can leave.",
+    "lesson": "errors"
+  },
+  {
+    "group": "Absence and errors",
+    "typescript": "try { f() } catch (e) { … }",
+    "blood": "f() catch { MyError { .. } => … }",
+    "note": "Covers each error by type.",
+    "lesson": "command-line"
+  },
+  {
+    "group": "Absence and errors",
+    "typescript": "(no equivalent)",
+    "blood": "trap",
+    "note": "The program stops, for example on overflow. Nothing can catch it.",
+    "lesson": "lists"
+  },
+  {
+    "group": "Memory and services",
+    "typescript": "f(cart)",
+    "blood": "f(cart)",
+    "note": "Blood: a borrow to read. The function cannot change it.",
+    "lesson": "ownership"
+  },
+  {
+    "group": "Memory and services",
+    "typescript": "f(cart)",
+    "blood": "f(mut cart)",
+    "note": "Blood: the function may change the cart. You still own it.",
+    "lesson": "ownership"
+  },
+  {
+    "group": "Memory and services",
+    "typescript": "f(cart)",
+    "blood": "f(move cart)",
+    "note": "Blood: the function owns the cart now.",
+    "lesson": "ownership"
+  },
+  {
+    "group": "Memory and services",
+    "typescript": "f(fs: Fs)",
+    "blood": "fn f() needs { std.sys.Fs }",
+    "note": "The compiler passes the service along.",
+    "lesson": "services"
+  },
+  {
+    "group": "Memory and services",
+    "typescript": "f(fakeFs)",
+    "blood": "provide { std.sys.MemFs } { f() }",
+    "note": "Applies to every call inside the block.",
+    "lesson": "services"
+  },
+  {
+    "group": "Memory and services",
+    "typescript": "(no equivalent)",
+    "blood": "u8 where self <= 12",
+    "note": "A rule that every value of the type must satisfy.",
+    "lesson": "refinements"
+  },
+  {
+    "group": "Tasks and tests",
+    "typescript": "Promise.all([a(), b()])",
+    "blood": "all { a()?, b()? }",
+    "note": "A failure cancels the rest.",
+    "lesson": "tasks"
+  },
+  {
+    "group": "Tasks and tests",
+    "typescript": "Promise.race([a(), b()])",
+    "blood": "race { a()?, b()? }",
+    "note": "Cancels the losers and waits for them.",
+    "lesson": "tasks"
+  },
+  {
+    "group": "Tasks and tests",
+    "typescript": "Promise.any([a(), b()])",
+    "blood": "race_ok { a()?, b()? }",
+    "note": "The first success wins.",
+    "lesson": "tasks"
+  },
+  {
+    "group": "Tasks and tests",
+    "typescript": "test(\"adds\", () => { … })",
+    "blood": "test \"adds\" { … }",
+    "note": "Built in. Run with blood test.",
+    "lesson": "complete-file"
+  },
+  {
+    "group": "Tasks and tests",
+    "typescript": "fc.property(fc.nat(9), n => …)",
+    "blood": "test \"…\" (seed: u64, mut t: std.Tape)",
+    "note": "Draw values from the tape: t.pick(10).",
+    "lesson": "generated-tests"
+  },
+  {
+    "group": "Tasks and tests",
+    "typescript": "console.log(x)",
+    "blood": "dbg(x)",
+    "note": "Prints the value and the line. Release builds leave it out.",
+    "lesson": "complete-file"
+  }
+]

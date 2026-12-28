@@ -1,0 +1,9 @@
+pub fn port(text: str) -> u64 fails { std.Overflow } {
+    let n = std.num.parse_u64(text) ?? 0
+    if n > 65535 { fail std.Overflow {} }
+    n
+}
+
+pub fn read_port(text: str) -> u64 {
+    port(text)?
+}

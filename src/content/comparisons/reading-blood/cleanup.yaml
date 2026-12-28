@@ -1,0 +1,113 @@
+blood: guide/disk
+typescript: disk
+
+notes:
+  - title: A path as input
+    text: >-
+      The string names a file. This small example only checks that the file
+      opens for reading.
+    typescriptLines: [3]
+  - title: Read both clauses
+    text: >-
+      `needs` names the service the caller supplies. `fails` names the error the
+      caller may receive. In TypeScript the import is the only hint that this
+      function touches the disk.
+    typescriptLines: [1]
+  - title: Open the file
+    text: >-
+      If `open` fails, `?` leaves before the next line. On success, `file` holds
+      a linear value. The program must use up a linear value exactly once, and
+      closing the file does that.
+    typescriptLines: [4]
+  - title: Schedule the close
+    text: >-
+      Read `defer` as “do this when the block ends.” The code that uses the file
+      goes after this line, with no extra nesting. `close_quiet` ignores a
+      failure to close.
+    typescriptLines: [5, 7, 8, 9]
+  - title: Leave the block
+    text: >-
+      Cleanup runs after a normal exit, an early return and a failure passed up
+      with `?`. A trap stops the program without running it.
+    typescriptLines: [10]
+
+mistake:
+  program: disk
+  title: Forget to close the file
+  caught: blood
+  why: >-
+    To TypeScript the open file is a number, and nobody has to close a number.
+    Repeat the leak often enough and the process runs out of file handles. In
+    Blood the handle is linear, so forgetting it is a compile error.
+  typescriptOutput: |-
+    $ tsc --strict
+    (no errors)
+
+examples:
+  - title: Follow the exits
+    blood: |-
+      let file = std.sys.Fs.open(path, .Read)?
+      defer std.sys.close_quiet(move file)
+    typescript: |-
+      // TypeScript 5.2 and later
+      using file = openFile(path)
+    text: >-
+      `using` is TypeScript’s closest match for `defer`. It closes an object at
+      the end of the block, if the object has a `Symbol.dispose` method. Nothing
+      reminds you to write `using`. Choose what happens in the Blood version:
+    cases:
+      - label: Open fails
+        code: open → error
+        result: There is no file to close, and cleanup was never scheduled.
+      - label: A later read fails
+        code: open → defer → error → close
+        result: The deferred close runs before the caller receives the error.
+      - label: Everything works
+        code: open → defer → close
+        result: The block ends and the deferred close uses up the handle.
+
+realProgram:
+  blood: >-
+    pub fn publish(path: str, text: str) -> bool needs { std.sys.Fs, std.os.Libc
+    } fails { std.sys.IoError } {
+        let .Some(guard) = std.sys.Fs.try_lock_path(path)? else { return false }
+        defer std.sys.Fs.Lock.release(move guard)
+        match try stage(path, std.bytes.of_str(text)) {
+            .Ok(_) => true
+            .Err(_) => false
+        }
+    }
+  typescript: |-
+    export function publish(path: string, text: string): boolean {
+        const guard = tryLockPath(path)
+        if (guard === undefined) return false
+        try {
+            stage(path, text)
+            return true
+        } catch {
+            return false
+        } finally {
+            guard.release()
+        }
+    }
+  text: >-
+    This saves a new file while other copies of Dromograph may be running.
+    `try_lock_path` gives no lock if another program holds it. `defer` releases
+    the lock on every way out, whether `stage` works or fails. The two `Ok` and
+    `Err` arms then turn the outcome into true or false.
+  sources:
+    - href: https://github.com/theoklitosBam7/dromograph/blob/8a849e36edf06e493702f46fbec25463cd7678c9/src/publish.blood#L16-L23
+      label: src/publish.blood, lines 16 to 23
+
+question:
+  question: If open fails, how many times does this block close the file?
+  options:
+    - Zero
+    - Once
+    - Twice
+  answer: 0
+  explain: There is no open file to close. The question mark exits before defer.
+
+video:
+  href: https://x.com/giuseppegurgone/status/2136445329327485311?t=865
+  time: 14:25

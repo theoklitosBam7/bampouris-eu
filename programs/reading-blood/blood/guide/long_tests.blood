@@ -1,0 +1,42 @@
+test "details from the extended tour" {
+    provide { std.sys.MemFs } {
+        std.sys.write_text("size.txt", "50\n")?
+        check_disk("size.txt")?
+        assert page_size() == 50
+    }
+    let moon = Observation { name: "Moon", crater: .None }
+    assert std.json.encode(moon) == "{\"target\":\"Moon\"}"
+    assert read_back(moon)?.name == "Moon"
+    let cart: Vec<u64> = [4, 3]
+    let other = cart
+    assert other.len() == 2
+    assert cart.len() == 2
+    assert page_count(535) == 22
+    assert page_count(1) == 1
+    assert page_count(0) == 0
+    assert page_count(25) == 1
+}
+test "race" {
+    provide { std.tasks.Tasks.Deterministic } {
+        let n = first()
+        assert n == 1 || n == 2
+    }
+}
+
+@derive(Copy)
+pub enum InputError { InvalidPort }
+pub fn read_port(s: str) -> u64 fails { InputError } {
+    port(s) catch { _ => fail .InvalidPort }
+}
+
+test "extended exercises" {
+    assert (read_port("80") ?? 0) == 80
+    assert (read_port("abc") ?? 0) == 0
+    let cart: Vec<u64> = [4, 3]
+    let other = cart.clone()
+    other.push(0)
+    assert cart.len() == 2
+    let moon = Observation { name: "Moon", crater: .Some("Tycho") }
+    assert std.json.encode(moon) == "{\"target\":\"Moon\",\"crater\":\"Tycho\"}"
+    assert (read_back(moon)?).crater.is_some()
+}

@@ -1,0 +1,4 @@
+pub fn page_size() -> u64 {
+    let text = std.sys.Fs.read_text("size.txt") ?? ""
+    std.num.parse_u64(text.trim()) ?? 25
+}

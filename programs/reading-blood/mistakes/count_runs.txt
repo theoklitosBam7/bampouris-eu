@@ -1,0 +1,6 @@
+$ blood check
+[check] rejected cannot_mutate_immutable_borrow: this argument is a read borrow, so it cannot be passed `mut`: declare that parameter `mut p: T` in the signature, or pass an owned `p.clone()` here (latest) at mistake.blood:4:5 (expr 2)
+ --> mistake.blood:4:5
+  |
+4 |     attempts.sort_by { a, b => b.day.cmp(a.day) }
+error: 1 definition(s) refused

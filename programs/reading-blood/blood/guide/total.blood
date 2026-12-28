@@ -1,0 +1,7 @@
+pub fn total(prices: Vec<u64>) -> u64 {
+    let sum: u64 = 0
+    for price in prices {
+        sum += price
+    }
+    sum
+}

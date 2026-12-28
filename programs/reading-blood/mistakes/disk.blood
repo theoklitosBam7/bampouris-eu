@@ -1,0 +1,4 @@
+pub fn check_disk(path: str)
+    needs { std.sys.Fs } fails { std.sys.IoError } {
+    let file = std.sys.Fs.open(path, .Read)?
+}

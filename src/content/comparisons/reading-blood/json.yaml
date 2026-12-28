@@ -1,0 +1,135 @@
+blood: guide/observation
+typescript: observation
+
+notes:
+  - title: Generate the conversion
+    text: >-
+      The compiler writes the JSON code for this type while it builds the
+      program. TypeScript removes its types before the program runs, so you
+      write the conversion by hand or add a library such as Zod.
+    typescriptLines: [3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14]
+  - title: Define an observation
+    text: >-
+      The fields tell the generated decoder what to expect.
+    typescriptLines: [1]
+  - title: Choose the JSON key
+    text: >-
+      This attribute applies to the next field. In JSON, the key will be
+      `target`.
+    typescriptLines: [4, 9]
+  - title: Keep the Blood name
+    text: >-
+      Your code still reads `value.name`.
+    typescriptLines: [1]
+  - title: Leave out empty values
+    text: >-
+      This option applies to `crater`. When it has no value, the encoder leaves
+      the key out. `JSON.stringify` does the same for `undefined`.
+    typescriptLines: [4]
+  - title: Optional text
+    text: >-
+      Use `.Some("Tycho")` for a named crater, or `.None` if there is none. When
+      decoding, a missing key and `null` both become `.None`.
+    typescriptLines: [1]
+  - title: End the type
+    text: >-
+      Any function that uses `Observation` can now encode and decode it.
+    typescriptLines: []
+  - title: A round trip
+    text: >-
+      The input and the result have the same type. In between, the value is text.
+    typescriptLines: [16]
+  - title: Possible failure
+    text: >-
+      The text may not be valid JSON, or it may not fit the type. The signature
+      says so.
+    typescriptLines: [8, 9, 10, 11, 12]
+  - title: Encode
+    text: >-
+      A Moon observation with no crater gives `{"target":"Moon"}`.
+    typescriptLines: [17]
+  - title: Decode
+    text: >-
+      The type in angle brackets says what to build. The decoder checks every
+      field against it. `?` passes a failure to the caller.
+    typescriptLines: [18]
+  - title: Use the result
+    text: >-
+      After a successful round trip, `name` is Moon again.
+    typescriptLines: [19]
+
+mistake:
+  program: observation
+  title: Misspell a field after decoding
+  caught: blood
+  why: >-
+    `JSON.parse` returns `any`, which turns off type checking for everything you
+    read from it. `decode<Observation>` returns an `Observation`, so Blood knows
+    the fields and suggests the right one.
+  typescriptOutput: |-
+    $ tsc --strict
+    (no errors)
+    $ node observation.ts
+    undefined
+
+examples:
+  - title: Predict the encoded text
+    blood: |-
+      let moon = Observation { name: "Moon", crater: .None }
+      let text = std.json.encode(moon)
+    typescript: |-
+      const moon: Observation = { name: "Moon" }
+      const text = encode(moon)
+    text: >-
+      Change the crater and watch the key appear.
+    cases:
+      - label: .None
+        code: '{"target":"Moon"}'
+        result: No crater, so there is no key.
+      - label: .Some("Tycho")
+        code: '{"target":"Moon","crater":"Tycho"}'
+        result: The encoder writes the text without the .Some wrapper.
+
+realProgram:
+  blood: >-
+    @derive(std.Json)
+
+    priv struct Candidate { databaseId: u64, attempt: u64, createdAt: str }
+
+
+    priv fn candidates(reply: str) -> Vec<Candidate> fails { Refusal } {
+        std.json.decode<Vec<Candidate>>(reply) catch { std.json.Bad { .. } => fail unexpected() }
+    }
+  typescript: |-
+    type Candidate = { databaseId: number; attempt: number; createdAt: string }
+
+    function candidates(reply: string): Candidate[] {
+        try {
+            return JSON.parse(reply) as Candidate[]
+        } catch {
+            throw unexpected()
+        }
+    }
+  text: >-
+    Dromograph asks the `gh` command for a list of runs and gets JSON back. It
+    names the three fields it uses, and the decoder checks them. If `gh` changes
+    its answer, the user reads a message instead of a crash. The TypeScript cast
+    checks nothing: `as Candidate[]` is a promise from you to the compiler.
+  sources:
+    - href: https://github.com/theoklitosBam7/dromograph/blob/8a849e36edf06e493702f46fbec25463cd7678c9/src/github.blood#L18-L19
+      label: src/github.blood, lines 18 to 19
+    - href: https://github.com/theoklitosBam7/dromograph/blob/8a849e36edf06e493702f46fbec25463cd7678c9/src/github.blood#L95-L97
+      label: src/github.blood, lines 95 to 97
+
+question:
+  question: Which JSON key holds the required name?
+  options:
+    - crater
+    - name
+    - target
+  answer: 2
+  explain: The rename attribute maps the Blood field name to the JSON key target.
+
+video:
+  href: https://x.com/giuseppegurgone/status/2136445329327485311?t=966
+  time: 16:06

@@ -1,0 +1,199 @@
+---
+import type { Comparison } from "@/utils/comparisons";
+
+import BreakIt from "@/components/lessons/BreakIt.astro";
+import CodeComparison from "@/components/lessons/CodeComparison.astro";
+import CodePair from "@/components/lessons/CodePair.astro";
+import Quiz from "@/components/lessons/Quiz.astro";
+import Snippet from "@/components/lessons/Snippet.astro";
+import { renderInlineCode } from "@/utils/inline-code";
+import { type CourseSequence, getLessonPath } from "@/utils/lessons";
+
+type Props = {
+  comparison: Comparison;
+  course: string;
+  sequence: CourseSequence;
+};
+
+const { comparison, course, sequence } = Astro.props;
+const { examples, mistake, question, realProgram, video } = comparison;
+const related = sequence.find(({ slug }) => slug === comparison.related);
+
+if (comparison.related && !related?.lesson) {
+  throw new Error(
+    `The related lesson "${comparison.related}" is not published in the course "${course}".`,
+  );
+}
+---
+
+<CodeComparison comparison={comparison} linkLines />
+
+<slot />
+
+<section class="part">
+  <h2>Break it</h2>
+  <div><BreakIt mistake={mistake} /></div>
+</section>
+
+<section class="part">
+  <h2>Read more like it</h2>
+  <div>
+    {examples.map(({ blood, cases, text, title, typescript }) => <div
+      class="example"
+    >
+      <h3>{title}</h3>
+      <CodePair
+        blood={{ code: blood }}
+        typescript={typescript ? { code: typescript } : undefined}
+      />
+      <p set:html={renderInlineCode(text)} />
+      {cases && <div class="cases">
+        {cases.map(({ code, label, result }) => <details>
+          <summary>{label}</summary>
+          <Snippet code={code} language="blood" />
+          <p>{result}</p>
+        </details>)}
+      </div>}
+    </div>)}
+
+    {(video || related) && <p class="more">
+      {video && <a href={video.href} rel="noopener noreferrer" target="_blank">
+        Watch Giuseppe Gurgone explain this ({video.time})
+      </a>}
+      {related && <a href={getLessonPath(course, related.slug)}>
+        See also: {related.title}
+      </a>}
+    </p>}
+  </div>
+</section>
+
+{realProgram && <section class="part">
+  <h2>In a real program</h2>
+  <div>
+    <p>
+      From
+      <a
+        href="https://github.com/theoklitosBam7/dromograph"
+        rel="noopener noreferrer"
+        target="_blank"
+        >Dromograph</a
+      >, an app that I wrote in Blood. It shows why a GitHub Actions run took so
+      long.
+    </p>
+    <CodePair
+      blood={{ code: realProgram.blood }}
+      typescript={{ code: realProgram.typescript }}
+    />
+    <p set:html={renderInlineCode(realProgram.text)} />
+    <p class="more">
+      {realProgram.sources.map(({ href, label }) => <a
+        href={href}
+        rel="noopener noreferrer"
+        target="_blank"
+      >
+        {label}
+      </a>)}
+    </p>
+  </div>
+</section>}
+
+<section class="part">
+  <h2>Quick check</h2>
+  <div><Quiz questions={[question]} title="Answer without looking back" /></div>
+</section>
+
+<style>
+  .part {
+    display: grid;
+    gap: var(--space-4) var(--space-10);
+    margin-top: var(--space-16);
+    padding-top: var(--space-8);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .part > div {
+    min-width: 0;
+  }
+
+  .part.part > h2 {
+    margin: 0;
+    font-size: var(--text-2xl);
+  }
+
+  @media (min-width: 1100px) {
+    .part {
+      grid-template-columns: 13rem minmax(0, 1fr);
+    }
+
+    .part.part > h2 {
+      position: sticky;
+      top: 6rem;
+      align-self: start;
+    }
+  }
+
+  .part :global(p) {
+    max-width: 70ch;
+  }
+
+  /* The text names both languages, so its code uses neither color. */
+  .part :global(p code) {
+    color: var(--color-text-primary);
+  }
+
+  .part :global(.lesson-quiz) {
+    margin: 0;
+  }
+
+  .example + .example {
+    margin-top: var(--space-12);
+  }
+
+  .example.example h3 {
+    margin: 0;
+    font-size: var(--text-xl);
+  }
+
+  .cases {
+    display: grid;
+    gap: var(--space-2);
+    max-width: 48rem;
+  }
+
+  .cases details {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .cases summary {
+    padding: var(--space-3) var(--space-4);
+    color: var(--color-text-primary);
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-size: var(--text-base);
+    font-weight: 500;
+  }
+
+  .cases details > :global(.snippet),
+  .cases.cases details > p {
+    margin: 0;
+    padding: 0 var(--space-4) var(--space-3);
+  }
+
+  .cases.cases details > p {
+    font-size: var(--text-base);
+    line-height: 1.6;
+  }
+
+  .more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    margin-top: var(--space-6);
+  }
+
+  .more.more {
+    margin-bottom: 0;
+    font-size: var(--text-base);
+  }
+</style>

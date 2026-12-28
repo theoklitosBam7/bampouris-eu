@@ -1,0 +1,8 @@
+pub fn first() -> u64 needs { std.tasks.Tasks } {
+    race {
+        answer(1),
+        answer(2),
+    }
+}
+
+pub fn answer(id: u64) -> u64 { id }

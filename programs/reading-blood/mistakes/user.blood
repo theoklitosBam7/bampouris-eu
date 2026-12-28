@@ -1,0 +1,9 @@
+pub struct User { pub name: str, pub visits: u64 = 0 }
+pub struct Pet { pub name: str, pub visits: u64 = 0 }
+
+pub fn visit(mut user: User) { user.visits += 1 }
+
+pub fn check_in() {
+    let rex = Pet { name: "Rex" }
+    visit(mut rex)
+}

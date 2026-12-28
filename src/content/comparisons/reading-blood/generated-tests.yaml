@@ -1,0 +1,126 @@
+blood: guide/pages
+typescript: pages
+
+notes:
+  - title: A corrected function
+    text: >-
+      One page holds 25 rows. This function returns the number of pages needed
+      for all the rows.
+    typescriptLines: [4]
+  - title: Count full pages
+    text: >-
+      Integer division drops the remainder. For 535 rows this gives 21 full
+      pages.
+    typescriptLines: [5]
+  - title: Allow for the remainder
+    text: >-
+      `%` gives the remainder. If any rows are left, add one page. The common
+      shortcut `(rows + 24) / 25` could overflow near the largest `u64`.
+    typescriptLines: [6]
+  - title: Return the count
+    text: >-
+      The `if` expression supplies the result. Zero rows need zero pages.
+    typescriptLines: [7]
+  - title: Ask for random input
+    text: >-
+      The runner supplies a seed and a tape, which is a source of random
+      choices. This is built in. The TypeScript version uses the fast-check
+      library.
+    typescriptLines: [1, 2, 9, 10]
+  - title: Pick a row count
+    text: >-
+      The limit is exclusive, so this gives 0 to 999.
+    typescriptLines: [10]
+  - title: Check a property
+    text: >-
+      You cannot list the expected answers for random input, so you state a
+      rule: the pages must have room for every row. This rule alone would accept
+      too many pages.
+    typescriptLines: [11]
+  - title: Shrink a failure
+    text: >-
+      If the check fails, the runner looks for a simpler input that also fails.
+      Eight seeds run by default. To search longer, use `blood test --fuzz 30s`.
+    typescriptLines: [12, 13]
+
+mistake:
+  program: pages
+  title: Forget the last, partly filled page
+  caught: neither
+  why: >-
+    The types are correct and the arithmetic is wrong, so no compiler can help.
+    The generated test can. It fails on 535 rows, then shrinks the input to 1: a
+    single row gets no page.
+  typescriptOutput: |-
+    $ tsc --strict
+    (no errors)
+    $ node pages.ts
+    1
+
+examples:
+  - title: Compare both versions
+    blood: "pub fn page_count(rows: u64) -> u64 { rows / 25 }   // drops a page"
+    typescript: "const pageCount = (rows: number) => Math.floor(rows / 25)"
+    text: >-
+      Look for the inputs where the short version is right. A test that used
+      only those would pass.
+    cases:
+      - label: 535 rows
+        code: |-
+          short version    21 × 25 = room for 525
+          corrected        22 × 25 = room for 550
+        result: The short version leaves 10 rows without a page.
+      - label: 1 row
+        code: |-
+          short version    0 × 25 = room for 0
+          corrected        1 × 25 = room for 25
+        result: The short version leaves 1 row without a page.
+      - label: 0 rows
+        code: |-
+          short version    0 × 25 = room for 0
+          corrected        0 × 25 = room for 0
+        result: Both versions are right here.
+      - label: 25 rows
+        code: |-
+          short version    1 × 25 = room for 25
+          corrected        1 × 25 = room for 25
+        result: Both versions are right here.
+      - label: 26 rows
+        code: |-
+          short version    1 × 25 = room for 25
+          corrected        2 × 25 = room for 50
+        result: The short version leaves 1 row without a page.
+
+realProgram:
+  blood: >-
+    test "the deciding chain covers the whole run" {
+        verify.property(seed: 7, trials: 400) { mut t => accounts_for_every_tick(varied(t.draw<u64>())) }
+        verify.property(seed: 8, trials: 400) { mut t => accounts_for_every_tick(recorded(t.draw<u64>())) }
+    }
+  typescript: >-
+    test("the deciding chain covers the whole run", () => {
+        fc.assert(fc.property(fc.nat(), n => accountsForEveryTick(varied(n))), { seed: 7, numRuns: 400 })
+        fc.assert(fc.property(fc.nat(), n => accountsForEveryTick(recorded(n))), { seed: 8, numRuns: 400 })
+    })
+  text: >-
+    Dromograph explains which jobs decided the finish time. This test makes 800
+    checks on workflows built from random numbers. The rule is always the same:
+    the chain of jobs must account for every tick, with no gap. It uses Blood’s
+    `verify` package, which also shrinks a failure. Nobody has to work out 800
+    expected answers.
+  sources:
+    - href: https://github.com/theoklitosBam7/dromograph/blob/8a849e36edf06e493702f46fbec25463cd7678c9/src/insight_tests.blood#L35-L38
+      label: src/insight_tests.blood, lines 35 to 38
+
+question:
+  question: How many pages do 26 rows need?
+  options:
+    - "1"
+    - "2"
+    - "26"
+  answer: 1
+  explain: One full page holds 25 rows. The last row needs another page.
+
+video:
+  href: https://x.com/giuseppegurgone/status/2136445329327485311?t=1034
+  time: 17:14

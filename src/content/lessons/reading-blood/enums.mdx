@@ -1,0 +1,43 @@
+---
+course: reading-blood
+comparison: reading-blood/enums
+title: Enums and match
+description: Follow a button click from its message to a change in the counter.
+difficulty: Intermediate
+lessonNumber: 9
+slug: enums
+objectives:
+  - Read an enum and the match that handles it.
+  - Explain what the compiler does when a case is missing.
+prerequisites:
+  - You can read basic TypeScript.
+  - You know the earlier lessons in this course, or you can look things up in them.
+publicationDate: 2026-12-28
+updatedDate: 2026-12-28
+learnerSources:
+  - label: "Blood repository"
+    href: https://github.com/anomalyco/blood
+  - label: "Giuseppe Gurgone: Blood for TypeScript developers (video)"
+    href: https://x.com/giuseppegurgone/status/2136445325997220075
+  - label: "Dromograph source code"
+    href: https://github.com/theoklitosBam7/dromograph
+status: published
+topics:
+  - Blood
+  - what the compiler tracks
+aiAssistanceDisclosure: An AI agent, Amp, wrote and revised most of this lesson. The main Blood program and the Blood compiler messages come from real runs with the version shown below the code. The main TypeScript program passes tsc in strict mode.
+---
+
+<Demo
+  kind="blood-counter"
+  title="Send a message to the counter"
+  actions={[
+    { action: "Add", label: "Send Add" },
+    { action: "Reset", label: "Send Reset" },
+  ]}
+  initialOutput="count = 0"
+>
+
+Each button sends one message and selects the line that handles it. This is a simulation in JavaScript.
+
+</Demo>

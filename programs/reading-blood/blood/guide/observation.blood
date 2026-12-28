@@ -1,0 +1,13 @@
+@derive(std.Json)
+pub struct Observation {
+    @std.Json(rename: "target")
+    pub name: str,
+    @std.Json(omit_empty: true)
+    pub crater: Option<str>,
+}
+
+pub fn read_back(value: Observation) -> Observation
+    fails { std.json.Bad } {
+    let text = std.json.encode(value)
+    std.json.decode<Observation>(text)?
+}

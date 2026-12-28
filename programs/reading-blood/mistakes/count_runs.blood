@@ -1,0 +1,6 @@
+pub struct Attempt { pub run: u64, pub day: str }
+
+pub fn latest(attempts: Vec<Attempt>) -> str {
+    attempts.sort_by { a, b => b.day.cmp(a.day) }
+    attempts[0].day.clone()
+}

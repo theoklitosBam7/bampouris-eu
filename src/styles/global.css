@@ -95,6 +95,16 @@
   --color-error: #ef4444;
   --color-info: #3b82f6;
 
+  /* Lines around panels and between lesson parts */
+  --color-border: #dcdce0;
+
+  /* Code comparisons: pink marks Blood and blue marks TypeScript */
+  --color-blood: #be1849;
+  --color-blood-wash: #fbdfe8;
+  --color-typescript: #1d4ed8;
+  --color-typescript-wash: #dbe6fe;
+  --color-code-string: #13675a;
+
   /* Legacy variables for compatibility */
   --accent: var(--color-accent);
   --accent-dark: #1d4ed8;
@@ -191,6 +201,13 @@
   --color-text-tertiary: #737373;
   --color-text-inverse: #1a1a1a;
 
+  --color-border: #303036;
+  --color-blood: #ff8aab;
+  --color-blood-wash: #4d1c31;
+  --color-typescript: #93b4ff;
+  --color-typescript-wash: #1c2f63;
+  --color-code-string: #86d8c4;
+
   --black: 250, 250, 250;
   --gray: 163, 163, 163;
   --gray-light: 38, 38, 38;
@@ -214,6 +231,13 @@
     --color-text-secondary: #a3a3a3;
     --color-text-tertiary: #737373;
     --color-text-inverse: #1a1a1a;
+
+    --color-border: #303036;
+    --color-blood: #ff8aab;
+    --color-blood-wash: #4d1c31;
+    --color-typescript: #93b4ff;
+    --color-typescript-wash: #1c2f63;
+    --color-code-string: #86d8c4;
 
     --black: 250, 250, 250;
     --gray: 163, 163, 163;

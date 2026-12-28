@@ -1,0 +1,113 @@
+blood: guide/user
+typescript: user
+
+notes:
+  - title: A named record
+    text: >-
+      `struct` defines a type with fields. Blood checks the name of the type. A
+      separate `Pet` struct with the same fields cannot stand in for `User`.
+      TypeScript compares the shape and accepts it.
+    typescriptLines: [1]
+  - title: A required field
+    text: >-
+      The caller must supply `name`. `pub` lets other namespaces set the field.
+      With `priv`, only the struct’s own namespace can build the struct or write
+      that field.
+    typescriptLines: [2]
+  - title: A default value
+    text: >-
+      `u64` is an unsigned 64-bit integer: a whole number from 0 to 2⁶⁴ − 1.
+      Blood fills in 0 if you leave `visits` out. A TypeScript type cannot hold
+      a default, so each caller supplies one.
+    typescriptLines: [3]
+  - title: End of the type
+    text: >-
+      To create a value, write the type name first: `let user = User { name:
+      "Ada" }`. TypeScript uses a plain object literal.
+    typescriptLines: [4]
+  - title: Permission to change
+    text: >-
+      `mut` lets the function change the caller’s user. The caller must agree in
+      writing: `visit(mut user)`. TypeScript lets any function change an object
+      it receives, and the call looks the same either way.
+    typescriptLines: [6]
+  - title: Count a visit
+    text: >-
+      `+= 1` adds one to the field. The first call changes 0 to 1.
+    typescriptLines: [7]
+  - title: End the borrow
+    text: >-
+      The function hands the user back when it returns. The caller still owns it
+      and can read the new count.
+    typescriptLines: [8]
+
+mistake:
+  program: user
+  title: Pass a Pet where a User belongs
+  caught: blood
+  why: >-
+    TypeScript compares shapes, so Rex the pet has now visited once. Blood
+    compares names. Two structs with identical fields are still two types.
+  typescriptOutput: |-
+    $ tsc --strict
+    (no errors)
+    $ node user.ts
+    1
+
+examples:
+  - title: Build a new record from an old one
+    blood: |-
+      let user = User { name: "Ada" }
+      let next = User { visits: 2, ..user }
+    typescript: |-
+      const user = { name: "Ada", visits: 0 }
+      const next = { ...user, visits: 2 }
+    text: >-
+      Read `..user` as “take the remaining fields from user.” It goes last in
+      Blood and first in TypeScript. There is a second difference: Blood moves
+      the fields it takes. After this update `next` owns the name, so reading
+      `user.name` is a `use_after_move` error. Write `..user.clone()` to keep
+      both records.
+
+realProgram:
+  blood: |-
+    @derive(Eq)
+    pub struct Edit {
+        task: u64
+        time: u64 = 100
+        at_once: bool = false
+        no_failures: bool = false
+        skipped: Vec<str> = []
+    }
+  typescript: |-
+    export type Edit = {
+        task: number
+        time?: number        // 100 if absent
+        atOnce?: boolean     // false if absent
+        noFailures?: boolean // false if absent
+        skipped?: string[]   // [] if absent
+    }
+  text: >-
+    An `Edit` is one “what if” change to a CI job. Only `task` is required, so
+    the program can write `Edit { task }` for a change that does nothing yet and
+    fill in the rest later. `Eq` lets it compare two edits field by field with
+    `==`. In TypeScript, `===` only asks whether they are the same object. The
+    TypeScript needs optional fields, and every reader of an edit must know the
+    defaults.
+  sources:
+    - href: https://github.com/theoklitosBam7/dromograph/blob/8a849e36edf06e493702f46fbec25463cd7678c9/src/change.blood#L8-L15
+      label: src/change.blood, lines 8 to 15
+
+question:
+  question: Ada starts with the default visits. What is user.visits after two
+    calls to visit?
+  options:
+    - "0"
+    - "1"
+    - "2"
+  answer: 2
+  explain: The default is zero. Each call adds one to the same field.
+
+video:
+  href: https://x.com/giuseppegurgone/status/2136445325997220075?t=40
+  time: 0:40

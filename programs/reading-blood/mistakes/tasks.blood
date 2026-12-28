@@ -1,0 +1,5 @@
+pub fn collect() -> u64 needs { std.tasks.Tasks } {
+    let found: Vec<u64> = []
+    let _ = all { found.push(1), found.push(2) }
+    found.len()
+}

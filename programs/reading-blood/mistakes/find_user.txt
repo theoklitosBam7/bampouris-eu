@@ -1,0 +1,6 @@
+$ blood check
+[check] rejected type_mismatch: expected `bool`, found `std.Option<u64>` (is_member) at mistake.blood:9:8 (expr 1)
+ --> mistake.blood:9:8
+  |
+9 |     if find_user(names, "Ada") { true } else { false }
+error: 1 definition(s) refused

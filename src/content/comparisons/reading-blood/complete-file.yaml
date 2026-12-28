@@ -1,0 +1,118 @@
+blood: hello/main
+typescript: main
+
+notes:
+  - title: Name the code
+    text: >-
+      This line puts the functions below it under `hello`. The name comes from
+      here and not from the file. In TypeScript the file path does this job.
+    typescriptLines: []
+  - title: A public function
+    text: >-
+      This `greet` takes no arguments. Another namespace can call it as
+      `hello.greet()`.
+    typescriptLines: [4]
+  - title: Build the text
+    text: >-
+      `\n` is a newline. The function returns the text, so the program and the
+      test can both use it.
+    typescriptLines: [5]
+  - title: End of greet
+    text: >-
+      There is no output yet. Look for the call that sends the text to the
+      terminal.
+    typescriptLines: [6]
+  - title: Start here
+    text: >-
+      The package file names `hello.main` as the entry point. Read the rest as
+      “needs standard input and output, and can fail with an I/O error.”
+    typescriptLines: [8]
+  - title: Work from the inside out
+    text: >-
+      First `greet` supplies the text. Then `write_out` sends it to standard
+      output. `?` passes a write failure out of `main`.
+    typescriptLines: [9]
+  - title: Program exit
+    text: >-
+      Blood calls `main` for you. A Node script calls its own. An error that
+      leaves `main` prints a message and gives exit status 1.
+    typescriptLines: [10, 11]
+  - title: A test next to the code
+    text: >-
+      `test` is part of the language, so there is nothing to import. `blood
+      test` runs this block. `blood run` ignores it.
+    typescriptLines: [2, 13]
+  - title: Compare the exact text
+    text: >-
+      `assert` takes any true-or-false expression. When `==` fails, the report
+      shows both sides.
+    typescriptLines: [1, 14]
+  - title: End of test
+    text: >-
+      The test checks the returned value. It never writes to the terminal
+      through `main`.
+    typescriptLines: [15]
+
+mistake:
+  program: main
+  title: Ignore a write that can fail
+  caught: blood
+  why: >-
+    Output can fail, for example when a pipe closes early. Blood wants the `?`
+    and the matching `fails` clause. Node reports the problem later as an event,
+    and nothing in this code listens for it.
+  typescriptOutput: |-
+    $ tsc --strict
+    (no errors)
+    $ node main.ts
+    hello
+
+examples:
+  - title: One tool for the whole loop
+    blood: |-
+      blood new hello   // create a package
+      blood test        // run the tests
+      blood check       // check the types
+      blood lint        // check the style
+      blood run         // run the program
+      blood build       // make an executable
+    typescript: |-
+      npm init
+      node --test main.ts
+      tsc --noEmit
+      eslint .
+      node main.ts
+      // no direct equivalent
+    text: >-
+      These are terminal commands. The file from `blood build` runs on a machine
+      without Blood or Node. For offline help, run `blood guide`.
+  - title: Add a package
+    blood: |-
+      blood pkg add csv
+
+      // then, in any file
+      csv.count_rows(data, options)?
+    typescript: |-
+      npm install csv-parse
+
+      // then, in each file that needs it
+      import { parse } from "csv-parse/sync"
+    text: >-
+      The command records the package in package.blood, which does the job of
+      package.json. The package’s namespace is then available everywhere in your
+      code.
+
+question:
+  question: Which call sends text to the terminal?
+  options:
+    - greet()
+    - std.sys.Stdio.write_out(greet())
+    - assert greet() == "…"
+  answer: 1
+  explain: greet supplies a string. The standard output service writes it.
+
+related: command-line
+
+video:
+  href: https://x.com/giuseppegurgone/status/2136445329327485311?t=199
+  time: 3:19

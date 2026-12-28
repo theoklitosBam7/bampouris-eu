@@ -1,0 +1,22 @@
+$ blood check
+[access] rejected worker_violation: cannot mutate `found` of type `std.Vec<u64>` in a concurrent task: return the result and update the binding after the task finishes (mistake:collect) at mistake.blood:3:19 (expr 4)
+ --> mistake.blood:3:19
+  |
+3 |     let _ = all { found.push(1), found.push(2) }
+ at mistake.blood:3:19 (expr 4): borrowed here
+ --> mistake.blood:3:19
+  |
+3 |     let _ = all { found.push(1), found.push(2) }
+ at mistake.blood:3:19 (expr 4): borrows `found` here
+ --> mistake.blood:3:19
+  |
+3 |     let _ = all { found.push(1), found.push(2) }
+ at mistake.blood:3:34 (expr 7): conflicting argument also uses `found` here
+ --> mistake.blood:3:34
+  |
+3 |     let _ = all { found.push(1), found.push(2) }
+ at mistake.blood:3:34 (expr 7): borrowed here
+ --> mistake.blood:3:34
+  |
+3 |     let _ = all { found.push(1), found.push(2) }
+error: 1 definition(s) refused

@@ -1,0 +1,5 @@
+namespace shop.cart
+
+pub fn total(price: u64, qty: u64) -> u64 {
+    price * qty
+}

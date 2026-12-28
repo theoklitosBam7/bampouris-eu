@@ -1,0 +1,87 @@
+blood: guide/month
+typescript: month
+
+notes:
+  - title: Restrict a number
+    text: >-
+      `u8` holds integers from 0 to 255. The rule after `where` narrows that
+      range, and `self` is the value under test. TypeScript has no such rule.
+      The closest pattern is a branded type and a function that checks the
+      number before it adds the brand.
+    typescriptLines: [1, 3, 4, 5, 6]
+  - title: Use the rule
+    text: >-
+      The parameter must be a valid `Month`. The compiler accepts a literal in
+      range, or a value you have already checked. It refuses a plain `u8`
+      because it cannot prove the rule.
+    typescriptLines: [8]
+  - title: Integer division
+    text: >-
+      Subtract one so January starts at zero. Dividing two integers drops the
+      remainder, so there is no `Math.floor`. Add one to get a quarter from 1 to
+      4.
+    typescriptLines: [9]
+  - title: Check the boundary
+    text: >-
+      March gives `2 / 3 + 1`, which is 1. April gives `3 / 3 + 1`, which is 2.
+    typescriptLines: [10]
+
+mistake:
+  program: month
+  title: Ask for the quarter of month 13
+  caught: blood
+  why: >-
+    With a plain alias, TypeScript reports the fifth quarter. The branded type
+    in the lesson refuses 13, but it also refuses 12 until you call `toMonth`.
+    Blood reads the rule and checks the literal itself.
+  typescriptOutput: |-
+    $ tsc --strict
+    (no errors)
+    $ node month.ts
+    5
+
+examples:
+  - title: Turn input into a Month
+    blood: |-
+      // input is a u8
+      if Month.check(input) is .Some(m) {
+          assert quarter(m) > 0
+      }
+    typescript: |-
+      try {
+          assert(quarter(toMonth(input)) > 0)
+      } catch { /* not a month */ }
+    text: >-
+      `Month.check` returns an option, so you decide what an invalid number
+      means. An ordinary `if input >= 1 && input <= 12` also works, because the
+      compiler follows the condition. `Month(input)` checks the rule and stops
+      the program if it fails. Pick a value:
+    cases:
+      - label: "0"
+        code: Month.check(0)
+        result: .None, so the block does not run.
+      - label: "1"
+        code: Month.check(1)
+        result: .Some(1), then quarter 1.
+      - label: "5"
+        code: Month.check(5)
+        result: .Some(5), then quarter 2.
+      - label: "12"
+        code: Month.check(12)
+        result: .Some(12), then quarter 4.
+      - label: "13"
+        code: Month.check(13)
+        result: .None, so the block does not run.
+
+question:
+  question: Which value fits u8 but fails the Month rule?
+  options:
+    - "1"
+    - "12"
+    - "13"
+  answer: 2
+  explain: 13 fits in a byte. The upper limit for Month is 12.
+
+video:
+  href: https://x.com/giuseppegurgone/status/2136445325997220075?t=493
+  time: 8:13

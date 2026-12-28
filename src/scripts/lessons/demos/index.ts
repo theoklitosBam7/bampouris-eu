@@ -1,9 +1,15 @@
+import {
+  initializeBloodCounterDemo,
+  initializeBloodReportDemo,
+} from "@/scripts/lessons/demos/blood";
 import { initializeCheckoutTestsDemo } from "@/scripts/lessons/demos/checkout-tests";
 import { initializeDependencyInjectionDemo } from "@/scripts/lessons/demos/dependency-injection";
 
 type DemoInitializer = (lessonRoot: HTMLElement) => void;
 
 const demoInitializers: Record<string, DemoInitializer> = {
+  "blood-counter": initializeBloodCounterDemo,
+  "blood-report": initializeBloodReportDemo,
   "checkout-tests": initializeCheckoutTestsDemo,
   "dependency-injection": initializeDependencyInjectionDemo,
 };

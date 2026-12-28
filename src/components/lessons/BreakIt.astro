@@ -1,0 +1,137 @@
+---
+import type { Comparison } from "@/utils/comparisons";
+
+import CodePair from "@/components/lessons/CodePair.astro";
+import { renderInlineCode } from "@/utils/inline-code";
+
+type Mistake = Comparison["mistake"];
+
+type Props = {
+  mistake: Mistake;
+};
+
+const { mistake } = Astro.props;
+const guesses: { label: string; value: Mistake["caught"] }[] = [
+  { label: "Only Blood", value: "blood" },
+  { label: "Only TypeScript", value: "typescript" },
+  { label: "Both", value: "both" },
+  { label: "Neither", value: "neither" },
+];
+const answer = guesses.find(({ value }) => value === mistake.caught)?.label;
+---
+
+<div data-answer={mistake.caught} data-break-it>
+  <p>{mistake.title}. Which compiler stops this program?</p>
+
+  <div class="guesses">
+    {guesses.map(({ label, value }) => <button
+      aria-pressed="false"
+      data-guess={value}
+      type="button"
+    >
+      {label}
+    </button>)}
+  </div>
+
+  <div aria-live="polite">
+    <div class="answer" data-explanation hidden>
+      <h3><span data-verdict></span>{answer}</h3>
+      <p set:html={renderInlineCode(mistake.why)} />
+    </div>
+  </div>
+
+  <CodePair blood={mistake.blood} typescript={mistake.typescript} />
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-break-it]").forEach((root) => {
+    const buttons = [
+      ...root.querySelectorAll<HTMLButtonElement>("[data-guess]"),
+    ];
+    const verdict = root.querySelector<HTMLElement>("[data-verdict]");
+
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const isRight = button.dataset.guess === root.dataset.answer;
+
+        buttons.forEach((other) => {
+          other.setAttribute("aria-pressed", String(other === button));
+          other.classList.toggle(
+            "is-answer",
+            other.dataset.guess === root.dataset.answer,
+          );
+        });
+
+        if (verdict) {
+          verdict.textContent = isRight ? "Right: " : "Not this time: ";
+        }
+
+        root
+          .querySelectorAll<HTMLElement>("[data-explanation], [data-output]")
+          .forEach((element) => {
+            element.hidden = false;
+          });
+      });
+    });
+  });
+</script>
+
+<style>
+  .guesses {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-5);
+  }
+
+  .guesses button {
+    min-height: 2.75rem;
+    padding: var(--space-2) var(--space-5);
+    border: 1px solid var(--color-text-tertiary);
+    border-radius: var(--radius-full);
+    background: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-size: var(--text-base);
+  }
+
+  .guesses button:hover {
+    background: var(--color-bg-secondary);
+  }
+
+  .guesses button[aria-pressed="true"] {
+    border-color: var(--color-text-primary);
+    font-weight: 700;
+  }
+
+  .guesses button.is-answer {
+    border-color: var(--color-code-string);
+    background: color-mix(in srgb, var(--color-code-string) 16%, transparent);
+  }
+
+  .answer.answer h3 {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-xl);
+  }
+
+  @media (scripting: none) {
+    .guesses {
+      display: none;
+    }
+
+    .answer[hidden] {
+      display: block;
+    }
+  }
+
+  @media print {
+    .guesses {
+      display: none;
+    }
+
+    .answer[hidden] {
+      display: block;
+    }
+  }
+</style>

@@ -1,0 +1,7 @@
+$ blood check
+[check] rejected service_wiring: this call needs `std.sys.Fs`, which the enclosing definition does not hold — write `needs { std.sys.Fs }` on it, or provide it at the root (page_size) at mistake.blood:2:16 (expr 2)
+ --> mistake.blood:2:16
+  |
+2 |     let text = std.sys.Fs.read_text("size.txt") ?? ""
+  hint: add `needs { std.sys.Fs }` after the return type (`fn f(...) -> R needs { std.sys.Fs }`), or at `main` or `test` provide a layer (`provide { MyLayer } { ... }`) or an `extern service` directly
+error: 1 definition(s) refused

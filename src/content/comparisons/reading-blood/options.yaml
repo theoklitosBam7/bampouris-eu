@@ -1,0 +1,108 @@
+blood: guide/find_user
+typescript: find_user
+
+notes:
+  - title: A possible result
+    text: >-
+      `Option<u64>` has two cases. `.Some(i)` carries an integer. `.None` means
+      there is no value. It does the job of `number | undefined`.
+    typescriptLines: [1]
+  - title: Count from zero
+    text: >-
+      `0..names.len()` leaves out the upper limit. For three names it gives 0,
+      1, 2. A range with `..=` includes the end.
+    typescriptLines: [2]
+  - title: Stop at the first match
+    text: >-
+      If the names match, `return` leaves at once with the position inside
+      `.Some`. The range keeps `names[i]` in bounds. An index past the end would
+      stop the program, where JavaScript would give `undefined`.
+    typescriptLines: [3]
+  - title: Continue searching
+    text: >-
+      If the condition was false, the loop tries the next position.
+    typescriptLines: [4]
+  - title: No match
+    text: >-
+      The loop finished without a return, so the caller gets `.None`. Read
+      `result ?? 99` as “use the value if there is one, otherwise 99.”
+      TypeScript’s `??` does the same for `undefined`.
+    typescriptLines: [5]
+  - title: Use the result
+    text: >-
+      `if result is .Some(i) { ... }` checks for a value and names it `i` inside
+      the block.
+    typescriptLines: [6]
+
+mistake:
+  program: find_user
+  title: Use the search result as a yes or no
+  caught: blood
+  why: >-
+    Ada is in the list, but TypeScript answers `false` because her index is 0
+    and 0 is falsy. Blood accepts only `bool` in a condition. Write
+    `find_user(names, "Ada") is .Some`.
+  typescriptOutput: |-
+    $ tsc --strict
+    (no errors)
+    $ node find_user.ts
+    false
+
+examples:
+  - title: Open the option
+    blood: |-
+      let result = find_user(["Ada"], "Ada")
+      if result is .Some(i) { assert i == 0 }
+
+      let .Some(i) = result else { return }
+    typescript: |-
+      const result = findUser(["Ada"], "Ada")
+      if (result !== undefined) assert.equal(result, 0)
+
+      if (result === undefined) return
+    text: >-
+      The first form gives `i` to one block. The second leaves the function if
+      there is no value and gives `i` to the code after it. TypeScript narrows
+      the original variable instead of naming a new one.
+  - title: Why the leading dot?
+    blood: "let index: Option<u64> = .Some(0)"
+    typescript: "const index: number | undefined = 0"
+    text: >-
+      The annotation tells Blood which enum owns the case, so `.Some(0)` is
+      short for `Option.Some(0)`. TypeScript needs no wrapper. The cost is that
+      `T | undefined` cannot express “found, and the value is undefined.”
+
+realProgram:
+  blood: |-
+    pub fn title(f: Flow, file: str) -> str {
+        let .Some(from) = f.source else { return file.clone() }
+        "${from.repository} · ${from.workflow}"
+    }
+  typescript: |-
+    export function title(f: Flow, file: string): string {
+        if (f.source === undefined) return file
+        return `${f.source.repository} · ${f.source.workflow}`
+    }
+  text: >-
+    A flow that came from GitHub has a `source`. One that you wrote by hand has
+    none, so its title is the file name. After the first line, `from` is a plain
+    `Source` and needs no more checks. The early return clones `file` because
+    the function only borrowed it.
+  sources:
+    - href: https://github.com/theoklitosBam7/dromograph/blob/8a849e36edf06e493702f46fbec25463cd7678c9/src/model.blood#L162-L165
+      label: src/model.blood, lines 162 to 165
+
+question:
+  question: What is find_user(["Ada"], "Ada") ?? 99?
+  options:
+    - "99"
+    - "0"
+    - "1"
+  answer: 1
+  explain: Ada is at index zero. .Some(0) holds a value, so the fallback does not run.
+
+related: parsing
+
+video:
+  href: https://x.com/giuseppegurgone/status/2136445325997220075?t=220
+  time: 3:40

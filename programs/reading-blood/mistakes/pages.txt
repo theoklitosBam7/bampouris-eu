@@ -1,0 +1,8 @@
+$ blood test
+query-v2 test scope=workspace
+all rows fit (depth 0, Direct) vm
+  fail cases=1 seed=0: assertion_failed: 525 < 535
+  original: bt1_12_all rows fit_0_535
+  shrink: 14/192 probes
+  reduced: bt1_12_all rows fit_0_1
+  rerun: blood test --replay 'bt1_12_all rows fit_0_1' --engine vm

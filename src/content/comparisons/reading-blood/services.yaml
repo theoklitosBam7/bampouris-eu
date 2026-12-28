@@ -1,0 +1,95 @@
+blood: guide/page_size
+typescript: page_size
+
+notes:
+  - title: A required service
+    text: >-
+      `needs { std.sys.Fs }` says the function uses a file system. The closest
+      TypeScript pattern is an extra parameter, as shown here. In Blood the
+      compiler passes the service along, so it never appears in the call.
+    typescriptLines: [3, 4, 6]
+  - title: Handle the first failure
+    text: >-
+      If Blood cannot read the file as text, `??` supplies an empty string. No
+      file error leaves the function, so there is no `fails` in the signature.
+    typescriptLines: [7, 8]
+  - title: Handle the second failure
+    text: >-
+      `trim()` removes surrounding whitespace. If the rest is empty or is not a
+      number, the parser fails and the result is 25. A file that contains 40
+      gives 40.
+    typescriptLines: [9]
+  - title: Change the environment
+    text: >-
+      `main` receives the real file system. A test can provide `std.sys.MemFs`,
+      which lives in memory. This function stays the same in both.
+    typescriptLines: [10]
+
+mistake:
+  program: page_size
+  title: Read a file and keep quiet about it
+  caught: blood
+  why: >-
+    `pageSize(): number` looks like a calculation, and TypeScript has nowhere to
+    say otherwise. In Blood the `needs` clause is part of the signature, and
+    every caller up to `main` inherits it.
+  typescriptOutput: |-
+    $ tsc --strict
+    (no errors)
+    $ node page_size.ts
+    25
+
+examples:
+  - title: Test it without touching the disk
+    blood: |-
+      provide { std.sys.MemFs } {
+          assert page_size() == 25
+          std.sys.write_text("size.txt", "50\n")?
+          assert page_size() == 50
+      }
+    typescript: |-
+      const files = new Map<string, string>()
+      const memory: Fs = {
+          readText: path => files.get(path) ?? fail(path)
+      }
+      assert.equal(pageSize(memory), 25)
+      files.set("size.txt", "50\n")
+      assert.equal(pageSize(memory), 50)
+    text: >-
+      `provide` supplies a service to every call inside the block, however deep.
+      The file system starts empty, so the first check gets 25 even if your disk
+      has a size.txt. Only `main` and tests can provide the real machine
+      (`std.sys.Host`). Other functions must ask with `needs`. In the TypeScript
+      test, `fail` stands for a helper that throws.
+
+realProgram:
+  blood: |-
+    priv fn run_text(path: str) -> str needs { std.sys.Fs } fails { Refusal } {
+        if path == "example" { EXAMPLE.clone() } else { read_file(path)? }
+    }
+  typescript: |-
+    function runText(path: string): string {
+        return path === "example" ? EXAMPLE : readFile(path)
+    }
+  text: >-
+    The word `example` opens a flow that is built into the program. Any other
+    word is a path. The function never touches the disk itself, but it calls
+    `read_file`, so it must repeat `needs` and `fails`. You can see from the
+    first line alone that it may read a file and may refuse.
+  sources:
+    - href: https://github.com/theoklitosBam7/dromograph/blob/8a849e36edf06e493702f46fbec25463cd7678c9/src/main.blood#L101-L103
+      label: src/main.blood, lines 101 to 103
+
+question:
+  question: What happens if size.txt is missing?
+  options:
+    - The function returns 0
+    - The function returns 25
+    - An error reaches the caller
+  answer: 1
+  explain: The read falls back to an empty string. Parsing that string fails, so
+    the second fallback gives 25.
+
+video:
+  href: https://x.com/giuseppegurgone/status/2136445325997220075?t=310
+  time: 5:10

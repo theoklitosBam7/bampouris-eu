@@ -1,0 +1,638 @@
+---
+import type { Comparison } from "@/utils/comparisons";
+
+import Snippet from "@/components/lessons/Snippet.astro";
+import { BLOOD_VERSION } from "@/consts";
+import { renderInlineCode } from "@/utils/inline-code";
+
+type Props = {
+  comparison: Comparison;
+  /** Keep the selected line in the page address, so readers can link to it. */
+  linkLines?: boolean;
+};
+
+const { comparison, linkLines = false } = Astro.props;
+const { blood, notes, typescript } = comparison;
+const panes = [
+  {
+    ...blood,
+    language: "blood" as const,
+    linkedLines: new Set(notes.map((note) => note.bloodLine)),
+    name: "Blood",
+  },
+  {
+    ...typescript,
+    language: "typescript" as const,
+    linkedLines: new Set(notes.flatMap((note) => note.typescriptLines)),
+    name: "TypeScript",
+  },
+];
+
+// Numbers each line, and turns the lines that have a note into buttons.
+const createLineTransformer = (code: string, linkedLines: Set<number>) => {
+  const codeLines = code.split("\n");
+
+  return {
+    line(
+      node: { properties: Record<string, unknown>; tagName: string },
+      lineNumber: number,
+    ) {
+      const indent = codeLines[lineNumber - 1].match(/^ */)?.[0].length ?? 0;
+      node.properties["data-line"] = String(lineNumber);
+      node.properties.style = `--indent: ${indent}`;
+
+      if (linkedLines.has(lineNumber)) {
+        node.tagName = "button";
+        node.properties.type = "button";
+        node.properties.tabindex = "-1";
+      }
+    },
+    name: "comparison-lines",
+  };
+};
+---
+
+<section
+  aria-label="Blood and TypeScript, side by side"
+  class="comparison"
+  data-code-comparison
+  data-link-lines={linkLines ? "" : undefined}
+>
+  <div class="panes">
+    {panes.map(({ code, file, language, linkedLines, name }) => <div
+      class={`pane ${language}`}
+      data-pane={language}
+    >
+      <div class="pane-heading">
+        <strong>{name}</strong>
+        <span>{file}</span>
+        <button
+          aria-label={`Copy the ${name} code`}
+          class="icon-button"
+          data-copy={code}
+          type="button"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path class="copy-icon" d="M9 9h12v12H9zM5 15H3V3h12v2" />
+            <path class="copied-icon" d="m4 12 5 5 11-11" />
+          </svg>
+        </button>
+      </div>
+      <Snippet
+        code={code}
+        language={language}
+        transformers={[createLineTransformer(code, linkedLines)]}
+      />
+    </div>)}
+
+    <svg aria-hidden="true" class="bands" data-bands></svg>
+
+    <div class="reader">
+      <ol aria-live="polite" class="notes">
+        {notes.map((note, index) => <li
+          data-blood-line={note.bloodLine}
+          data-note
+          data-typescript-lines={note.typescriptLines.join(",")}
+          hidden={index > 0}
+          value={index + 1}
+        >
+          <h2>{note.title}</h2>
+          <p set:html={renderInlineCode(note.text)} />
+          {note.typescriptLines.length > 0 ? (
+            <pre class="matching-lines" data-matching-lines hidden />
+          ) : (
+            <p class="no-match">TypeScript has no line for this.</p>
+          )}
+        </li>)}
+      </ol>
+      <div class="stepper">
+        <span data-step>Step 1 of {notes.length}</span>
+        <button
+          aria-label="Previous line"
+          class="icon-button framed"
+          data-move="-1"
+          disabled
+          type="button"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="m5 15 7-7 7 7" />
+          </svg>
+        </button>
+        <button
+          aria-label="Next line"
+          class="icon-button framed"
+          data-move="1"
+          type="button"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="m5 9 7 7 7-7" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="comparison-footer">
+    <button
+      aria-checked="true"
+      class="switch"
+      data-toggle-typescript
+      role="switch"
+      type="button"
+    >
+      <span class="switch-track"></span>
+      Show TypeScript
+    </button>
+    <p>
+      Checked with Blood {BLOOD_VERSION}, a pre-alpha. Its rules can change.
+    </p>
+  </div>
+</section>
+
+<script>
+  import { initializeComparisons } from "@/scripts/lessons/comparison";
+
+  initializeComparisons();
+</script>
+
+<style>
+  .panes {
+    display: grid;
+    grid-template-areas: "blood bands typescript" "reader reader reader";
+    grid-template-columns: minmax(0, 1fr) 72px minmax(0, 1fr);
+  }
+
+  .pane {
+    min-width: 0;
+    padding-bottom: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-top: 4px solid var(--tone);
+    background: var(--color-bg-primary);
+  }
+
+  .pane.blood {
+    --tone: var(--color-blood);
+    grid-area: blood;
+    border-right: 0;
+    border-top-left-radius: var(--radius-lg);
+  }
+
+  .pane.typescript {
+    --tone: var(--color-typescript);
+    grid-area: typescript;
+    border-left: 0;
+    border-top-right-radius: var(--radius-lg);
+  }
+
+  .pane-heading {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 3.25rem;
+    padding: 0 var(--space-2) 0 var(--space-5);
+  }
+
+  .pane-heading strong {
+    color: var(--tone);
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 700;
+  }
+
+  .pane-heading span {
+    color: var(--color-text-secondary);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  .pane-heading .icon-button {
+    margin-left: auto;
+  }
+
+  .icon-button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: none;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+  }
+
+  .icon-button:hover:not(:disabled) {
+    background: var(--color-bg-secondary);
+    color: var(--color-text-primary);
+  }
+
+  .icon-button:disabled {
+    cursor: default;
+    opacity: 0.35;
+  }
+
+  .icon-button.framed {
+    border: 1px solid var(--color-border);
+  }
+
+  .icon-button svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.75;
+  }
+
+  .copied-icon,
+  .is-copied .copy-icon {
+    display: none;
+  }
+
+  .is-copied .copied-icon {
+    display: inline;
+  }
+
+  .pane :global(pre code) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* A wrapped line continues two characters to the right of its start. */
+  .pane :global(.line) {
+    position: relative;
+    width: 100%;
+    min-height: 0.9rem;
+    padding: 0.2rem var(--space-3) 0.2rem
+      calc(3.25rem + (var(--indent) + 2) * 1ch);
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-variant-ligatures: none;
+    text-align: left;
+    text-indent: calc((var(--indent) + 2) * -1ch);
+    scroll-margin: 100px 0 220px;
+  }
+
+  .pane :global(.line:not(:empty)::before) {
+    position: absolute;
+    left: 0;
+    width: 2.25rem;
+    color: var(--color-text-secondary);
+    content: attr(data-line) / "";
+    font-size: var(--text-xs);
+    line-height: 1.95;
+    text-align: right;
+    text-indent: 0;
+  }
+
+  .pane :global(button.line) {
+    cursor: pointer;
+  }
+
+  .pane :global(button.line:hover) {
+    background: color-mix(in srgb, var(--wash) 45%, transparent);
+  }
+
+  .pane :global(button.line.is-selected) {
+    background: var(--wash);
+  }
+
+  .pane :global(button.line.is-selected::before) {
+    color: var(--tone);
+    font-weight: 500;
+  }
+
+  .pane :global(button.line:focus-visible) {
+    z-index: 1;
+    outline-offset: -2px;
+  }
+
+  .bands {
+    display: block;
+    grid-area: bands;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .bands :global(.thread) {
+    fill: none;
+    stroke: var(--color-border);
+    stroke-width: 1.25;
+  }
+
+  .bands :global(.flow) {
+    animation: flow 260ms ease-out;
+  }
+
+  .bands :global(.stub) {
+    fill: var(--color-blood);
+    stroke: var(--color-blood);
+    stroke-width: 2;
+  }
+
+  .bands :global(.from) {
+    stop-color: var(--color-blood-wash);
+  }
+
+  .bands :global(.to) {
+    stop-color: var(--color-typescript-wash);
+  }
+
+  @keyframes flow {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  .reader {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    grid-area: reader;
+    align-items: flex-start;
+    gap: var(--space-6);
+    min-height: 8rem;
+    padding: var(--space-5);
+    border: 1px solid var(--color-border);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    background: var(--color-bg-primary);
+    box-shadow: 0 -12px 24px -20px rgba(var(--black), 0.5);
+  }
+
+  .notes.notes {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .notes li {
+    margin: 0;
+  }
+
+  .notes.notes h2 {
+    margin: 0 0 var(--space-1);
+    font-size: var(--text-xl);
+  }
+
+  .notes.notes p {
+    max-width: 75ch;
+    margin: 0;
+    font-size: var(--text-lg);
+    line-height: 1.6;
+  }
+
+  .notes.notes .no-match {
+    margin-top: var(--space-2);
+    color: var(--color-text-secondary);
+    font-size: var(--text-base);
+    font-style: italic;
+  }
+
+  .notes :global(code) {
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  .notes.notes .matching-lines {
+    display: none;
+  }
+
+  .stepper {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .stepper span {
+    margin-right: var(--space-2);
+    color: var(--color-text-secondary);
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .comparison-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-6);
+    margin-top: var(--space-3);
+  }
+
+  .comparison-footer.comparison-footer p {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+  }
+
+  .switch {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 2.75rem;
+    border: 0;
+    background: none;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+  }
+
+  .switch-track {
+    width: 2.25rem;
+    height: 1.25rem;
+    padding: 3px;
+    border-radius: var(--radius-full);
+    background: var(--color-text-tertiary);
+  }
+
+  .switch-track::before {
+    display: block;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--color-bg-primary);
+    content: "";
+    transition: transform var(--transition-fast);
+  }
+
+  [aria-checked="true"] .switch-track {
+    background: var(--color-typescript);
+  }
+
+  [aria-checked="true"] .switch-track::before {
+    transform: translateX(16px);
+  }
+
+  .is-blood-only .panes {
+    grid-template-areas: "blood" "reader";
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .is-blood-only .pane.typescript,
+  .is-blood-only .bands,
+  .is-blood-only .no-match {
+    display: none;
+  }
+
+  .is-blood-only .pane.blood {
+    border-right: 1px solid var(--color-border);
+    border-top-right-radius: var(--radius-lg);
+  }
+
+  /* On narrow screens the note stays between the two programs, and brings the
+     matching TypeScript lines with it. */
+  @media (max-width: 899px) {
+    .panes {
+      grid-template-areas: "blood" "reader" "typescript";
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .bands {
+      display: none;
+    }
+
+    .pane.blood {
+      border-right: 1px solid var(--color-border);
+      border-top-right-radius: var(--radius-lg);
+    }
+
+    .pane.typescript {
+      margin-top: var(--space-4);
+      border-left: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+    }
+
+    .pane :global(.line) {
+      padding-left: calc(2.5rem + (var(--indent) + 2) * 1ch);
+      scroll-margin-bottom: calc(36svh + var(--space-4));
+    }
+
+    .pane :global(.line:not(:empty)::before) {
+      width: 1.75rem;
+    }
+
+    .pane-heading {
+      min-height: 2.75rem;
+    }
+
+    /* The height limit keeps the selected line visible above a long note. */
+    .reader {
+      flex-direction: column;
+      gap: var(--space-1);
+      min-height: 0;
+      max-height: 36svh;
+      padding: var(--space-3) var(--space-4) var(--space-1);
+    }
+
+    /* The shadow at the bottom shows that a note continues. */
+    .notes {
+      width: 100%;
+      min-height: 0;
+      overflow-y: auto;
+      background:
+        linear-gradient(transparent, var(--color-bg-primary) 70%) bottom / 100%
+          2rem no-repeat local,
+        linear-gradient(transparent, rgba(var(--black), 0.16)) bottom / 100%
+          0.75rem no-repeat scroll;
+    }
+
+    .notes.notes h2 {
+      font-size: var(--text-lg);
+    }
+
+    .notes.notes p {
+      font-size: var(--text-base);
+    }
+
+    .notes.notes .matching-lines:not([hidden]) {
+      display: block;
+      margin: var(--space-2) 0 0;
+      padding: 0 0 0 var(--space-3);
+      border: 0;
+      border-left: 3px solid var(--color-typescript);
+      border-radius: 0;
+      background: none;
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    .is-blood-only .notes.notes .matching-lines {
+      display: none;
+    }
+
+    .stepper {
+      width: 100%;
+    }
+
+    .stepper span {
+      margin-right: auto;
+    }
+  }
+
+  /* A phone on its side has no room for a note that stays on screen. */
+  @media (max-height: 480px) {
+    .reader {
+      position: static;
+      max-height: none;
+    }
+  }
+
+  /* Without scripts, show every note and hide the controls that do nothing. */
+  @media (scripting: none) {
+    .notes li[hidden] {
+      display: list-item;
+    }
+
+    .notes li + li {
+      margin-top: var(--space-5);
+    }
+
+    .reader {
+      position: static;
+      max-height: none;
+    }
+
+    .stepper,
+    .switch,
+    .icon-button {
+      display: none;
+    }
+  }
+
+  @media print {
+    .notes li[hidden] {
+      display: list-item;
+    }
+
+    .notes li + li {
+      margin-top: var(--space-4);
+    }
+
+    .reader {
+      position: static;
+      max-height: none;
+      box-shadow: none;
+    }
+
+    .stepper,
+    .switch,
+    .icon-button {
+      display: none;
+    }
+  }
+</style>

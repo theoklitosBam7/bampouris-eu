@@ -1,0 +1,6 @@
+$ blood check
+[check] rejected type_mismatch: expected `User`, found `Pet` (check_in) at mistake.blood:8:15 (expr 4)
+ --> mistake.blood:8:15
+  |
+8 |     visit(mut rex)
+error: 1 definition(s) refused

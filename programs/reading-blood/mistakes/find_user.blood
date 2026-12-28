@@ -1,0 +1,10 @@
+pub fn find_user(names: Vec<str>, target: str) -> Option<u64> {
+    for i in 0..names.len() {
+        if names[i] == target { return .Some(i) }
+    }
+    .None
+}
+
+pub fn is_member(names: Vec<str>) -> bool {
+    if find_user(names, "Ada") { true } else { false }
+}

@@ -1,0 +1,161 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+import FormattedDate from "@/components/FormattedDate.astro";
+
+type Props = {
+  lesson: CollectionEntry<"lessons">;
+};
+
+const { data } = Astro.props.lesson;
+---
+
+<section aria-label="Lesson details" class="lesson-details-section">
+  <div class="container-wide">
+    <div class="lesson-details-grid">
+      <div class="lesson-facts">
+        <div>
+          <span>Published</span>
+          <strong>
+            <FormattedDate date={data.publicationDate} />
+          </strong>
+        </div>
+        <div>
+          <span>Updated</span>
+          <strong>
+            <FormattedDate date={data.updatedDate} />
+          </strong>
+        </div>
+        <div>
+          <span>Difficulty</span>
+          <strong>{data.difficulty}</strong>
+        </div>
+      </div>
+
+      <div class="lesson-list-card">
+        <h2>Objectives</h2>
+        <ul>
+          {data.objectives.map((objective) => <li>{objective}</li>)}
+        </ul>
+      </div>
+
+      <div class="lesson-list-card">
+        <h2>Prerequisites</h2>
+        {data.prerequisites.length > 0 ? (
+          <ul>
+            {data.prerequisites.map((prerequisite) => <li>
+              {prerequisite}
+            </li>)}
+          </ul>
+        ) : (
+          <p>No prerequisites.</p>
+        )}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .lesson-details-section {
+    padding: var(--space-12) 0;
+    background: var(--color-bg-secondary);
+  }
+
+  .lesson-details-grid {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  @media (min-width: 768px) {
+    .lesson-details-grid {
+      grid-template-columns: 0.8fr 1.2fr 1.2fr;
+      align-items: start;
+    }
+  }
+
+  .lesson-facts,
+  .lesson-list-card {
+    height: 100%;
+    padding: var(--space-6);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    border-radius: var(--radius-xl);
+    background: var(--color-bg-primary);
+  }
+
+  :global(:where([data-theme="dark"])) .lesson-facts,
+  :global(:where([data-theme="dark"])) .lesson-list-card {
+    border-color: rgba(255, 255, 255, 0.05);
+  }
+
+  .lesson-facts {
+    display: grid;
+    align-content: start;
+    gap: var(--space-4);
+  }
+
+  .lesson-facts div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-bg-secondary);
+  }
+
+  .lesson-facts div:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .lesson-facts span {
+    color: var(--color-text-tertiary);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .lesson-facts strong {
+    color: var(--color-text-primary);
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    text-align: right;
+  }
+
+  .lesson-list-card h2 {
+    margin-bottom: var(--space-4);
+    color: var(--color-text-primary);
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+  }
+
+  .lesson-list-card ul {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding-left: var(--space-5);
+  }
+
+  .lesson-list-card li {
+    color: var(--color-text-secondary);
+    font-size: var(--text-base);
+    line-height: 1.6;
+  }
+
+  .lesson-list-card p {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+
+  @media print {
+    .lesson-details-section {
+      padding: var(--space-8) 0;
+      background: none;
+    }
+
+    .lesson-facts,
+    .lesson-list-card {
+      break-inside: avoid;
+    }
+  }
+</style>

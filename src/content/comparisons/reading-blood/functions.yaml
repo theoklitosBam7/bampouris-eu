@@ -1,0 +1,99 @@
+blood: guide/greet
+typescript: greet
+
+notes:
+  - title: Function signature
+    text: >-
+      Read `pub fn` as “public function.” `greet` takes one input called `name`.
+      The colon gives its type, `str` (text). The arrow `-> str` tells you it
+      returns text.
+    typescriptLines: [1]
+  - title: Build the greeting
+    text: >-
+      Blood infers the type of `message` from its value. Inside double quotes,
+      `$name` inserts a variable. For any other expression, add braces:
+      `${user.name}`. Without them, `$user.name` means the variable `user`
+      followed by the text `.name`.
+    typescriptLines: [2]
+  - title: Return the result
+    text: >-
+      The last expression is the result, so `message` does the work of `return
+      message`. Blood also has `return` for leaving early. Statements end at the
+      line break, without a semicolon.
+    typescriptLines: [3]
+  - title: Close the function
+    text: >-
+      Trace the call `greet("Ada")` to the last expression. The caller receives
+      `"Hello, Ada!"`. Nothing prints it.
+    typescriptLines: [4]
+
+mistake:
+  program: greet
+  title: Join two strings with +
+  caught: blood
+  why: >-
+    Both programs mean the same thing, but Blood keeps `+` for numbers. Write
+    `"Hello, $name"` to insert text, or call `push` on a string you own.
+  typescriptOutput: |-
+    $ tsc --strict
+    (no errors)
+    $ node greet.ts
+    Hello, Ada
+
+examples:
+  - title: An if expression has a value
+    blood: let word = if count == 1 { "visit" } else { "visits" }
+    typescript: 'const word = count === 1 ? "visit" : "visits"'
+    text: >-
+      Blood has no ternary operator because `if` already gives back a value. It
+      has no `===` either: `==` never converts its operands.
+  - title: Call a function from another file
+    blood: |-
+      namespace shop.cart
+
+      pub fn total(price: u64, qty: u64) -> u64 {
+          price * qty
+      }
+
+      // In any other file
+      let due = shop.cart.total(4, 3)
+    typescript: |-
+      export function total(price: number, qty: number) {
+          return price * qty
+      }
+
+      // In another file
+      import { total } from "./shop/cart.ts"
+      const due = total(4, 3)
+    text: >-
+      Blood has no imports. The `namespace` line names the code, whatever the
+      file is called, and other files use the full name. Mark a helper `priv` to
+      keep it inside its package and namespace. Write `pub` on everything else:
+      items without a marker are public today, but Blood plans to make them
+      private.
+
+realProgram:
+  blood: 'priv fn counted(runs: u64) -> str { if runs == 1 { "1 run" } else {
+    "$runs runs" } }'
+  typescript: 'function counted(runs: number): string { return runs === 1 ? "1
+    run" : `${runs} runs` }'
+  text: >-
+    This helper writes “1 run” or “2 runs” in a report. It has no `return`: the
+    `if` gives the text, and the text is the result. `priv` keeps it inside
+    Dromograph.
+  sources:
+    - href: https://github.com/theoklitosBam7/dromograph/blob/8a849e36edf06e493702f46fbec25463cd7678c9/src/periods.blood#L53-L53
+      label: src/periods.blood, line 53
+
+question:
+  question: What does greet("Sam") return?
+  options:
+    - '"Hello, $name!"'
+    - '"Hello, Sam!"'
+    - Nothing
+  answer: 1
+  explain: Blood inserts Sam in the string. The final expression returns that string.
+
+video:
+  href: https://x.com/giuseppegurgone/status/2136445325997220075?t=70
+  time: 1:10

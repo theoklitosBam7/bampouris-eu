@@ -1,0 +1,154 @@
+---
+import {
+  type CourseSequence,
+  getLessonPath,
+  groupBySection,
+} from "@/utils/lessons";
+
+type Props = {
+  course: string;
+  currentSlug: string;
+  sequence: CourseSequence;
+};
+
+const { course, currentSlug, sequence } = Astro.props;
+const groups = groupBySection(sequence);
+---
+
+<nav aria-label="Lessons in this course" class="course-map">
+  {groups.map(({ entries, section }) => <div class="group">
+    {section && <span>{section}</span>}
+    <ol>
+      {entries.map((entry) => <li
+        data-completion-course={entry.lesson ? course : undefined}
+        data-completion-lesson={entry.lesson ? entry.slug : undefined}
+      >
+        {entry.lesson ? (
+          <a
+            aria-current={entry.slug === currentSlug ? "page" : undefined}
+            href={getLessonPath(course, entry.slug)}
+            title={entry.title}
+          >
+            {entry.lessonNumber}
+            <span class="sr-only">
+              {entry.title}
+              <span data-lesson-completed hidden>, completed</span>
+            </span>
+          </a>
+        ) : (
+          <span class="planned" title={`${entry.title} (planned)`}>
+            {entry.lessonNumber}
+            <span class="sr-only">{entry.title}, planned</span>
+          </span>
+        )}
+      </li>)}
+    </ol>
+  </div>)}
+</nav>
+
+<style>
+  /* The position keeps the hidden labels inside the map when it scrolls. */
+  .course-map {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-6);
+  }
+
+  .group > span {
+    display: block;
+    margin-bottom: var(--space-1);
+    color: var(--color-text-secondary);
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+  }
+
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    margin: 0;
+  }
+
+  a,
+  .planned {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    background: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1;
+  }
+
+  a:hover {
+    border-color: var(--color-accent);
+    color: var(--color-text-primary);
+  }
+
+  .planned {
+    border-style: dashed;
+    color: var(--color-text-tertiary);
+  }
+
+  .is-complete a {
+    border-color: var(--color-typescript);
+    background: var(--color-typescript-wash);
+  }
+
+  a[aria-current="page"] {
+    border-color: var(--color-text-primary);
+    background: var(--color-text-primary);
+    color: var(--color-bg-primary);
+  }
+
+  /* Phones have no room for the section names, so the map becomes one row to scroll. */
+  @media (max-width: 767px) {
+    .course-map {
+      flex-wrap: nowrap;
+      gap: var(--space-3);
+      margin: 0 calc(-1 * var(--space-6));
+      padding: 2px var(--space-6) var(--space-1);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .group > span {
+      display: none;
+    }
+
+    ol {
+      flex-wrap: nowrap;
+    }
+  }
+
+  @media print {
+    .course-map {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  // Shows the current lesson when the map scrolls sideways.
+  document
+    .querySelectorAll<HTMLElement>(".course-map [aria-current]")
+    .forEach((link) => {
+      const map = link.closest<HTMLElement>(".course-map");
+
+      if (map) {
+        map.scrollLeft =
+          link.offsetLeft - (map.clientWidth - link.offsetWidth) / 2;
+      }
+    });
+</script>

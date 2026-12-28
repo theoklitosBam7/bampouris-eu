@@ -1,0 +1,123 @@
+blood: guide/tasks
+typescript: tasks
+
+notes:
+  - title: A task service
+    text: >-
+      The function needs a task service, which decides how to run the work. The
+      result is a plain `u64`. Blood has no `async`, `await` or `Promise`.
+    typescriptLines: [1]
+  - title: Start a race
+    text: >-
+      Each expression in the block is a branch. The first branch to finish
+      decides the outcome, even if it fails. `Promise.race` follows the same
+      rule.
+    typescriptLines: [2]
+  - title: First candidate
+    text: >-
+      This branch returns 1. Being first in the list does not guarantee that it
+      wins.
+    typescriptLines: [3]
+  - title: Second candidate
+    text: >-
+      This branch returns 2. Both calls are simple so the example needs no
+      network.
+    typescriptLines: [4]
+  - title: Wait for cleanup
+    text: >-
+      Blood asks the losing branch to stop and waits until it has. No task
+      outlives this brace. `Promise.race` leaves the losers running in the
+      background.
+    typescriptLines: []
+  - title: Return the winner
+    text: >-
+      The race is the last expression, so its value is the result of `first`.
+    typescriptLines: [6]
+  - title: A stand-in for a server
+    text: >-
+      The helper returns its input. In the video, four server calls take its
+      place.
+    typescriptLines: [8]
+
+mistake:
+  program: tasks
+  title: Fill one list from two tasks
+  caught: blood
+  why: >-
+    TypeScript is right to accept this. Its callbacks take turns on one thread.
+    Blood tasks can run at the same moment on different threads, so two of them
+    must not change one list. Return each result and let `all` collect them.
+  typescriptOutput: |-
+    $ tsc --strict
+    (no errors)
+    $ node tasks.ts
+    2
+
+examples:
+  - title: Which event decides the result?
+    blood: |-
+      all { a()?, b()? }       // every result
+      race { a()?, b()? }      // the first to finish
+      race_ok { a()?, b()? }   // the first success
+    typescript: |-
+      Promise.all([a(), b()])    // every result
+      Promise.race([a(), b()])   // the first to finish
+      Promise.any([a(), b()])    // the first success
+    text: >-
+      The names pair up, but only Blood cancels the rest and waits for them.
+      Suppose one task fails at 5 ms, another succeeds at 12 ms and a third is
+      still busy:
+    cases:
+      - label: all
+        code: " 5 ms   error, cancel the rest"
+        result: Every branch had to succeed, so the first failure ends the attempt.
+      - label: race
+        code: " 5 ms   error, cancel the rest"
+        result: The first branch to finish failed, so the race fails.
+      - label: race_ok
+        code: |2-
+           5 ms   error, keep waiting
+          12 ms   success, cancel the rest
+        result: The first success wins. If every branch failed, you would get the error
+          of the first branch in the code, whichever failed first.
+
+realProgram:
+  blood: >-
+    pub fn tries(f: Flow, version: u64) -> Vec<Try> needs { std.tasks.Tasks } {
+        let p = linked(f, version)
+        let parts = std.tasks.par_map_dynamic(shares(), 1, { first => tries_share(p, first) })
+        let all = Vec.with_capacity<Try>(TRIES)
+        for some in parts {
+            for one in some { all.push(one) }
+        }
+        move all
+    }
+  typescript: >-
+    export async function tries(f: Flow, version: number): Promise<Try[]> {
+        const p = linked(f, version)
+        const parts = await Promise.all(shares().map(async first => triesShare(p, first)))
+        return parts.flat()
+    }
+  text: >-
+    Dromograph simulates each workflow 1,000 times. `par_map_dynamic` gives each
+    free thread the next share of 25 tries and returns the results in order. The
+    callback only reads `p`, so sharing it is safe, and the compiler checks
+    that. `Promise.all` would run these calculations one after another on one
+    thread. Real parallel work in Node needs worker threads.
+  sources:
+    - href: https://github.com/theoklitosBam7/dromograph/blob/8a849e36edf06e493702f46fbec25463cd7678c9/src/tries.blood#L15-L23
+      label: src/tries.blood, lines 15 to 23
+
+question:
+  question: Which block waits for the first successful result?
+  options:
+    - all
+    - race
+    - race_ok
+  answer: 2
+  explain: race can finish with an error. race_ok keeps waiting for a success
+    while any branch is still running.
+
+video:
+  href: https://x.com/giuseppegurgone/status/2136445329327485311?t=997
+  time: 16:37

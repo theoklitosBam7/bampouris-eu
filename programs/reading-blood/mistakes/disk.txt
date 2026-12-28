@@ -1,0 +1,7 @@
+$ blood check
+[access] rejected linear_not_consumed: linear value `file` must be consumed before scope exit; a `linear` value must be consumed exactly once: pass it on to the function that consumes it (`close(move x)`, `send(move x)`), or return it (mistake:check_disk) at mistake.blood:3:16 (expr 2)
+ --> mistake.blood:3:16
+  |
+3 |     let file = std.sys.Fs.open(path, .Read)?
+  hint: consume `file` on every exit path (e.g. `close(move file)` or return it)
+error: 1 definition(s) refused

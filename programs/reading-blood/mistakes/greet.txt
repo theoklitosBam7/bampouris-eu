@@ -1,0 +1,6 @@
+$ blood check
+[check] rejected invalid_operator: found `str`; `str` has no `+`: interpolate, `"${a}${b}"` or `"${a}y"`, or append to an owned copy, `let s = a.clone(); s.push(b)` (greet) at mistake.blood:2:5 (expr 0)
+ --> mistake.blood:2:5
+  |
+2 |     "Hello, " + name
+error: 1 definition(s) refused

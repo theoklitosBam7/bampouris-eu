@@ -1,0 +1,7 @@
+$ blood check
+[check] rejected unhandled_failure: `std.Overflow` is not handled here — add `std.Overflow` to this function's `fails { ... }` clause (`fails { std.Overflow }` where it has none), or handle it with `try { ... } catch { std.Overflow { .. } => ... }` (read_port) at mistake.blood:8:5 (expr 0)
+ --> mistake.blood:8:5
+  |
+8 |     port(text)?
+  hint: propagate it with `expr?` (adding `fails { std.Overflow }` to the signature), or handle it here: `try { expr? } catch { std.Overflow { .. } => ... }` (or `expr ?? fallback` for a default). Inside a `test "..." { ... }` block no `fails` row is needed: a `?` there fails the test with that error
+error: 1 definition(s) refused

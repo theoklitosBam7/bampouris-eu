@@ -1,0 +1,9 @@
+@derive(Copy)
+pub enum Msg { Add, Reset }
+
+pub fn update(mut count: u64, msg: Msg) {
+    match msg {
+        .Add => count += 1,
+        .Reset => count = 0,
+    }
+}

@@ -1,0 +1,31 @@
+test "distinguish an unrelated argument from a bad date" {
+    assert since_day("example")?.is_none()
+    assert (try since_day("since=")).is_err()
+    assert (try since_day("since=2026-02-30")).is_err()
+    let .Some(day) = since_day("since=2026-12-22")? else {
+        assert false
+        return
+    }
+    assert day == "2026-12-22"
+}
+
+test "count each run once from the cutoff day onwards" {
+    let attempts: Vec<Attempt> = [
+        Attempt { run: 7, day: "2026-12-21" },
+        Attempt { run: 8, day: "2026-12-22" },
+        Attempt { run: 8, day: "2026-12-22" },
+        Attempt { run: 9, day: "2026-12-23" },
+    ]
+    assert count_runs(attempts, "2026-12-21") == 3
+    assert count_runs(attempts, "2026-12-22") == 2
+    assert count_runs(attempts, "2026-12-23") == 1
+    assert count_runs(attempts, "2026-12-24") == 0
+    assert count_runs([], "2026-12-22") == 0
+}
+
+test "format the complete report" {
+    assert report("") == "Use since=YYYY-MM-DD\n"
+    assert report("since=2026-02-30") == "Invalid date\n"
+    assert report("since=2026-12-22") == "Runs: 2\n"
+    assert report("since=2026-12-24") == "Runs: 0\n"
+}

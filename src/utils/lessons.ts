@@ -15,16 +15,11 @@ export type LessonIdentity = {
   slug: string;
 };
 
-export type CourseReferenceKind = "glossary" | "further-reading";
+export type CourseReferenceKind = CourseReference["data"]["kind"];
 
 export type CourseReferenceCapabilities = Partial<
   Record<CourseReferenceKind, CourseReference>
 >;
-
-export const formatDuration = (minutes: number) =>
-  minutes >= 60
-    ? `${Math.floor(minutes / 60)}h${minutes % 60 ? ` ${minutes % 60}m` : ""}`
-    : `${minutes} minutes`;
 
 export const getCoursePath = (courseSlug: string) => `/courses/${courseSlug}/`;
 
@@ -43,7 +38,7 @@ export const getCourseReferencePath = (
   courseSlug: string,
   kind: CourseReferenceKind,
 ) =>
-  `${getCoursePath(courseSlug)}${kind === "glossary" ? "glossary" : "resources"}/`;
+  `${getCoursePath(courseSlug)}${kind === "further-reading" ? "resources" : kind}/`;
 
 const getOrderedLessonSummaries = (course: Course) =>
   [...course.data.plannedLessons].sort(
@@ -116,25 +111,36 @@ export const getCourseSequence = (course: Course, lessons: Lesson[]) =>
       lesson.data.lessonNumber,
     );
 
-    const { description, difficulty, durationMinutes, title, topics } =
-      lesson.data;
+    const { description, difficulty, title, topics } = lesson.data;
 
     return {
       ...entry,
       description,
       difficulty,
-      durationMinutes,
       lesson,
       title,
       topics,
     };
   });
 
-export const getCourseDurationMinutes = (course: Course, lessons: Lesson[]) =>
-  getCourseSequence(course, lessons).reduce(
-    (total, entry) => total + entry.durationMinutes,
-    0,
-  );
+export type CourseSequence = ReturnType<typeof getCourseSequence>;
+
+// Groups neighboring entries that share a section. A course without sections is one group.
+export const groupBySection = (sequence: CourseSequence) => {
+  const groups: { entries: CourseSequence; section?: string }[] = [];
+
+  sequence.forEach((entry) => {
+    const lastGroup = groups.at(-1);
+
+    if (lastGroup && lastGroup.section === entry.section) {
+      lastGroup.entries.push(entry);
+    } else {
+      groups.push({ entries: [entry], section: entry.section });
+    }
+  });
+
+  return groups;
+};
 
 export const getPublishedLessonsForCourse = (
   course: Course,

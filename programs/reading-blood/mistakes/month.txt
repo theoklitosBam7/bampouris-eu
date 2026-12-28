@@ -1,0 +1,6 @@
+$ blood check
+[check] rejected contract_violation_static: this value is always above 12, and the type's `where` rule allows nothing above that: pass a smaller value, or change the rule (late) at mistake.blood:5:31 (expr 1)
+ --> mistake.blood:5:31
+  |
+5 | pub fn late() -> u8 { quarter(13) }
+error: 1 definition(s) refused

@@ -1,0 +1,139 @@
+blood: guide/port
+typescript: port
+
+notes:
+  - title: The success type
+    text: >-
+      On success, this function turns text into an unsigned integer. Keep
+      reading past the arrow to see what can go wrong.
+    typescriptLines: [4]
+  - title: Declared failures
+    text: >-
+      `fails` lists every error a caller can receive. The TypeScript version
+      also defines two error classes, but its signature only says `number`. A
+      caller has to read the body to learn about them.
+    typescriptLines: [1, 2]
+  - title: Pass an error up
+    text: >-
+      `std.num.parse_u64` reads an unsigned integer. `?` takes the value on
+      success. On failure it leaves this function and passes the error to the
+      caller. TypeScript’s `?.` looks similar but only skips a missing value.
+    typescriptLines: [5, 6]
+  - title: Fail here
+    text: >-
+      A valid `u64` can still be too big for a port. `fail` sends an error
+      instead of a number, like `throw`. The empty braces build an error value
+      with no custom fields.
+    typescriptLines: [7]
+  - title: The successful path
+    text: >-
+      Only a number in range reaches this line.
+    typescriptLines: [8]
+  - title: Handle the call
+    text: >-
+      `port(text) ?? 8080` uses 8080 after either failure. `catch` treats each
+      error differently. `try port(text)` stores the outcome as a `Result`.
+    typescriptLines: [9]
+
+mistake:
+  program: port
+  title: Pass on a failure without declaring it
+  caught: blood
+  why: >-
+    TypeScript does not track what a function throws, so the first sign of
+    trouble is the crash. Blood asks `read_port` to declare the failure or
+    handle it.
+  typescriptOutput: |-
+    $ tsc --strict
+    (no errors)
+    $ node port.ts
+    Error: Overflow
+
+examples:
+  - title: Three ways to answer for a failure
+    blood: |-
+      pub fn read_port(text: str) -> u64 {
+          port(text)?   // refused: nothing declares the errors
+      }
+    typescript: |-
+      function readPort(text: string): number {
+          return port(text)   // accepted: may throw
+      }
+    text: >-
+      `port` can fail in two ways and `read_port` mentions neither. Choose a
+      repair:
+    cases:
+      - label: Pass errors up
+        code: |-
+          pub fn read_port(text: str) -> u64
+              fails { std.Malformed, std.Overflow } {
+              port(text)?
+          }
+        result: Callers must account for both errors.
+      - label: Use a default
+        code: "pub fn read_port(text: str) -> u64 { port(text) ?? 8080 }"
+        result: Every failure gives 8080. Callers cannot find out why.
+      - label: Translate
+        code: |-
+          pub enum InputError { InvalidPort }
+
+          pub fn read_port(text: str) -> u64 fails { InputError } {
+              port(text) catch { _ => fail .InvalidPort }
+          }
+        result: The catch handles both errors. Callers see one error that belongs to
+          this program.
+  - title: Follow a failure across two calls
+    blood: |-
+      pub fn next_port(text: str) -> u64
+          fails { std.Malformed, std.Overflow } {
+          port(text)? + 1
+      }
+    typescript: |-
+      function nextPort(text: string): number {
+          return port(text) + 1   // may throw
+      }
+    text: >-
+      With `"80"` the result is 81. With `"abc"` the question mark leaves before
+      the addition. In TypeScript the same exit exists, but nothing on the line
+      shows it.
+
+realProgram:
+  blood: >-
+    priv fn read_file(path: str) -> str needs { std.sys.Fs } fails { Refusal } {
+        std.sys.Fs.read_text(path) catch {
+            std.sys.IoError { .. } => fail Refusal { message: "Cannot read ${clean(path)}. Check that the file exists and that you can open it." }
+            std.Malformed { .. } => fail Refusal { message: "${clean(path)} is not a text file." }
+        }
+    }
+  typescript: >-
+    function readFile(path: string): string {
+        try {
+            return readFileSync(path, "utf8")
+        } catch {
+            throw new Refusal(`Cannot read ${clean(path)}. Check that the file exists and that you can open it.`)
+        }
+    }
+  text: >-
+    A file can be missing, or it can hold bytes that are not text. Blood lists
+    both errors, so the author wrote a helpful message for each. `Refusal` is
+    Dromograph’s own error, and `main` prints its message. The TypeScript has
+    one `catch` for everything, and Node replaces invalid bytes without an
+    error.
+  sources:
+    - href: https://github.com/theoklitosBam7/dromograph/blob/8a849e36edf06e493702f46fbec25463cd7678c9/src/main.blood#L58-L63
+      label: src/main.blood, lines 58 to 63
+
+question:
+  question: What happens in port("70000") ?? 8080?
+  options:
+    - It gives 8080
+    - It gives 70000
+    - It gives 65535
+  answer: 0
+  explain: Parsing succeeds, then the range check fails. The caller supplies 8080.
+
+related: parsing
+
+video:
+  href: https://x.com/giuseppegurgone/status/2136445325997220075?t=268
+  time: 4:28

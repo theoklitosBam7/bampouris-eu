@@ -1,0 +1,22 @@
+test "read the examples" {
+    assert greet("Ada") == "Hello, Ada!"
+    let user = User { name: "Ada" }
+    visit(mut user)
+    assert user.visits == 1
+    assert total([4, 3]) == 7
+    assert (find_user(["Ada"], "Ada") ?? 99) == 0
+    assert (find_user([], "Ada") ?? 99) == 99
+    assert quarter(12) == 4
+    assert (port("80") ?? 8080) == 80
+    assert (port("65536") ?? 8080) == 8080
+    assert (port("x") ?? 8080) == 8080
+    provide { std.sys.MemFs } {
+        assert page_size() == 25
+    }
+    assert buy() == 7
+    let count: u64 = 0
+    update(mut count, .Add)
+    assert count == 1
+    update(mut count, .Reset)
+    assert count == 0
+}
