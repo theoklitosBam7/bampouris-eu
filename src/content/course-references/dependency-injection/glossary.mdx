@@ -40,7 +40,7 @@ A description of what is needed without choosing a particular provider. In TypeS
     interview="Dependencies are composed at the edge of the app, so the rest of the code does not need to construct them."
   >
 
-The single place, as close as possible to the application entry point, where concrete dependencies are selected and objects are assembled. The application logic and libraries do not choose the concrete classes; the entry point does. See [Seemann and van Deursen's chapter 1](https://livebook.manning.com/book/dependency-injection-principles-practices-patterns/chapter-1/) for the composition-root practice.
+The single place, as close as possible to the application entry point, where concrete dependencies are selected and objects are assembled. The application logic and libraries do not choose the concrete classes; the entry point does. See [Seemann and van Deursen's chapter 1](https://livebook.manning.com/book/dependency-injection-principles-practices-patterns/chapter-1/) for the practice, and [Mark Seemann's original description](https://blog.ploeh.dk/2011/07/28/CompositionRoot/) of the pattern.
 
   </Term>
 
@@ -229,6 +229,7 @@ Selecting concrete dependencies and connecting them to the objects that need the
 - [Robert C. Martin: The Principles of OOD](http://www.butunclebob.com/ArticleS.UncleBob.PrinciplesOfOod). It defines DIP.
 - [Brett L. Schuchert: DIP in the Wild](https://martinfowler.com/articles/dipInTheWild.html). It explains the wiring, direction, and shape framing.
 - [Mark Seemann and Steven van Deursen: Dependency Injection Principles, Practices, and Patterns, chapter 1](https://livebook.manning.com/book/dependency-injection-principles-practices-patterns/chapter-1/). It covers composition roots and Pure DI.
+- [Mark Seemann: Composition Root](https://blog.ploeh.dk/2011/07/28/CompositionRoot/). It defines the composition root and explains where it belongs.
 - [Kent C. Dodds: Stop mocking fetch](https://kentcdodds.com/blog/stop-mocking-fetch). It argues for testing through a mock server instead of mocking `fetch` or your own API client.
 
 </SourceSection>

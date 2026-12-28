@@ -4,6 +4,12 @@ import {
 } from "@/scripts/lessons/demos/blood";
 import { initializeCheckoutTestsDemo } from "@/scripts/lessons/demos/checkout-tests";
 import { initializeDependencyInjectionDemo } from "@/scripts/lessons/demos/dependency-injection";
+import {
+  initializeCompositionRootDemo,
+  initializeInjectionFormsDemo,
+  initializeProviderScopesDemo,
+  initializeReactWiringDemo,
+} from "@/scripts/lessons/demos/recorded-wiring";
 
 type DemoInitializer = (lessonRoot: HTMLElement) => void;
 
@@ -11,7 +17,11 @@ const demoInitializers: Record<string, DemoInitializer> = {
   "blood-counter": initializeBloodCounterDemo,
   "blood-report": initializeBloodReportDemo,
   "checkout-tests": initializeCheckoutTestsDemo,
+  "composition-root": initializeCompositionRootDemo,
   "dependency-injection": initializeDependencyInjectionDemo,
+  "injection-forms": initializeInjectionFormsDemo,
+  "provider-scopes": initializeProviderScopesDemo,
+  "react-wiring": initializeReactWiringDemo,
 };
 const initializedLessonRoots = new WeakSet<HTMLElement>();
 

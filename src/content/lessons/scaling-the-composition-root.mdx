@@ -1,0 +1,312 @@
+---
+course: dependency-injection
+title: Scaling the Composition Root
+description: Give each service a scope as the application grows, and keep every wiring decision easy to find.
+difficulty: Advanced
+lessonNumber: 6
+slug: scaling-the-composition-root
+objectives:
+  - Choose between application, feature, and component scope for a service.
+  - Provide a service for one route in Angular and trace how it is found.
+  - Build the same scopes in React with Context providers.
+  - Make a missing provider fail with a clear error.
+  - Explain why an exported module-level instance is not a composition root.
+prerequisites:
+  - You completed the lessons The Composition Root and DI in React, or you know both subjects.
+  - You can read route definitions in Angular or React Router.
+publicationDate: 2026-12-28
+updatedDate: 2026-12-28
+learnerSources:
+  - label: "Angular: Defining dependency providers"
+    href: https://angular.dev/guide/di/defining-dependency-providers
+  - label: "Angular: Hierarchical injectors"
+    href: https://angular.dev/guide/di/hierarchical-dependency-injection
+  - label: "React: Passing Data Deeply with Context"
+    href: https://react.dev/learn/passing-data-deeply-with-context
+  - label: "React: useMemo"
+    href: https://react.dev/reference/react/useMemo
+  - label: "Mark Seemann: Composition Root"
+    href: https://blog.ploeh.dk/2011/07/28/CompositionRoot/
+authoringSource:
+  course: dependency-injection-swe
+  document: lessons/0006-scaling-the-composition-root.html
+  importedAt: 2026-12-28
+status: published
+topics:
+  - composition roots
+  - scopes
+  - maintainability
+aiAssistanceDisclosure: This lesson was manually adapted and reviewed for the public Astro site with AI assistance.
+---
+
+## 1. Give each service a scope
+
+One function can wire a small application. Now add features with their own routes, such as `/players/:id/bonuses` and `/admins`. If the entry point creates every service, it must import every feature, and you lose the benefit of loading a feature only when someone visits it.
+
+The usual answer is to let each feature wire its own services, under rules that the root sets. Three scopes are enough for most applications:
+
+| Scope       | Who shares the instance        | Examples                                 |
+| ----------- | ------------------------------ | ---------------------------------------- |
+| Application | Every feature                  | HTTP client, signed-in user, logger      |
+| Feature     | The components under one route | `PlayerService`, a store for one feature |
+| Component   | One component and its children | The unsaved changes of one open editor   |
+
+Mark Seemann's advice is stricter: an application needs only one composition root, however complex it is. Feature wiring stays close to that advice when two things are true. A feature creates only its own services, and it receives shared services from above.
+
+## 2. Use the scopes in Angular
+
+Angular has a place to register providers for each scope. You register application services in `bootstrapApplication`, component services in the `providers` of a component, and feature services on a route:
+
+```ts title="app.routes.ts" {4-7}
+export const routes: Routes = [
+  {
+    path: "players",
+    providers: [
+      PlayerService,
+      { provide: PLAYER_API, useClass: HttpPlayerApi },
+    ],
+    children: [{ path: ":id/bonuses", component: Bonuses }],
+  },
+  {
+    path: "admins",
+    loadChildren: () => import("./admins/admins.routes"),
+  },
+];
+```
+
+The components, guards, and resolvers under `/players` can inject `PlayerService`. Components under `/admins` cannot, if `PlayerService` has no other registration. A service marked with `providedIn: "root"` is available everywhere, so leave that out for a feature service.
+
+### How Angular finds a service
+
+Angular has two hierarchies of injectors, and it searches them in this order:
+
+1. The `ElementInjector` of the component, then those of its parent components. They hold the `providers` of components and directives.
+2. The `EnvironmentInjector` of the route, then its parents up to the root. They hold the `providers` of routes and of the application.
+
+The search ends at the `NullInjector`, which throws an error.
+
+### How long a service lives
+
+A component's service is destroyed with the component. A route's service is different. Angular creates it when something first asks for it, and by default **keeps it after the user leaves the route**. If the user comes back, the feature gets the same instance with its old state. Recent versions of the Angular router can destroy unused route injectors, but you must turn that on.
+
+## 3. Build the same scopes in React
+
+React has no injector. You create the same scopes with Context providers. Start with one Context for each scope, and a hook that reports a missing provider:
+
+```tsx title="contexts.ts" {8}
+import { type Context, createContext, useContext } from "react";
+
+export const SharedContext = createContext<SharedServices | null>(null);
+export const PlayersContext = createContext<PlayerService | null>(null);
+
+function useRequired<T>(context: Context<T | null>, message: string): T {
+  const value = useContext(context);
+  if (value === null) throw new Error(message);
+  return value;
+}
+
+export const useShared = () =>
+  useRequired(SharedContext, "useShared: no provider found.");
+
+export const usePlayers = () =>
+  useRequired(
+    PlayersContext,
+    "usePlayers: no provider found. Render this component inside PlayersFeature.",
+  );
+```
+
+In a real project, keep each Context in the folder of its feature.
+
+A Context object does the job of a [token](../glossary/#token). The provider and the reader must import the same object, because a second call to `createContext` creates a different one.
+
+The application provides the shared services, and the feature provides its own:
+
+```tsx title="app.tsx" {5}
+const PlayersFeature = lazy(() => import("./players-feature"));
+
+export function App({ shared }: { shared: SharedServices }) {
+  return (
+    <SharedContext value={shared}>
+      <Suspense fallback={<p>Loading…</p>}>
+        <Routes>
+          <Route path="/players/*" element={<PlayersFeature />} />
+          <Route path="/admins/*" element={<Admins />} />
+        </Routes>
+      </Suspense>
+    </SharedContext>
+  );
+}
+```
+
+```tsx title="players-feature.tsx" {3-4,7}
+export default function PlayersFeature() {
+  // A shared service from above, and a feature service created here.
+  const { http } = useShared();
+  const [players] = useState(() => new PlayerService(new HttpPlayerApi(http)));
+
+  return (
+    <PlayersContext value={players}>
+      <Routes>
+        <Route path=":id/bonuses" element={<Bonuses />} />
+      </Routes>
+    </PlayersContext>
+  );
+}
+```
+
+`main.tsx` still creates `shared` before the first render and passes it to `App`, as in lesson 5.
+
+The function passed to `useState` keeps one `PlayerService` for as long as the feature is on the page. `useMemo` looks similar, but React's documentation says to use it only to improve performance, because React may discard the cached value.
+
+When the user leaves `/players`, React removes the feature and its service. This is the opposite of Angular's default for a route. If the state must survive, create the service in a higher scope.
+
+For component scope, use `useState` or `useRef` in the component itself.
+
+## 4. Trace a dependency
+
+The demonstration follows three requests through both applications. In the first two, `Bonuses` is on the page at `/players/42/bonuses`. In the third, `Admins` is on the page at `/admins`.
+
+<Demo
+  kind="provider-scopes"
+  title="Find the provider"
+  actions={[
+    { action: "http-players", label: "HTTP client in Bonuses" },
+    { action: "player-players", label: "PlayerService in Bonuses" },
+    { action: "player-admins", label: "PlayerService in Admins" },
+  ]}
+  initialOutput="$ waiting. Choose a request to trace."
+>
+
+The traces are simplified. They leave out the injectors that Angular creates for elements such as `router-outlet`.
+
+</Demo>
+
+In the third run, Angular throws an error by itself. `useContext` returns `null` without a warning, and `usePlayers()` turns that into an error that names the solution. TypeScript cannot find this mistake, because it does not check which components are above another one.
+
+## 5. Avoid the module-level shortcut
+
+It is tempting to skip all this and export an instance:
+
+```ts title="http.ts"
+export const http = new HttpClient();
+```
+
+There is one instance in one file, so it looks like a composition root. But every module that imports `http` is now coupled to that choice, and no signature shows it. To use a different client in a test, you must mock the module. The imports became the wiring.
+
+`main.tsx` also creates objects at module level. The difference is that it exports nothing. It passes the objects on.
+
+## 6. Retrieve the idea
+
+Try to answer these questions before you open the model answers:
+
+1. Which scope suits an HTTP client that every feature uses?
+2. A route lists `PlayerService` in its `providers`. What can inject it?
+3. What does a Context provider in a feature component correspond to in Angular?
+4. In which order does Angular search its injectors?
+5. What happens to a feature's service when the user leaves the route, in Angular and in React?
+
+<Quiz
+  title="Five-question retrieval quiz"
+  questions={[
+    {
+      question: "Which scope suits an HTTP client that every feature uses?",
+      options: [
+        "Application scope, registered at the entry point",
+        "Feature scope, registered on each route",
+        "Component scope, registered in each component",
+        "Module scope, exported from a shared file",
+      ],
+      answer: 0,
+      explain:
+        "Every feature shares the client, so the application creates one instance and passes it down. An exported instance would hide the dependency.",
+    },
+    {
+      question:
+        "In Angular, a route lists PlayerService in its providers. What can inject it?",
+      options: [
+        "Components, guards, and resolvers under that route",
+        "Components, guards, and resolvers in every route",
+        "Only the component that the route names first",
+        "Only the routes that load their children lazily",
+      ],
+      answer: 0,
+      explain:
+        "Route providers apply to that part of the route tree. Another feature cannot find the service unless it is also registered somewhere else.",
+    },
+    {
+      question:
+        "Which React code does the same job as the providers of an Angular route?",
+      options: [
+        "A Context provider rendered by the feature component",
+        "An exported instance imported by the feature component",
+        "An effect that runs in the feature component",
+        "A reducer that runs in the feature component",
+      ],
+      answer: 0,
+      explain:
+        "The provider makes the service available to the components below it, and to no others.",
+    },
+    {
+      question:
+        "Where does Angular look first when a component injects a service?",
+      options: [
+        "In the element injectors, from the component upward",
+        "In the environment injectors, from the root downward",
+        "In the null injector, to find errors early",
+        "In the platform injector, to find shared services",
+      ],
+      answer: 0,
+      explain:
+        "Angular searches the element injectors of the component and its parents. Then it searches the environment injectors, from the route up to the root.",
+    },
+    {
+      question:
+        "The user leaves /players. What happens to the feature's service by default?",
+      options: [
+        "Angular keeps the instance, and React drops it",
+        "React keeps the instance, and Angular destroys it",
+        "Angular and React both keep the same instance",
+        "Angular and React both remove the old instance",
+      ],
+      answer: 0,
+      explain:
+        "Angular keeps the route's injector unless you turn on cleanup. In this lesson's React code, the service is state of PlayersFeature, so it goes when that component is removed.",
+    },
+  ]}
+/>
+
+<Reveal summary="Show model answers">
+
+1. Application scope. The entry point creates one instance.
+2. The components, guards, and resolvers under that route.
+3. It corresponds to the `providers` of a route.
+4. First the element injectors, from the component upward. Then the environment injectors, from the route up to the root. A missing provider ends in an error.
+5. By default, Angular keeps the instance. React removes it with the feature component.
+
+</Reveal>
+
+<Reveal summary="How does a composition root scale in an application with many features?">
+
+The entry point still creates the shared services. Each feature creates its own services and receives the shared ones from above. That gives three scopes: application, feature, and component. In Angular, I register providers at each level and the injectors find them. In React, I render a Context provider for each scope and use a hook that throws when the provider is missing.
+
+</Reveal>
+
+<Reveal summary="Why is an exported instance not a composition root?">
+
+Every module that imports it depends on that exact instance, and the signatures do not show it. A composition root creates objects and passes them to the code that needs them. An exported instance waits for other code to reach for it.
+
+</Reveal>
+
+## Exercises
+
+1. List the services in an application you know. Give each one a scope: application, feature, or component.
+2. Find a service with a wider scope than it needs. Work out what would change if you moved it into its feature.
+3. Pick a Context whose default value hides a missing provider. Add a hook that throws an error with a useful message.
+4. Find an exported instance, such as `export const http`. Trace how many modules import it, then plan how to pass it in from the entry point.
+
+## Further reading
+
+- [Defining dependency providers, Angular documentation](https://angular.dev/guide/di/defining-dependency-providers). It explains when to register a provider for the application, a route, or a component.
+- [Hierarchical injectors, Angular documentation](https://angular.dev/guide/di/hierarchical-dependency-injection). It covers the full search rules and the options that change them.
+- [useMemo, React documentation](https://react.dev/reference/react/useMemo). Read the caveats about discarded values.
+- This is the last lesson of the course. Use the [course glossary](../glossary/) to explain each term from memory, and the [further reading](../resources/) to go deeper.

@@ -1,18 +1,4 @@
-const getDemo = (root: HTMLElement, kind: string) => {
-  const demo = root.querySelector<HTMLElement>(`[data-demo-kind="${kind}"]`);
-  const output = demo?.querySelector<HTMLElement>("[data-demo-output]");
-  return demo && output ? { demo, output } : undefined;
-};
-
-const onAction = (demo: HTMLElement, run: (action: string) => void) => {
-  demo
-    .querySelectorAll<HTMLButtonElement>("[data-demo-action]")
-    .forEach((button) => {
-      button.addEventListener("click", () => {
-        run(button.dataset.demoAction ?? "");
-      });
-    });
-};
+import { getDemo, onAction } from "@/scripts/lessons/demos/helpers";
 
 export const initializeBloodCounterDemo = (root: HTMLElement) => {
   const found = getDemo(root, "blood-counter");

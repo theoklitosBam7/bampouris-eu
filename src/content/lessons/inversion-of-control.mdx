@@ -1,0 +1,252 @@
+---
+course: dependency-injection
+title: Inversion of Control
+description: Tell inversion of control apart from dependency injection, and compare the ways to deliver a dependency.
+difficulty: Intermediate
+lessonNumber: 3
+slug: inversion-of-control
+objectives:
+  - Use the question "who calls whom?" to recognize inversion of control.
+  - Explain how dependency injection fits inside inversion of control.
+  - Compare constructor, setter, property, method, and interface injection.
+  - Explain what a Service Locator hides that a constructor shows.
+prerequisites:
+  - You completed the lesson Depend on the Abstraction, or you can explain the difference between DI and DIP.
+  - You can read TypeScript classes, interfaces, and async methods.
+publicationDate: 2026-12-28
+updatedDate: 2026-12-28
+learnerSources:
+  - label: "Martin Fowler: InversionOfControl"
+    href: https://martinfowler.com/bliki/InversionOfControl.html
+  - label: "Martin Fowler: Inversion of Control Containers and the Dependency Injection pattern"
+    href: https://martinfowler.com/articles/injection.html
+  - label: "Mark Seemann: Service Locator is an Anti-Pattern"
+    href: https://blog.ploeh.dk/2010/02/03/ServiceLocatorisanAnti-Pattern/
+  - label: "Brett L. Schuchert: DIP in the Wild"
+    href: https://martinfowler.com/articles/dipInTheWild.html
+authoringSource:
+  course: dependency-injection-swe
+  document: lessons/0003-inversion-of-control.html
+  importedAt: 2026-12-28
+status: published
+topics:
+  - inversion of control
+  - control flow
+  - injection forms
+aiAssistanceDisclosure: This lesson was manually adapted and reviewed for the public Astro site with AI assistance.
+---
+
+## 1. Ask who calls whom
+
+You have used [inversion of control](../glossary/#ioc) since your first click handler. When you call `localStorage.setItem()`, your code decides when that happens. When the browser calls your `onClick` function, the browser decides.
+
+> **Inversion of control (IoC)** means that something outside your code decides when your code runs, or which objects it gets. Its slogan is the [Hollywood Principle](../glossary/#hollywood-principle): "Don't call us, we'll call you."
+
+Martin Fowler traces the term to a paper from 1988. He also uses it to separate a library from a framework: you call a library, but a framework calls you.
+
+| Your code is in control                 | Something else is in control                                                                       |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| You call `localStorage.getItem("cart")` | The browser calls your `onClick` handler                                                           |
+| You call `fetch("/api/price/p-042")`    | Angular creates your component and calls `ngOnInit`                                                |
+| Your class calls `new HttpPriceApi()`   | A [composition root](../glossary/#composition-root) creates the object and passes it to your class |
+
+The last row connects IoC to this course. In [dependency injection](../glossary/#di), a class gives up control over how its dependencies are created. **IoC is the broad principle, and DI is one technique that applies it.**
+
+### Service Locator: pull instead of push
+
+A class can also avoid `new HttpPriceApi()` by asking a registry for the object, as in `locator.get("priceApi")`. This is a [Service Locator](../glossary/#service-locator). The class no longer names the concrete client, but it still makes the request itself.
+
+| Question                            | Constructor injection                      | Service Locator             |
+| ----------------------------------- | ------------------------------------------ | --------------------------- |
+| How does the dependency arrive?     | The caller pushes it in                    | The class pulls it out      |
+| Where do you see it?                | In the constructor signature               | Somewhere in the class body |
+| When do you find a missing one?     | At compile time, if you call `new` by hand | When the lookup runs        |
+| What else does the class depend on? | Nothing                                    | The locator                 |
+
+Experts disagree about how serious this is. Mark Seemann calls Service Locator an anti-pattern because it hides dependencies and moves errors to runtime. Fowler accepts it inside a single application, and says the choice matters less than keeping configuration separate from use.
+
+> **For an interview.** "A locator pulls and DI pushes. I prefer to push, because the signature then shows what the class needs."
+
+## 2. Compare the ways to deliver a dependency
+
+The first lesson said that dependencies usually arrive through the constructor. Here are the alternatives, all for the same need:
+
+```ts title="forms.ts" {7,14-16}
+interface PriceApi {
+  price(id: string): Promise<number>;
+}
+
+// 1. Constructor injection
+class ConstructorCart {
+  constructor(private readonly api: PriceApi) {}
+  total = async (id: string, qty: number) => (await this.api.price(id)) * qty;
+}
+
+// 2. Setter injection
+class SetterCart {
+  // The "!" tells the compiler not to check that this field is set.
+  private api!: PriceApi;
+  setPriceApi(api: PriceApi) {
+    this.api = api;
+  }
+  total = async (id: string, qty: number) => (await this.api.price(id)) * qty;
+}
+
+// 3. Property injection: other code assigns the public field.
+class PropertyCart {
+  api!: PriceApi;
+}
+
+// 4. Method or parameter injection: the dependency comes with each call.
+const cartTotal = async (id: string, qty: number, api: PriceApi) =>
+  (await api.price(id)) * qty;
+
+// 5. Interface injection: the class implements a contract for receiving it.
+interface PriceApiReceiver {
+  receivePriceApi(api: PriceApi): void;
+}
+```
+
+| Form        | Does the compiler require it? | Can the object exist without it? | Where you find it                               |
+| ----------- | ----------------------------- | -------------------------------- | ----------------------------------------------- |
+| Constructor | Yes                           | No                               | The default for classes                         |
+| Setter      | No                            | Yes                              | Dependencies that are optional or change later  |
+| Property    | No                            | Yes                              | Fields that a framework fills in                |
+| Method      | Yes, on each call             | There may be no object           | Functions, and React components                 |
+| Interface   | Only that the method exists   | Yes                              | Older Java frameworks. It is rare in TypeScript |
+
+The `!` in forms 2 and 3 matters. Without it, strict TypeScript reports that the field is never initialized. If you write `api?: PriceApi` instead, the compiler makes you handle `undefined` each time you use the field. That is the honest type for a dependency that really is optional.
+
+Modern Angular adds a variation. A class can call `inject(PRICE_API)` in a field initializer, where `PRICE_API` is a [token](../glossary/#token). Angular still selects and creates the object, but the constructor signature no longer lists it.
+
+## 3. See who catches a missing dependency
+
+The demonstration uses `ConstructorCart` and `SetterCart` from `forms.ts`. Each one calculates the price of two units of product `p-007`, which costs 499. In two of the runs, the caller forgets the dependency.
+
+<Demo
+  kind="injection-forms"
+  title="Forget a dependency in two ways"
+  actions={[
+    { action: "constructor-provided", label: "Constructor, provided" },
+    { action: "constructor-forgotten", label: "Constructor, forgotten" },
+    { action: "setter-provided", label: "Setter, provided" },
+    { action: "setter-forgotten", label: "Setter, forgotten" },
+  ]}
+  initialOutput="$ waiting. Choose a run."
+>
+
+The output is a shortened copy of what `tsc` and Node.js print. This page does not run a compiler.
+
+</Demo>
+
+With constructor injection, the compiler finds the mistake before the code runs. With setter injection, the same mistake compiles and fails later, possibly in a user's browser. **Start with constructor injection**, and use a setter only when the object can work without the dependency.
+
+## 4. Put the three terms together
+
+| Term | Question it answers                        | One word  |
+| ---- | ------------------------------------------ | --------- |
+| DI   | How does the dependency arrive?            | Wiring    |
+| IoC  | Who starts the call or creates the object? | Direction |
+| DIP  | What does the dependency look like?        | Shape     |
+
+Brett L. Schuchert uses these three words in _DIP in the Wild_. You can have one without the others. A click handler uses IoC without DI. A constructor that receives a concrete class uses DI without DIP.
+
+## 5. Retrieve the idea
+
+Try to answer these questions before you open the model answers:
+
+1. What makes a framework different from a library?
+2. Why does constructor injection catch a missing dependency earlier than setter injection?
+3. What does a Service Locator hide?
+4. Which of DI, IoC, and DIP is about wiring, which is about direction, and which is about shape?
+
+<Quiz
+  title="Four-question retrieval quiz"
+  questions={[
+    {
+      question:
+        "In Fowler's terms, what makes a framework different from a library?",
+      options: [
+        "The framework calls your code",
+        "The framework has fewer bugs",
+        "The framework runs much faster",
+        "The framework needs less memory",
+      ],
+      answer: 0,
+      explain:
+        "You call a library and it returns control to you. A framework calls the code that you plug into it. That is inversion of control.",
+    },
+    {
+      question:
+        "Why is a missing dependency hard to overlook with constructor injection?",
+      options: [
+        "The compiler checks the constructor arguments",
+        "The compiler creates the missing dependency",
+        "The browser reports each empty field",
+        "The class falls back to a default",
+      ],
+      answer: 0,
+      explain:
+        "The dependency is a required parameter. If you leave it out, TypeScript reports TS2554 and the build stops.",
+    },
+    {
+      question: "Why does Seemann call Service Locator an anti-pattern?",
+      options: [
+        "It hides dependencies and delays their errors",
+        "It uses more memory than plain constructors",
+        "It works only inside one specific framework",
+        "It prevents TypeScript from inferring any types",
+      ],
+      answer: 0,
+      explain:
+        "The lookup happens inside the class, so the signature does not show it. If nothing was registered, you find out when the lookup runs.",
+    },
+    {
+      question:
+        "Which line matches Schuchert's description of the three terms?",
+      options: [
+        "DI is wiring, IoC is direction, DIP is shape",
+        "DI is direction, IoC is wiring, DIP is shape",
+        "DI is shape, IoC is direction, DIP is wiring",
+        "DI is wiring, IoC is shape, DIP is direction",
+      ],
+      answer: 0,
+      explain:
+        "Wiring is how the dependency arrives. Direction is who starts the call. Shape is what the dependency looks like to the code that uses it.",
+    },
+  ]}
+/>
+
+<Reveal summary="Show model answers">
+
+1. Your code calls a library. A framework calls your code.
+2. The dependency is a required constructor argument, so the compiler reports it. Nothing requires a call to a setter.
+3. It hides what the class needs. You must read the class body to find the lookups.
+4. DI is wiring, IoC is direction, and DIP is shape.
+
+</Reveal>
+
+<Reveal summary={'"Inversion of control is..." Finish the sentence'}>
+
+It is a principle in which a framework or a caller decides when my code runs or which objects it gets. The browser calling my click handler is one example. Dependency injection is another, because something outside the class creates its dependencies and passes them in.
+
+</Reveal>
+
+<Reveal summary="DI, IoC, and DIP, in three sentences">
+
+DI is wiring: dependencies arrive from outside. IoC is direction: something else starts the call or creates the object. DIP is shape: my code depends on an abstraction in its own terms.
+
+</Reveal>
+
+## Exercises
+
+1. List five functions in your code that you never call yourself. For each one, write down what calls it and when.
+2. Find a class with a setter or a public field for a dependency. Decide whether the class can work without that dependency. If it cannot, move the dependency to the constructor.
+3. Search your code for a global registry, such as `container.get()` or `window.services`. Write down which dependencies it hides from the signatures.
+
+## Further reading
+
+- [InversionOfControl, Martin Fowler](https://martinfowler.com/bliki/InversionOfControl.html). A short article about frameworks, libraries, and the origin of the term.
+- [Inversion of Control Containers and the Dependency Injection pattern, Martin Fowler](https://martinfowler.com/articles/injection.html). Read the sections on the forms of injection, and on Service Locator compared with dependency injection.
+- [Service Locator is an Anti-Pattern, Mark Seemann](https://blog.ploeh.dk/2010/02/03/ServiceLocatorisanAnti-Pattern/). The case against Service Locator. Compare it with Fowler's view.
+- The next lesson, [The Composition Root](../the-composition-root/), shows where all this wiring goes.

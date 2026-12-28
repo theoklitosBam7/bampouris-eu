@@ -1,0 +1,245 @@
+---
+course: dependency-injection
+title: DI in React
+description: Pass services to React components through props, and learn when Context is worth its cost.
+difficulty: Intermediate
+lessonNumber: 5
+slug: di-in-react
+objectives:
+  - Explain why React function components have no constructor injection.
+  - Read props as parameter injection.
+  - Connect a composition root to a React component tree.
+  - Choose between props, children, and Context to deliver a service.
+prerequisites:
+  - You completed the lesson The Composition Root, or you can write a composition root by hand.
+  - You can read React function components, props, and hooks.
+publicationDate: 2026-12-28
+updatedDate: 2026-12-28
+learnerSources:
+  - label: "React: Passing Data Deeply with Context"
+    href: https://react.dev/learn/passing-data-deeply-with-context
+  - label: "Martin Fowler: InversionOfControl"
+    href: https://martinfowler.com/bliki/InversionOfControl.html
+  - label: "Angular: Dependency injection"
+    href: https://angular.dev/guide/di
+authoringSource:
+  course: dependency-injection-swe
+  document: lessons/0005-di-in-react.html
+  importedAt: 2026-12-28
+status: published
+topics:
+  - React
+  - context
+  - frontend architecture
+aiAssistanceDisclosure: This lesson was manually adapted and reviewed for the public Astro site with AI assistance.
+---
+
+## 1. Ask who calls your components
+
+Is React a library or a framework? Use the question from the lesson [Inversion of Control](../inversion-of-control/): who calls whom?
+
+| Relationship              | Who calls whom                                                        | What it resembles |
+| ------------------------- | --------------------------------------------------------------------- | ----------------- |
+| Your code and React       | You call `createRoot(node).render(<App />)`                           | A library         |
+| React and your components | React calls your component functions, and decides when to render them | A framework       |
+
+React describes itself as a library, and you do call it to start. After that, React calls your components. The second row explains how dependency injection works here.
+
+Angular creates your class instances, so it can give each one its dependencies. React calls a function component and passes it props. There is no instance, so there is no constructor to inject into. React does create instances of older class components, but it passes props to them too. You cannot ask it for other constructor arguments.
+
+## 2. Read props as parameter injection
+
+A component can receive a service in the same way as any other value:
+
+```tsx title="price-tag.tsx" {3}
+import { useState } from "react";
+
+export function PriceTag({ checkout }: { checkout: CheckoutService }) {
+  const [total, setTotal] = useState<number>();
+  const showTotal = async () => setTotal(await checkout.finalPrice("p-042", 1));
+
+  return <button onClick={showTotal}>{total ?? "Show total"}</button>;
+}
+```
+
+`PriceTag` uses `checkout`, but does not create it or know which price source is behind it. This is the parameter form of [injection](../glossary/#injection) from lesson 3. The caller supplies the dependency as an argument.
+
+The composition root from lesson 4 supplies the value:
+
+```tsx title="main.tsx" {4}
+import { createRoot } from "react-dom/client";
+
+// Create the services once, before React renders.
+const { checkout } = createApp();
+
+createRoot(document.getElementById("root")!).render(
+  <PriceTag checkout={checkout} />,
+);
+```
+
+Call `createApp()` here and not inside a component. React can call a component function many times, and each call would create a new set of services.
+
+## 3. Compare props with Context
+
+Services now flow down the component tree. If the component that needs `checkout` is deep in the tree, each component above it must pass the prop on, even if it does not use it. React's documentation calls this **prop drilling**.
+
+Context is another way to deliver the value. A component provides it once, and any component below can read it:
+
+```tsx title="checkout-context.ts" {3}
+import { createContext } from "react";
+
+export const CheckoutContext = createContext<CheckoutService | null>(null);
+```
+
+```tsx title="main.tsx" {4-6}
+const { checkout } = createApp();
+
+createRoot(document.getElementById("root")!).render(
+  <CheckoutContext value={checkout}>
+    <Page />
+  </CheckoutContext>,
+);
+```
+
+```tsx title="price-tag.tsx" {2,5-7}
+export function PriceTag() {
+  const checkout = useContext(CheckoutContext);
+  const [total, setTotal] = useState<number>();
+
+  if (checkout === null) {
+    throw new Error("PriceTag needs a CheckoutContext provider above it.");
+  }
+
+  // The rest is the same as before.
+}
+```
+
+Before React 19, write `<CheckoutContext.Provider value={checkout}>`.
+
+The default value is `null` because there is no useful service without a provider. The type says so, and TypeScript makes the component check for it. The next lesson moves this check into a hook.
+
+<Demo
+  kind="react-wiring"
+  title="Deliver one service in two ways"
+  actions={[
+    { action: "drilling", label: "Props" },
+    { action: "context", label: "Context" },
+  ]}
+  initialOutput="$ waiting. Choose how to deliver the service."
+>
+
+In both runs, `main.tsx` creates `checkout` and `PriceTag` uses it. `Page` and `Sidebar` are between them.
+
+</Demo>
+
+### Know what Context costs
+
+A component that calls `useContext` asks for its dependency, and its props no longer show it. That is closer to the pull style of a [Service Locator](../glossary/#service-locator) than to an injected parameter. To test the component, you must know which provider to render around it.
+
+React's documentation also advises caution: "Just because you need to pass some props several levels deep doesn't mean you should put that information into context." It suggests this order:
+
+1. Pass props. The data flow stays visible.
+2. Pass JSX as `children`. If `Page` only passes `checkout` on, let the parent render `<Page><PriceTag checkout={checkout} /></Page>`. `Page` then needs no `checkout` prop.
+3. Use Context when many distant components need the same value.
+
+> **The one line to remember.** Context delivers a value. The composition root still decides what the value is.
+
+## 4. Retrieve the idea
+
+Try to answer these questions before you open the model answers:
+
+1. Why does a React function component have no constructor injection?
+2. Which form of injection are props?
+3. Why does `createApp()` run in `main.tsx` and not inside a component?
+4. What should you try before Context?
+
+<Quiz
+  title="Four-question retrieval quiz"
+  questions={[
+    {
+      question:
+        "Why can React not use constructor injection for a function component?",
+      options: [
+        "React calls the function and creates no instance",
+        "React removes the constructor from the final bundle",
+        "React renders the component before it loads services",
+        "React allows only one service in each component",
+      ],
+      answer: 0,
+      explain:
+        "Constructor injection needs an instance that something else creates. React calls your function with props.",
+    },
+    {
+      question: "Which form of injection is a service passed as a prop?",
+      options: [
+        "Parameter injection, on each call of the component",
+        "Setter injection, after the component first renders",
+        "Constructor injection, before the component first renders",
+        "Interface injection, through a contract with React",
+      ],
+      answer: 0,
+      explain:
+        "Props are the argument of the component function. The caller supplies the dependency on each call.",
+    },
+    {
+      question: "Which problem does Context solve for an injected service?",
+      options: [
+        "Components passing on a prop they never use",
+        "Components rendering again when their state changes",
+        "Services creating several copies of their dependencies",
+        "Services loading before the page is ready",
+      ],
+      answer: 0,
+      explain:
+        "Context carries the value past the components in the middle. Only the components that read it need to know about it.",
+    },
+    {
+      question:
+        "According to React's documentation, what should you try before Context?",
+      options: [
+        "Passing props, then passing JSX as children",
+        "Exporting services, then importing them in components",
+        "Storing services, then reading them from storage",
+        "Copying services, then creating them in components",
+      ],
+      answer: 0,
+      explain:
+        "Props keep the data flow visible, and children can remove the components in the middle. Context comes after both.",
+    },
+  ]}
+/>
+
+<Reveal summary="Show model answers">
+
+1. React calls the function and passes props. There is no instance and no constructor.
+2. Props are parameter injection.
+3. A component function can run many times. In `main.tsx`, the services are created once.
+4. Pass props first. Then pass JSX as `children`. Use Context when many distant components need the value.
+
+</Reveal>
+
+<Reveal summary="How does dependency injection work in React?">
+
+React calls my function components, so their dependencies arrive as props. That is parameter injection. A composition root creates the services before the first render and passes them to the top of the tree. If many distant components need a service, I can deliver it with Context, but the root still decides what the service is.
+
+</Reveal>
+
+<Reveal summary="Is React a library or a framework?">
+
+React calls itself a library, and I call it to start rendering. But the component model inverts control: React calls my components and decides when. So a component gets its dependencies from its caller, as props.
+
+</Reveal>
+
+## Exercises
+
+1. Find a component that imports a service or client directly. Pass the service in as a prop.
+2. Render that component in a test with a fake service. Do not mock any modules.
+3. Find a prop that passes through two or more components that do not use it. Try to remove it with `children` before you add a Context.
+4. List each Context in an application you know. For each one, write down where its value is created.
+
+## Further reading
+
+- [Passing Data Deeply with Context, React documentation](https://react.dev/learn/passing-data-deeply-with-context). It covers prop drilling, the steps to add a Context, and the alternatives to try first.
+- [Dependency injection in Angular, Angular documentation](https://angular.dev/guide/di). Compare a framework that has an injector.
+- Review the [composition root](../glossary/#composition-root) entry in the course glossary. Then find the composition root of a React application you know.
+- The next lesson, [Scaling the Composition Root](../scaling-the-composition-root/), adds features and routes.

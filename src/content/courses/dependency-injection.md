@@ -1,7 +1,7 @@
 ---
 slug: dependency-injection
 title: Dependency Injection in TypeScript (Frontend)
-description: Learn dependency injection, inversion of control, and dependency inversion through short, framework-free TypeScript lessons.
+description: Learn dependency injection, inversion of control, and dependency inversion through short TypeScript lessons, then apply them in React and Angular.
 difficulty: Intermediate
 topics:
   - dependency injection
@@ -18,7 +18,7 @@ prerequisites:
   - You can read and write basic TypeScript classes, functions, and promises.
   - You understand the role of common browser APIs such as fetch and localStorage.
 publicationDate: 2026-08-19
-updatedDate: 2026-11-29
+updatedDate: 2026-12-28
 learnerSources:
   - label: "Martin Fowler: Inversion of Control Containers and the Dependency Injection pattern"
     href: https://martinfowler.com/articles/injection.html
@@ -38,50 +38,16 @@ plannedLessons:
     status: published
   - lessonNumber: 3
     slug: inversion-of-control
-    title: Inversion of Control
-    description: Distinguish inversion of control from dependency injection and explain how a caller or framework decides what runs.
-    durationMinutes: 20
-    difficulty: Intermediate
-    status: planned
-    topics:
-      - inversion of control
-      - control flow
-      - frameworks
+    status: published
   - lessonNumber: 4
     slug: the-composition-root
-    title: The Composition Root
-    description: Keep object-graph wiring in one place so application code receives dependencies instead of constructing them.
-    durationMinutes: 20
-    difficulty: Intermediate
-    status: planned
-    topics:
-      - composition roots
-      - object graphs
-      - application wiring
+    status: published
   - lessonNumber: 5
     slug: di-in-react
-    title: DI in React
-    description: Apply dependency injection in React and distinguish a dependency from a delivery mechanism such as Context.
-    durationMinutes: 20
-    difficulty: Intermediate
-    status: planned
-    topics:
-      - React
-      - context
-      - frontend architecture
+    status: published
   - lessonNumber: 6
     slug: scaling-the-composition-root
-    title: Scaling the Composition Root
-    description: Keep frontend wiring easy to trace as the application grows by making composition decisions explicit and local.
-    durationMinutes: 25
-    difficulty: Advanced
-    status: planned
-    topics:
-      - composition roots
-      - scaling
-      - maintainability
+    status: published
 ---
 
-This short, self-study course is for software engineers who want to explain and apply dependency injection in TypeScript frontend code. It starts with a small example, then moves to abstractions, control flow, and application wiring.
-
-The lesson sequence below shows the planned order. Only published lessons open a lesson page.
+This short, self-study course is for software engineers who want to explain and apply dependency injection in TypeScript frontend code. It starts with a small example, then moves to abstractions, control flow, and application wiring. The last two lessons apply the same ideas in React and Angular.

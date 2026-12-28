@@ -1,0 +1,251 @@
+---
+course: dependency-injection
+title: The Composition Root
+description: Keep object creation in one place at the entry point, so application code receives its dependencies.
+difficulty: Intermediate
+lessonNumber: 4
+slug: the-composition-root
+objectives:
+  - Define the composition root and find it in a frontend application.
+  - Write a composition root by hand, without a container.
+  - Recognize scattered wiring and explain what it costs.
+  - Explain which part of the composition root Angular runs for you.
+prerequisites:
+  - You completed the lesson Inversion of Control, or you can explain how DI fits inside IoC.
+  - You can write constructor injection against a TypeScript interface.
+publicationDate: 2026-12-28
+updatedDate: 2026-12-28
+learnerSources:
+  - label: "Mark Seemann: Composition Root"
+    href: https://blog.ploeh.dk/2011/07/28/CompositionRoot/
+  - label: "Dependency Injection Principles, Practices, and Patterns: chapter 1"
+    href: https://livebook.manning.com/book/dependency-injection-principles-practices-patterns/chapter-1/
+  - label: "Angular: Defining dependency providers"
+    href: https://angular.dev/guide/di/defining-dependency-providers
+  - label: "Martin Fowler: Inversion of Control Containers and the Dependency Injection pattern"
+    href: https://martinfowler.com/articles/injection.html
+authoringSource:
+  course: dependency-injection-swe
+  document: lessons/0004-the-composition-root.html
+  importedAt: 2026-12-28
+status: published
+topics:
+  - composition roots
+  - object graphs
+  - application wiring
+aiAssistanceDisclosure: This lesson was manually adapted and reviewed for the public Astro site with AI assistance.
+---
+
+## 1. Follow the dependency outward
+
+In the earlier lessons, each class passed a decision to its caller. `CheckoutService` does not select its price source, so its caller must. If that caller also receives its dependencies, the decision moves out again. It stops at the code that starts the application.
+
+> The **[composition root](../glossary/#composition-root)** is the place where an application creates its objects and connects them. Mark Seemann, who described the pattern, puts it "as close as possible to the application's entry point."
+
+In a frontend application, the entry point is the module that starts the user interface, such as `main.ts` or `main.tsx`.
+
+_Explanatory network-dependent example. This lesson shows the code but does not run it._
+
+```ts title="main.ts" {27-32,34}
+interface PriceApi {
+  price(id: string): Promise<number>;
+}
+
+class HttpPriceApi implements PriceApi {
+  async price(id: string): Promise<number> {
+    const response = await fetch(`/api/price/${id}`);
+    return (await response.json()).priceUsd;
+  }
+}
+
+class CheckoutService {
+  constructor(private readonly api: PriceApi) {}
+
+  async finalPrice(id: string, qty: number): Promise<number> {
+    const unit = await this.api.price(id);
+    const gross = qty >= 10 ? unit * qty * 0.9 : unit * qty;
+    return Math.round(gross * 100) / 100;
+  }
+}
+
+class CheckoutWidget {
+  constructor(private readonly checkout: CheckoutService) {}
+  showTotal = async () => alert(await this.checkout.finalPrice("p-042", 1));
+}
+
+// The composition root. No other code names HttpPriceApi.
+function createApp() {
+  const priceApi = new HttpPriceApi();
+  const checkout = new CheckoutService(priceApi);
+  return { checkout, checkoutWidget: new CheckoutWidget(checkout) };
+}
+
+const app = createApp();
+document
+  .querySelector("#total")
+  ?.addEventListener("click", app.checkoutWidget.showTotal);
+```
+
+The example is in one file so that you can read it from top to bottom. In a real project, each class has its own module, and `main.ts` holds only the last part.
+
+Creating the objects by hand like this is called **Pure DI**. You have used it since the first lesson. A [container](../glossary/#ioc-container) can do the same work, but you do not need one.
+
+### Three rules
+
+1. **Use one root for each application.** If each module does its own wiring, the choice of a concrete class is spread over many files.
+2. **Put it at the entry point.** The later you decide, the more options you keep. Libraries have no composition root, because the application that uses them decides.
+3. **Keep business logic out.** The root selects classes and connects them. If creating an object takes several steps, move those steps to a factory function and call it from the root.
+
+## 2. See what scattered wiring costs
+
+Here the widget creates its own service:
+
+```ts title="checkout-widget.ts" {3}
+class CheckoutWidget {
+  // The widget selects the concrete class.
+  private readonly checkout = new CheckoutService(new HttpPriceApi());
+
+  showTotal = async () => alert(await this.checkout.finalPrice("p-042", 1));
+}
+```
+
+`CheckoutService` still uses constructor injection, and you can still test it with a fake. The problem moved to `CheckoutWidget`. A test of the widget now brings `HttpPriceApi` and the network with it.
+
+The demonstration starts an application with two widgets, the second of which is a wishlist that also shows prices.
+
+<Demo
+  kind="composition-root"
+  title="Start the application in two ways"
+  actions={[
+    { action: "scattered", label: "Scattered wiring" },
+    { action: "rooted", label: "Composition root" },
+  ]}
+  initialOutput="$ waiting. Choose how the application starts."
+>
+
+Each run lists the objects that are created and the code that creates them.
+
+</Demo>
+
+With one root, you can replace `HttpPriceApi` with a cached client by editing `createApp()`. With scattered wiring, you must first find every place that creates one.
+
+## 3. Compare with Angular
+
+Angular does the same work with a container. You register the choices, and Angular's injector creates the objects:
+
+```ts title="main.ts (Angular)" {4-5}
+bootstrapApplication(App, {
+  providers: [
+    provideHttpClient(),
+    { provide: PRICE_API, useClass: HttpPriceApi },
+    CheckoutService,
+  ],
+});
+```
+
+`PRICE_API` is an `InjectionToken`. Angular needs a [token](../glossary/#token) because a TypeScript interface does not exist at runtime.
+
+The `providers` array is your part of the composition root, and the injector does the rest. It creates a service when something first asks for it, not when the application starts.
+
+Not every choice appears in this array. A service marked with `providedIn: "root"` registers itself, which is convenient when there is only one implementation. When you want to choose between implementations, a provider at the entry point keeps that choice easy to find.
+
+> **The full picture.** Classes declare their dependencies (injection) in terms of abstractions (dependency inversion). Something outside them creates the objects (inversion of control). The composition root is where that happens. A container changes who does the work, not the design.
+
+## 4. Retrieve the idea
+
+Try to answer these questions before you open the model answers:
+
+1. Where does the composition root belong in a frontend application?
+2. What is Pure DI?
+3. A widget calls `new HttpPriceApi()`. What does that cost?
+4. In Angular, which part of the composition root do you write, and which part does Angular run?
+
+<Quiz
+  title="Four-question retrieval quiz"
+  questions={[
+    {
+      question: "Where does the composition root belong?",
+      options: [
+        "At the entry point of the application",
+        "Inside the domain model of the application",
+        "In every module that needs a service",
+        "In the setup file of the tests",
+      ],
+      answer: 0,
+      explain:
+        "Seemann puts it as close as possible to the entry point. In a frontend application, that is the module that starts the user interface.",
+    },
+    {
+      question: "What is Pure DI?",
+      options: [
+        "Creating the objects by hand, without a container",
+        "Creating the objects from metadata, with a container",
+        "Creating the objects inside the classes that need them",
+        "Creating the objects from code that a tool generates",
+      ],
+      answer: 0,
+      explain:
+        "Pure DI is dependency injection without a DI container. The createApp function in this lesson is an example.",
+    },
+    {
+      question:
+        "A widget creates HttpPriceApi itself. Which rule does it break first?",
+      options: [
+        "Use one root for each application",
+        "Keep business logic out of the root",
+        "Define an interface for each class",
+        "Let the framework create each component",
+      ],
+      answer: 0,
+      explain:
+        "The widget became a second place that selects a concrete class. A test of the widget now also needs the real client.",
+    },
+    {
+      question: "In Angular, what creates the objects that you registered?",
+      options: [
+        "The injector, from the provider registrations",
+        "The compiler, from the constructor types",
+        "The component, from its own template",
+        "The router, from the current address",
+      ],
+      answer: 0,
+      explain:
+        "You register providers, and the injector creates each service when something first asks for it.",
+    },
+  ]}
+/>
+
+<Reveal summary="Show model answers">
+
+1. At the entry point, in the module that starts the user interface.
+2. Dependency injection without a container. You create and connect the objects by hand.
+3. The choice of client is now in the widget. A widget test needs the real client, and a new client means an edit in each place that creates one.
+4. You write the provider registrations. Angular's injector creates the objects from them.
+
+</Reveal>
+
+<Reveal summary={'"The composition root is..." Finish the sentence'}>
+
+It is the one place, at the entry point of the application, where the objects are created and connected. It is the only code that needs to name the concrete classes. In a frontend application, it is the startup module and not the components.
+
+</Reveal>
+
+<Reveal summary="Why one root, and not one for each module?">
+
+If each module selects its own concrete classes, those choices are spread over the application. To replace an implementation, you must find them all. With one root, you make the change in one place.
+
+</Reveal>
+
+## Exercises
+
+1. Find the entry point of an application you work on. List the services that it creates.
+2. Search the rest of the code for `new` followed by the name of a service or client. Each result is a wiring decision outside the root.
+3. Move one of those decisions to the entry point. Pass the object to the code that needs it.
+4. Write a test for that code with a fake. Compare the setup with what you needed before.
+
+## Further reading
+
+- [Composition Root, Mark Seemann](https://blog.ploeh.dk/2011/07/28/CompositionRoot/). The original description of the pattern. The comments discuss large applications with many features.
+- [Dependency Injection Principles, Practices, and Patterns, chapter 1, Seemann and van Deursen](https://livebook.manning.com/book/dependency-injection-principles-practices-patterns/chapter-1/). It starts with a small example that is wired by hand.
+- [Defining dependency providers, Angular documentation](https://angular.dev/guide/di/defining-dependency-providers). It covers `providedIn`, tokens, and the kinds of provider.
+- The next lesson, [DI in React](../di-in-react/), connects a composition root to a component tree.
