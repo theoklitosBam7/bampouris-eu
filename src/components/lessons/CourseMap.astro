@@ -101,7 +101,7 @@ const groups = groupBySection(sequence);
     color: var(--color-text-tertiary);
   }
 
-  .is-complete a {
+  .is-complete a:not([aria-current="page"]) {
     border-color: var(--color-typescript);
     background: var(--color-typescript-wash);
   }
