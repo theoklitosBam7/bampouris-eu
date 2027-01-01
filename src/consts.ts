@@ -19,7 +19,6 @@ export const PROJECTS = {
     repo: "mcp-git-commit-generator",
   },
   piAgentPackage: { name: "pi Agent Package", repo: "tb-pi-package" },
-  pstackPortable: { name: "pstack-portable", repo: "pstack-portable" },
   verdictKit: { name: "Verdict Kit", repo: "tb-verdict-kit" },
 };
 
